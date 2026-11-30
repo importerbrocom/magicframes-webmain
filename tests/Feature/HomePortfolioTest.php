@@ -49,49 +49,43 @@ class HomePortfolioTest extends TestCase
         $this->get('/')->assertOk()->assertSee('Star one')->assertDontSee('Plain one');
     }
 
-    public function test_portfolio_has_no_heading_by_default_but_one_can_be_added(): void
+    public function test_portfolio_is_back_with_heading_photos_and_button(): void
     {
         $cat = GalleryCategory::first();
         GalleryImage::create(['gallery_category_id' => $cat->id, 'alt_text' => 'Photo one', 'path' => 'gallery/a.jpg', 'is_published' => true]);
 
         $html = $this->get('/')->assertOk()->getContent();
-        $this->assertStringContainsString('gallery--nohead', $html);
-        $this->assertStringNotContainsString('Our Portfolio', $html);
-        $this->assertStringNotContainsString('Captured Moments', $html);
-        $this->assertStringContainsString('Photo one', $html);
-
-        HomeSection::where('key', 'portfolio')->first()->update(['title' => 'Our Work']);
-        $this->get('/')->assertOk()->assertSee('Our Work')->assertDontSee('gallery--nohead', false);
+        foreach (['Captured Moments', 'Our Portfolio', 'class="gallery__grid"', 'Photo one', 'View All Galleries'] as $t) {
+            $this->assertStringContainsString($t, $html, $t);
+        }
     }
 
-    public function test_migration_clears_only_the_old_default_heading(): void
+    public function test_restore_migration_brings_back_a_hidden_or_deleted_block(): void
     {
-        $migration = require database_path('migrations/2026_11_25_000000_hide_home_portfolio_heading.php');
-        $s = HomeSection::where('key', 'portfolio')->first();
-
-        $s->update(['label' => 'Captured Moments', 'title' => 'Our Portfolio']);
-        $migration->up();
-        $s->refresh();
-        $this->assertNull($s->label);
-        $this->assertNull($s->title);
-
-        $s->update(['label' => 'My label', 'title' => 'My own title']);
-        $migration->up();
-        $s->refresh();
-        $this->assertSame('My own title', $s->title);
-    }
-
-    public function test_portfolio_block_is_removed_from_the_home_page(): void
-    {
+        $migration = require database_path('migrations/2026_11_26_000000_restore_home_portfolio_block.php');
         $cat = GalleryCategory::first();
-        GalleryImage::create(['gallery_category_id' => $cat->id, 'alt_text' => 'Photo one', 'path' => 'gallery/a.jpg', 'is_published' => true, 'is_featured' => true]);
-        $migration = require database_path('migrations/2026_11_25_010000_hide_home_portfolio_block.php');
-        $migration->up();
+        GalleryImage::create(['gallery_category_id' => $cat->id, 'alt_text' => 'Photo one', 'path' => 'gallery/a.jpg', 'is_published' => true]);
 
-        $html = $this->get('/')->assertOk()->getContent();
-        $this->assertStringNotContainsString('class="gallery__grid"', $html);
-        $this->assertStringNotContainsString('View All Galleries', $html);
-        $this->get('/gallery')->assertOk();   // the Gallery and Portfolio pages themselves still work
-        $this->get('/portfolio')->assertOk();
+        // hidden without heading (state after the earlier removal)
+        HomeSection::where('key', 'portfolio')->update(['is_visible' => false, 'label' => null, 'title' => null]);
+        $migration->up();
+        $s = HomeSection::where('key', 'portfolio')->first();
+        $this->assertTrue($s->is_visible);
+        $this->assertSame(['Captured Moments', 'Our Portfolio'], [$s->label, $s->title]);
+
+        // deleted with the Delete button
+        $stats = HomeSection::where('key', 'stats')->value('sort_order');
+        HomeSection::where('key', 'portfolio')->delete();
+        $migration->up();
+        $s = HomeSection::where('key', 'portfolio')->first();
+        $this->assertNotNull($s);
+        $this->assertTrue($s->is_visible);
+        $this->assertSame($stats + 1, $s->sort_order);
+        $this->get('/')->assertOk()->assertSee('Our Portfolio')->assertSee('View All Galleries');
+
+        // a heading the studio typed itself is kept
+        $s->update(['title' => 'My own title']);
+        $migration->up();
+        $this->assertSame('My own title', $s->fresh()->title);
     }
 }

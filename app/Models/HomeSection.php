@@ -23,7 +23,7 @@ class HomeSection extends Model
         'quote' => ['Quote band', null, null, null, false],
         'services' => ['Services showcase', 'What We Offer', 'Our Services', null, false],
         'stats' => ['Statistics & achievements', null, null, null, false],
-        'portfolio' => ['Featured photography', null, null, null, false],   // off and without heading (client request)
+        'portfolio' => ['Featured photography', 'Captured Moments', 'Our Portfolio', null, true],
         'videos' => ['Featured films', 'In Motion', 'Featured Films', null, false],
         'recent' => ['Recent projects', 'Latest Work', 'Recent Projects', null, false],
         'testimonials' => ['Client testimonials', 'Kind Words', 'Love Notes', null, false],
