@@ -17,6 +17,10 @@ class TestimonialResource extends JsonResource
             'photo_url' => $this->photo_url,
             'rating' => $this->rating,
             'body' => $this->body,
+            'source' => $this->source ?? 'manual',
+            'author_url' => $this->author_url,
+            'review_url' => $this->review_url,
+            'when' => $this->reviewed_at?->diffForHumans(),
         ];
     }
 }

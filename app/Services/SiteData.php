@@ -58,7 +58,7 @@ class SiteData
 
     public static function testimonials(): array
     {
-        return ContentCache::remember('testimonials:list', fn () => TestimonialResource::collection(Testimonial::published()->get())->response()->getData(true))['data'];
+        return ContentCache::remember('testimonials:list', fn () => TestimonialResource::collection(Testimonial::forWebsite()->get())->response()->getData(true))['data'];
     }
 
     /** Full data for one service's own page (null when missing / unpublished). */
@@ -203,7 +203,7 @@ class SiteData
                     GalleryCategory::published()->withCount(['publishedImages as published_images_count'])
                         ->whereHas('publishedImages')->latest('updated_at')->limit($limit)->get()
                 )->resolve($request),
-                'testimonials' => TestimonialResource::collection(Testimonial::published()->limit($limit)->get())->resolve($request),
+                'testimonials' => TestimonialResource::collection(Testimonial::forWebsite()->limit($limit)->get())->resolve($request),
                 default => null,
             };
 

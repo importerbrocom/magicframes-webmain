@@ -39,6 +39,11 @@ Kerala wedding and engagement photography studio site (magicframes.co.in). Live 
 - `App\Services\InstagramFeed`. Supports Instagram Login tokens (`IGAA…`, graph.instagram.com/me) and Meta Unified login / system-user tokens (`EAA…`, needs `instagram.account_id`; tries graph.facebook.com and graph.instagram.com, Graph API `v23.0`). Token stored encrypted in settings; posts and pictures cached locally.
 - The live site is connected with a Unified login token for account `magicframes.co.in` (ID 17841405012112577). Never ask the client to paste a token into chat. Recommend the minimum permission (`instagram_basic`).
 
+## Google reviews (testimonials slider)
+- `App\Services\GoogleReviews` (Places API (New), key stored encrypted in settings, daily `reviews:sync` at 04:30). Reviews are stored in the `testimonials` table (`source = google`, `external_id`, author fields, `last_seen_at`); `Testimonial::forWebsite()` decides what the site shows (Google only, unless "show manual" is on).
+- Google returns max 5 reviews per call and its terms allow caching 30 days: keep the 30-day removal and the Google attribution/links. Admin order uses `sort_order` with the ▲/▼ buttons.
+- Never ask the client to paste the API key in chat. The Maps link supplied by the client is saved as `google.maps_url`.
+
 ## Data safety (very important; the client has lost content before)
 - `php artisan demo:install --force` **deletes the previous sample records first**, including the client's edits to them. `php artisan demo:remove` deletes all sample content. Never suggest either without a clear warning, and never as a fix for something unrelated.
 - Never suggest `migrate:fresh`, `db:wipe` or deleting storage on the live server.

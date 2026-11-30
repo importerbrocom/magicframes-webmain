@@ -95,3 +95,22 @@ Website > Pages > About > Edit > tab **Content blocks** > **Add content block** 
 ## Deleting a home page block
 
 Homepage > Home sections: each block has a red **Delete** button. It asks for confirmation and then removes the block with its text and pictures. To only hide a block for a while, switch **Visible** off instead (nothing is lost). A deleted block can be brought back with **Restore deleted sections** (top right); it returns empty and switched off at the end of the list.
+
+## Google reviews (replaces the hand-written testimonials slider)
+
+The testimonials slider on the home page can show your **Google reviews automatically**. Google only gives reviews to websites through its official Places API, which needs a free key:
+
+1. Go to https://console.cloud.google.com, log in with the studio's Google account and create a project (name: Magic Frames Website).
+2. **Billing:** Google requires a billing account on the project (a card is needed). Normal use of this feature stays inside Google's free monthly credit; to be safe set a budget alert of a few dollars.
+3. **APIs & Services > Library:** search **Places API (New)** and click **Enable**.
+4. **APIs & Services > Credentials > Create credentials > API key.** Click the new key > **API restrictions** > Restrict key > tick **Places API (New)** > Save. Copy the key (starts with `AIza`).
+5. In the admin open **Website > Site settings > Google reviews**, paste the key and click **Save changes**. You will see "Google reviews connected" with the number loaded.
+
+How it behaves:
+- New reviews are fetched **automatically once a day** (needs the server cron job `schedule:run`). **Website > Testimonials > Get new Google reviews now** fetches them immediately.
+- **Google returns at most 5 reviews per request** (the ones it considers most relevant). Every day new ones are added to the list, so the list grows over time. Reviews Google no longer returns for 30 days are removed (Google's rule).
+- The slider moves automatically; each review shows the reviewer's name (linked to their Google profile), stars, text, photo and "Google review · 2 months ago". Above it shows your average rating and the number of Google reviews, and below it a "Read all reviews on Google" button. Google's logo and links must stay (Google's terms).
+- **Order and choice:** in **Website > Testimonials** use the **▲ ▼** arrows (or "Change order" and drag) to decide which review is first, second, third… The first one is shown first in the slider. Switch **Published** off to hide a review. Reviews with fewer stars than "Show new reviews automatically from" (default 4 stars and up) arrive switched off for you to decide.
+- Hand-written testimonials stay in the list but are hidden while Google reviews are connected, unless you switch on "Also show testimonials added by hand".
+- To stop: tick **Disconnect Google reviews** and save (this removes the Google reviews from your site).
+After deploying run `php artisan migrate --force`.
