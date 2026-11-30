@@ -43,6 +43,9 @@ Kerala wedding and engagement photography studio site (magicframes.co.in). Live 
 - `App\Services\GoogleReviews` (Places API (New), key stored encrypted in settings, daily `reviews:sync` at 04:30). Reviews are stored in the `testimonials` table (`source = google`, `external_id`, author fields, `last_seen_at`); `Testimonial::forWebsite()` decides what the site shows (Google only, unless "show manual" is on).
 - Google returns max 5 reviews per call and its terms allow caching 30 days: keep the 30-day removal and the Google attribution/links. Admin order uses `sort_order` with the ▲/▼ buttons.
 - Never ask the client to paste the API key in chat. The Maps link supplied by the client is saved as `google.maps_url`.
+- Status: built and pushed (commit 77ac63b) but NOT yet connected on the live site; the client still has to create the Google Cloud project, enable billing, enable Places API (New) and paste the key in Site settings > Google reviews. Until then the testimonials section shows the old hand-written ones.
+- Cost facts given to the client (from Google's pricing page, re-check before repeating): reviews are billed as "Place Details Enterprise + Atmosphere" with 1,000 free requests/month; the daily sync uses ~30. Visitors never call Google (reviews are stored in our database). A budget alert only emails; the real cap is the Places API (New) daily quota (suggest 10/day). The key must be restricted to Places API (New) with Application restriction "None" (server-side calls; a website/referrer restriction would break it).
+- Client alternatives discussed: free widget services (e.g. Elfsight free = 1 widget, 200 views/month, branded; not in the admin list) or copying reviews by hand into Testimonials. Offered but not chosen: add a Google-link field and "Google review" label for hand-added reviews.
 
 ## Data safety (very important; the client has lost content before)
 - `php artisan demo:install --force` **deletes the previous sample records first**, including the client's edits to them. `php artisan demo:remove` deletes all sample content. Never suggest either without a clear warning, and never as a fix for something unrelated.
@@ -55,7 +58,7 @@ Kerala wedding and engagement photography studio site (magicframes.co.in). Live 
 - Repo: `importerbrocom/magicframes-webmain`. Working branch: `feature/motion-effects` (PR #17). Stages 3 onward reach `main` through PR #5.
 - Working copy: `/projects/sandbox/mf-fresh` (the older `/projects/sandbox/magicframes-webmain` copy has a damaged git object store; do not use it).
 - PHP for tests: static PHP 8.4 "bulk" build (has gd + intl + sqlite) at `/projects/sandbox/.phplibs/bin/php`, Composer at `/projects/sandbox/.phplibs/bin/composer`. If they are missing, download `https://dl.static-php.dev/static-php-cli/bulk/php-8.4.15-cli-linux-x86_64.tar.gz` and `composer.phar` again.
-- Tests: `export PATH=/projects/sandbox/.phplibs/bin:$PATH && php artisan test` (strip colours with `sed 's/\x1b\[[0-9;]*m//g'`). The whole suite must pass before every push (114 tests at last count); add a feature test for each new behaviour.
+- Tests: `export PATH=/projects/sandbox/.phplibs/bin:$PATH && php artisan test` (strip colours with `sed 's/\x1b\[[0-9;]*m//g'`). The whole suite must pass before every push (119 tests at last count); add a feature test for each new behaviour.
 - New database columns use a new migration (never edit an old one). Tell the client when `migrate --force` is needed.
 - Update `docs/ADMIN-GUIDE.md` (plain language, for the studio) when admin behaviour changes.
 
