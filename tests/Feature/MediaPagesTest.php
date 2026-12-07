@@ -56,20 +56,24 @@ class MediaPagesTest extends TestCase
 
     /* ---------------- portfolio & galleries ---------------- */
 
-    public function test_portfolio_lists_only_categories_with_published_photos(): void
+    public function test_portfolio_shows_all_published_photos_as_tiles_without_category_cards(): void
     {
-        $this->get('/portfolio')->assertOk()->assertSee('Our galleries will appear here soon.');
+        $this->get('/portfolio')->assertOk()->assertSee('Our photographs will appear here soon.');
 
         $this->cat('Weddings', 3);
-        $this->cat('Empty Category', 0);
+        $this->cat('Portraits', 2);
         $hidden = GalleryCategory::create(['name' => 'Hidden', 'is_published' => false]);
-        GalleryImage::create(['gallery_category_id' => $hidden->id, 'path' => UploadedFile::fake()->image('h.jpg', 900, 600)->store('gallery', 'public')]);
+        GalleryImage::create(['gallery_category_id' => $hidden->id, 'title' => 'Hidden shot', 'path' => UploadedFile::fake()->image('h.jpg', 900, 600)->store('gallery', 'public')]);
 
         $html = $this->get('/portfolio')->assertOk()->getContent();
-        $this->assertStringContainsString('href="/gallery/weddings"', $html);
-        $this->assertStringContainsString('3 Photos', $html);
-        $this->assertStringNotContainsString('empty-category', $html);
-        $this->assertStringNotContainsString('/gallery/hidden', $html);
+        $this->assertStringContainsString('class="gallery__grid"', $html);
+        $this->assertSame(5, substr_count($html, 'class="gallery__item"'));
+        $this->assertSame(5, substr_count($html, 'data-lightbox'));
+        $this->assertStringContainsString('data-style="tiles"', $html);
+        $this->assertStringNotContainsString('pf-card', $html);
+        $this->assertStringNotContainsString('3 Photos', $html);
+        $this->assertStringNotContainsString('href="/gallery/weddings"', $html);
+        $this->assertStringNotContainsString('Hidden shot', $html);
     }
 
     public function test_gallery_page_renders_lightbox_ready_masonry_with_filters(): void

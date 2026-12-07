@@ -17,6 +17,7 @@ Kerala wedding and engagement photography studio site (magicframes.co.in). Live 
 - Frontend: `resources/views/` (Blade), `public/css/`, `public/js/`, `public/images`, `public/fonts`. Uploads: `storage/app/public/` (served at `/storage`).
 - Page content blocks (`PageSection::TYPES`): text, image_text, image, video, cta, team (team members stored as JSON in `items`). Rendered in `resources/views/partials/blocks.blade.php`.
 - Home page blocks: `HomeSection::DEFAULTS` is the single list of keys/labels/default visibility (used by the seeder and "Restore deleted sections"). The Portfolio block ("Captured Moments / Our Portfolio", photos, "View All Galleries") was removed and then restored at the client's request; it is visible again.
+- `/portfolio` shows every published photo as square `gallery__item` tiles (same look as the home Portfolio block: no gaps, hover tint, corners, +), opening the lightbox, with Load more. No category cards (client request). Home Portfolio photos and its button link to `/portfolio`.
 - Services have their own pages at `/services/{slug}` (tabs: details, photos, videos, FAQ, SEO).
 - Home sections admin has a Delete button (with confirmation) and "Restore deleted sections" (re-creates missing blocks empty and switched off). Recommend switching "Visible" off over deleting, because deleting removes the block's text and pictures.
 - To bring back or remove a live home block, ship a data migration (e.g. `2026_11_26_000000_restore_home_portfolio_block.php`) so the client only runs `migrate --force`.

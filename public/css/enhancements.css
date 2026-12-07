@@ -506,3 +506,8 @@ a.service:hover .service__more i{transform:translateX(5px)}
 .btn--light{background:transparent;border:1px solid rgba(255,255,255,.7);color:#fff}
 .btn--light:hover{background:#fff;color:var(--ink)}
 @media (max-width:560px){.slide blockquote{font-size:1.15rem}.g-rating{flex-wrap:wrap;justify-content:center}}
+
+/* Portfolio page: every photo in the home-page style square grid (edge to edge, no gaps) */
+.pf-photos .gallery__item{display:block;cursor:zoom-in}
+.pf-photos__more{margin-top:2.5rem}
+.pf-photos__more [hidden]{display:none}

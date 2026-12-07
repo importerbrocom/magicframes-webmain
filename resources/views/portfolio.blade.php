@@ -2,28 +2,17 @@
 @section('content')
   @include('partials.banner', ['banner' => $page['banner']])
   @if(filled($page['content']))<section class="section"><div class="container block__narrow prose" data-reveal="up">{!! rich($page['content']) !!}</div></section>@endif
-  <section class="section">
-    <div class="container">
-      @if($categories)
-      <div class="pf-grid">
-        @foreach($categories as $i => $cat)
-          <a class="pf-card" href="/gallery/{{ $cat['slug'] }}" data-reveal="up" style="--d:{{ ($i % 3) * 0.1 }}s">
-            <div class="pf-card__media">
-              @if($cat['cover_url'])<img src="{{ img_url($cat['cover_url'], 1400) }}" alt="{{ $cat['name'] }}" loading="lazy" decoding="async" />@endif
-              <span class="pf-card__view"><i class="fa-solid fa-arrow-right"></i></span>
-            </div>
-            <div class="pf-card__body">
-              <span class="pf-card__cat">Gallery</span>
-              <h3 class="pf-card__title">{{ $cat['name'] }}</h3>
-              <span class="pf-card__count">{{ $cat['images_count'] }} {{ \Illuminate\Support\Str::plural('Photo', $cat['images_count']) }}</span>
-            </div>
-          </a>
-        @endforeach
+  <section class="section pf-photos">
+    @if($images)
+      <div class="gallery__grid" id="portfolio" data-gallery data-style="tiles" data-endpoint="/api/v1/gallery/images" data-page="{{ $meta['current_page'] }}" data-last="{{ $meta['last_page'] }}" data-per-page="24">
+        @foreach($images as $img)@include('partials.portfolio-tile')@endforeach
       </div>
-      @else
-        <p class="center section-lead">Our galleries will appear here soon.</p>
-      @endif
-    </div>
+      <div class="center pf-photos__more"><button type="button" class="btn btn--outline g-more" @if($meta['current_page'] >= $meta['last_page']) hidden @endif>Load more</button></div>
+      <noscript>@if($meta['current_page'] < $meta['last_page'])<p class="center">More photographs are available with JavaScript enabled.</p>@endif</noscript>
+    @else
+      <div class="container"><p class="center section-lead">Our photographs will appear here soon.</p></div>
+    @endif
   </section>
   @include('partials.blocks', ['sections' => $page['sections'] ?? []])
 @endsection
+@push('scripts')<script src="{{ asset('js/media.js') }}?v={{ filemtime(public_path('js/media.js')) }}" defer></script>@endpush

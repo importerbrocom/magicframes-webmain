@@ -135,6 +135,14 @@
       <span class="m-item__cap">${img.title ? esc(img.title) : '<i class="fa-solid fa-magnifying-glass-plus"></i>'}</span></a>`;
   }
 
+  /** Square photo tile (Portfolio page): photo only, no category text. */
+  function tileHtml(img) {
+    const alt = img.alt || (img.category && img.category.name) || 'Photograph';
+    return `<a class="gallery__item" href="${esc(img.large_url)}" data-lightbox data-full="${esc(img.large_url)}" data-title="${esc(img.title)}" data-caption="${esc(img.caption)}">
+      <img src="${esc(img.thumb_url)}" ${img.srcset ? `srcset="${esc(img.srcset)}" sizes="(max-width:700px) 50vw, 34vw"` : ''} alt="${esc(alt)}" loading="lazy" decoding="async" />
+      <span class="gallery__plus"><i class="fa-solid fa-plus"></i></span></a>`;
+  }
+
   function videoHtml(v) {
     return `<a class="vcard" href="/videos?play=${esc(v.slug)}" data-video data-slug="${esc(v.slug)}" data-title="${esc(v.title)}" data-desc="${esc(v.description)}" data-embed="${esc(v.embed_url)}" data-file="${esc(v.file_url)}" data-poster="${esc(v.thumbnail_url)}">
       <span class="vcard__media">${v.thumbnail_url ? `<img src="${esc(v.thumbnail_url)}" alt="" loading="lazy" decoding="async" />` : ''}<span class="vcard__play"><i class="fa-solid fa-play"></i></span></span>
@@ -182,7 +190,7 @@
 
   const galleryBox = $('[data-gallery]');
   if (galleryBox) {
-    paged(galleryBox, itemHtml, '/gallery');
+    paged(galleryBox, galleryBox.dataset.style === 'tiles' ? tileHtml : itemHtml, '/gallery');
     galleryBox.dataset.perPage = galleryBox.dataset.perPage || 24;
     galleryBox.addEventListener('click', e => {
       const a = e.target.closest('a[data-lightbox]');

@@ -37,7 +37,7 @@ class HomePortfolioTest extends TestCase
         Storage::disk('public')->put('gallery/covers/c.jpg', 'x');
         GalleryCategory::where('slug', 'engagement')->update(['cover_path' => 'gallery/covers/c.jpg', 'is_published' => true]);
 
-        $this->get('/')->assertOk()->assertSee('href="/gallery/engagement"', false)->assertSee('class="gallery__item"', false);
+        $this->get('/')->assertOk()->assertSee('href="/portfolio"', false)->assertDontSee('href="/gallery/engagement"', false)->assertSee('class="gallery__item"', false);
     }
 
     public function test_when_photos_are_featured_only_those_show(): void

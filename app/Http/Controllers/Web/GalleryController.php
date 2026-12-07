@@ -19,13 +19,15 @@ class GalleryController extends Controller
         return collect($this->api(app(Api::class)->categories())['data'])->filter(fn ($c) => $c['images_count'] > 0)->values()->all();
     }
 
-    /** /portfolio — one card per gallery category. */
+    /** /portfolio — every published photo in one photo grid (no category cards), lightbox, load more. */
     public function portfolio()
     {
         $page = $this->sectionPage('portfolio');
+        $images = $this->api(app(Api::class)->images($this->query(['per_page' => self::PER_PAGE])));
 
         return view('portfolio', [
-            'site' => SiteData::site(), 'page' => $page, 'categories' => $this->categories(),
+            'site' => SiteData::site(), 'page' => $page,
+            'images' => $images['data'], 'meta' => $images['meta'],
             'seo' => $this->seoFrom($page['seo']), 'bodyClass' => 'page-portfolio',
         ]);
     }
