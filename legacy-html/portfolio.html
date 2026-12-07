@@ -70,12 +70,19 @@
   <section class="section">
     <div class="container">
       <div class="section-head center">
-        <span class="section-label">Our Collections</span>
-        <h2 class="section-title">Choose a Gallery</h2>
+        <span class="section-label">Our Work</span>
+        <h2 class="section-title">Portfolio</h2>
       </div>
-      <div class="pf-grid" id="portfolioGrid"></div>
     </div>
+    <div class="gallery__grid" id="portfolioGrid"></div>
   </section>
+
+  <div class="lightbox" id="lightbox">
+    <button class="lb-btn lb-close" id="lbClose" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
+    <button class="lb-btn lb-prev" id="lbPrev" aria-label="Previous"><i class="fa-solid fa-chevron-left"></i></button>
+    <img id="lbImg" src="" alt="Portfolio image" />
+    <button class="lb-btn lb-next" id="lbNext" aria-label="Next"><i class="fa-solid fa-chevron-right"></i></button>
+  </div>
 
   <!-- FOOTER -->
   <footer class="footer">
