@@ -53,9 +53,6 @@
     </div>
   </div>
 
-  <div class="cursor" id="cursor" aria-hidden="true"></div>
-  <div class="cursor-follow" id="cursorFollow" aria-hidden="true"></div>
-
   @include('partials.header')
 
   @if($h['floating_button'])

@@ -373,4 +373,11 @@ class FrontendTest extends TestCase
         exec('node --check '.escapeshellarg(public_path('js/fx.js')).' 2>&1', $out, $code);
         $this->assertSame(0, $code, implode("\n", $out));
     }
+
+    public function test_custom_mouse_cursor_is_removed(): void
+    {
+        $html = $this->get('/')->assertOk()->getContent();
+        $this->assertStringNotContainsString('id="cursor"', $html);
+        $this->assertStringNotContainsString('id="cursorFollow"', $html);
+    }
 }
