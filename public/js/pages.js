@@ -8,22 +8,52 @@
   const $$ = (s, c = document) => [...c.querySelectorAll(s)];
   const data = window.BISOU_GALLERIES || [];
 
-  /* ---------- Portfolio listing ---------- */
+  /* ---------- Lightbox (shared) ---------- */
+  function initLightbox(images, items) {
+    const lb = $('#lightbox');
+    if (!lb || !images.length) return;
+    const lbImg = $('#lbImg');
+    let current = 0;
+    const open = i => {
+      current = i;
+      lbImg.src = images[current];
+      lb.classList.add('open');
+      document.body.style.overflow = 'hidden';
+    };
+    const close = () => {
+      lb.classList.remove('open');
+      document.body.style.overflow = '';
+    };
+    const show = dir => {
+      current = (current + dir + images.length) % images.length;
+      lbImg.classList.remove('loaded');
+      lbImg.src = images[current];
+    };
+    items.forEach((it, i) => it.addEventListener('click', e => { e.preventDefault(); open(i); }));
+    lbImg.addEventListener('load', () => lbImg.classList.add('loaded'));
+    $('#lbClose').addEventListener('click', close);
+    $('#lbPrev').addEventListener('click', () => show(-1));
+    $('#lbNext').addEventListener('click', () => show(1));
+    lb.addEventListener('click', e => { if (e.target === lb) close(); });
+    document.addEventListener('keydown', e => {
+      if (!lb.classList.contains('open')) return;
+      if (e.key === 'Escape') close();
+      if (e.key === 'ArrowLeft') show(-1);
+      if (e.key === 'ArrowRight') show(1);
+    });
+  }
+
+  /* ---------- Portfolio: every photo, no categories ---------- */
   const portfolioGrid = $('#portfolioGrid');
   if (portfolioGrid) {
-    portfolioGrid.innerHTML = data.map((g, i) => `
-      <a class="pf-card" href="gallery.html?id=${g.id}" data-reveal="up" style="--d:${(i % 3) * 0.1}s">
-        <div class="pf-card__media">
-          <img src="${g.cover}" alt="${g.name}" loading="lazy" />
-          <span class="pf-card__view"><i class="fa-solid fa-arrow-right"></i></span>
-        </div>
-        <div class="pf-card__body">
-          <span class="pf-card__cat">${g.category}</span>
-          <h3 class="pf-card__title">${g.name}</h3>
-          <span class="pf-card__count">${g.images.length} Photos</span>
-        </div>
+    const photos = [...new Set(data.flatMap(g => g.images))];
+    portfolioGrid.innerHTML = photos.map((src, i) => `
+      <a class="gallery__item" href="${src}" data-reveal="up" style="--d:${(i % 3) * 0.08}s">
+        <img src="${src}" alt="Magic Frames portfolio photo ${i + 1}" loading="lazy" />
+        <span class="gallery__plus"><i class="fa-solid fa-plus"></i></span>
       </a>
     `).join('');
+    initLightbox(photos, $$('.gallery__item', portfolioGrid));
   }
 
   /* ---------- Gallery detail ---------- */
@@ -67,45 +97,7 @@
     if (prevLink && prev) { prevLink.href = `gallery.html?id=${prev.id}`; $('.gnav__name', prevLink).textContent = prev.name; }
     if (nextLink && next) { nextLink.href = `gallery.html?id=${next.id}`; $('.gnav__name', nextLink).textContent = next.name; }
 
-    // ----- Lightbox -----
-    const lb = $('#lightbox');
-    if (lb) {
-      const lbImg = $('#lbImg');
-      const lbClose = $('#lbClose');
-      const lbPrev = $('#lbPrev');
-      const lbNext = $('#lbNext');
-      const items = $$('.g-item', galleryWrap);
-      let current = 0;
-
-      const open = i => {
-        current = i;
-        lbImg.src = g.images[current];
-        lb.classList.add('open');
-        document.body.style.overflow = 'hidden';
-      };
-      const close = () => {
-        lb.classList.remove('open');
-        document.body.style.overflow = '';
-      };
-      const show = dir => {
-        current = (current + dir + g.images.length) % g.images.length;
-        lbImg.classList.remove('loaded');
-        lbImg.src = g.images[current];
-      };
-
-      items.forEach((it, i) => it.addEventListener('click', e => { e.preventDefault(); open(i); }));
-      lbImg.addEventListener('load', () => lbImg.classList.add('loaded'));
-      lbClose.addEventListener('click', close);
-      lbPrev.addEventListener('click', () => show(-1));
-      lbNext.addEventListener('click', () => show(1));
-      lb.addEventListener('click', e => { if (e.target === lb) close(); });
-      document.addEventListener('keydown', e => {
-        if (!lb.classList.contains('open')) return;
-        if (e.key === 'Escape') close();
-        if (e.key === 'ArrowLeft') show(-1);
-        if (e.key === 'ArrowRight') show(1);
-      });
-    }
+    if (g) initLightbox(g.images, $$('.g-item', galleryWrap));
   }
 
   /* ---------- Re-trigger reveal observer for dynamically added items ---------- */

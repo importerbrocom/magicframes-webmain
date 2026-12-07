@@ -346,6 +346,17 @@ ul{list-style:none}
   display:flex;align-items:center;justify-content:center;color:#fff;z-index:2;
   opacity:0;transform:scale(.6);transition:.5s var(--ease);
 }
+.gallery__item::after{
+  content:"";position:absolute;inset:12px;z-index:2;pointer-events:none;opacity:0;transition:opacity .5s ease;
+  --b:#fff;--l:20px;
+  background:
+    linear-gradient(var(--b),var(--b)) top left/var(--l) 1px,linear-gradient(var(--b),var(--b)) top left/1px var(--l),
+    linear-gradient(var(--b),var(--b)) top right/var(--l) 1px,linear-gradient(var(--b),var(--b)) top right/1px var(--l),
+    linear-gradient(var(--b),var(--b)) bottom left/var(--l) 1px,linear-gradient(var(--b),var(--b)) bottom left/1px var(--l),
+    linear-gradient(var(--b),var(--b)) bottom right/var(--l) 1px,linear-gradient(var(--b),var(--b)) bottom right/1px var(--l);
+  background-repeat:no-repeat;
+}
+.gallery__item:hover::after{opacity:1}
 .gallery__item:hover img{transform:scale(1.12)}
 .gallery__item:hover::before{opacity:1}
 .gallery__item:hover .gallery__plus{opacity:1;transform:scale(1)}
