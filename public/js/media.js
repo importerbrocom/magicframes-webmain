@@ -162,6 +162,7 @@
       try {
         const q = new URLSearchParams({ page: p, per_page: box.dataset.perPage || 12 });
         if (category) q.set('category', category);
+        if (box.dataset.featured) q.set('featured', '1');
         const data = await getJson(`${box.dataset.endpoint}?${q}`);
         const html = data.data.map(render).join('');
         if (replace) box.innerHTML = html; else box.insertAdjacentHTML('beforeend', html);

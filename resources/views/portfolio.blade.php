@@ -4,7 +4,7 @@
   @if(filled($page['content']))<section class="section"><div class="container block__narrow prose" data-reveal="up">{!! rich($page['content']) !!}</div></section>@endif
   <section class="section pf-photos">
     @if($images)
-      <div class="gallery__grid" id="portfolio" data-gallery data-style="tiles" data-endpoint="/api/v1/gallery/images" data-page="{{ $meta['current_page'] }}" data-last="{{ $meta['last_page'] }}" data-per-page="24">
+      <div class="gallery__grid" id="portfolio" data-gallery data-style="tiles" @if($featured) data-featured="1" @endif data-endpoint="/api/v1/gallery/images" data-page="{{ $meta['current_page'] }}" data-last="{{ $meta['last_page'] }}" data-per-page="24">
         @foreach($images as $img)@include('partials.portfolio-tile')@endforeach
       </div>
       <div class="center pf-photos__more"><button type="button" class="btn btn--outline g-more" @if($meta['current_page'] >= $meta['last_page']) hidden @endif>Load more</button></div>

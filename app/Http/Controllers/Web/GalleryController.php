@@ -19,14 +19,21 @@ class GalleryController extends Controller
         return collect($this->api(app(Api::class)->categories())['data'])->filter(fn ($c) => $c['images_count'] > 0)->values()->all();
     }
 
-    /** /portfolio — every published photo in one photo grid (no category cards), lightbox, load more. */
+    /**
+     * /portfolio — photo grid (no category cards), lightbox, load more.
+     * Shows only photos marked Featured in the admin; if none are featured, shows all published photos.
+     */
     public function portfolio()
     {
         $page = $this->sectionPage('portfolio');
-        $images = $this->api(app(Api::class)->images($this->query(['per_page' => self::PER_PAGE])));
+        $images = $this->api(app(Api::class)->images($this->query(['featured' => 1, 'per_page' => self::PER_PAGE])));
+        $featured = $images['meta']['total'] > 0;
+        if (! $featured) {
+            $images = $this->api(app(Api::class)->images($this->query(['per_page' => self::PER_PAGE])));
+        }
 
         return view('portfolio', [
-            'site' => SiteData::site(), 'page' => $page,
+            'site' => SiteData::site(), 'page' => $page, 'featured' => $featured,
             'images' => $images['data'], 'meta' => $images['meta'],
             'seo' => $this->seoFrom($page['seo']), 'bodyClass' => 'page-portfolio',
         ]);

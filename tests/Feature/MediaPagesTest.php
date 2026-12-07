@@ -76,6 +76,21 @@ class MediaPagesTest extends TestCase
         $this->assertStringNotContainsString('Hidden shot', $html);
     }
 
+    public function test_portfolio_shows_only_featured_photos_when_some_are_featured(): void
+    {
+        $cat = $this->cat('Weddings', 0);
+        GalleryImage::create(['gallery_category_id' => $cat->id, 'alt_text' => 'Star photo', 'is_featured' => true,
+            'path' => UploadedFile::fake()->image('s.jpg', 900, 600)->store('gallery', 'public')]);
+        GalleryImage::create(['gallery_category_id' => $cat->id, 'alt_text' => 'Plain photo', 'is_featured' => false,
+            'path' => UploadedFile::fake()->image('p.jpg', 900, 600)->store('gallery', 'public')]);
+
+        $html = $this->get('/portfolio')->assertOk()->getContent();
+        $this->assertStringContainsString('Star photo', $html);
+        $this->assertStringNotContainsString('Plain photo', $html);
+        $this->assertStringContainsString('data-featured="1"', $html, 'Load more keeps asking for featured photos only');
+        $this->assertSame(1, substr_count($html, 'class="gallery__item"'));
+    }
+
     public function test_gallery_page_renders_lightbox_ready_masonry_with_filters(): void
     {
         $a = $this->cat('Weddings', 2);
