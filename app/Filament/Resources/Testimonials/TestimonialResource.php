@@ -34,14 +34,16 @@ class TestimonialResource extends Resource
     public static function form(Schema $schema): Schema
     {
         return $schema->columns(2)->components([
-            TextInput::make('client_name')->required()->maxLength(120),
-            TextInput::make('client_role')->label('Role / event')->maxLength(120)->placeholder('e.g. Bride'),
-            Select::make('rating')->options([5 => '★★★★★ (5)', 4 => '★★★★☆ (4)', 3 => '★★★☆☆ (3)', 2 => '★★☆☆☆ (2)', 1 => '★☆☆☆☆ (1)'])->default(5)->required()->native(false),
-            FileUpload::make('photo_path')->label('Client photograph')->image()->avatar()->disk('public')->directory('testimonials')->visibility('public')
-                ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])->maxSize(5120),
-            Textarea::make('body')->label('Testimonial')->required()->rows(5)->maxLength(1500)->columnSpanFull()
+            \Filament\Schemas\Components\Text::make('From Google: the name, stars and text come from Google and cannot be changed here. You can switch it on or off and change its position.')
+                ->visible(fn (?Testimonial $record) => $record?->isGoogle())->columnSpanFull(),
+            TextInput::make('client_name')->required()->maxLength(120)->disabled(fn (?Testimonial $record) => (bool) $record?->isGoogle()),
+            TextInput::make('client_role')->label('Role / event')->maxLength(120)->placeholder('e.g. Bride')->disabled(fn (?Testimonial $record) => (bool) $record?->isGoogle()),
+            Select::make('rating')->disabled(fn (?Testimonial $record) => (bool) $record?->isGoogle())->options([5 => '★★★★★ (5)', 4 => '★★★★☆ (4)', 3 => '★★★☆☆ (3)', 2 => '★★☆☆☆ (2)', 1 => '★☆☆☆☆ (1)'])->default(5)->required()->native(false),
+            FileUpload::make('photo_path')->label('Client photograph')->hidden(fn (?Testimonial $record) => (bool) $record?->isGoogle())->image()->avatar()->disk('public')->directory('testimonials')->visibility('public')
+                ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])->maxSize(5120)->hint('Max file size: 5 MB'),
+            Textarea::make('body')->label('Testimonial')->required()->rows(5)->maxLength(4000)->columnSpanFull()->disabled(fn (?Testimonial $record) => (bool) $record?->isGoogle())
                 ->helperText('Only publish genuine client feedback.'),
-            TextInput::make('sort_order')->numeric()->default(0)->minValue(0),
+            TextInput::make('sort_order')->label('Position (1 = shown first)')->numeric()->default(0)->minValue(0),
             Toggle::make('is_published')->label('Published')->default(true)->inline(false),
         ]);
     }
@@ -50,16 +52,49 @@ class TestimonialResource extends Resource
     {
         return $table
             ->columns([
-                ImageColumn::make('photo_path')->disk('public')->label('')->circular(),
+                TextColumn::make('sort_order')->label('#')->sortable(),
+                ImageColumn::make('photo')->label('')->circular()->getStateUsing(fn (Testimonial $r) => $r->photo_url),
                 TextColumn::make('client_name')->searchable(),
-                TextColumn::make('client_role')->toggleable(),
+                TextColumn::make('source')->label('From')->badge()
+                    ->formatStateUsing(fn ($state) => $state === Testimonial::SOURCE_GOOGLE ? 'Google' : 'Added by hand')
+                    ->color(fn ($state) => $state === Testimonial::SOURCE_GOOGLE ? 'info' : 'gray'),
+                TextColumn::make('client_role')->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('rating')->formatStateUsing(fn ($state) => str_repeat('★', (int) $state)),
                 TextColumn::make('body')->limit(60),
                 ToggleColumn::make('is_published')->label('Published'),
             ])
             ->defaultSort('sort_order')->reorderable('sort_order')
-            ->recordActions([EditAction::make(), DeleteAction::make()])
+            ->filters([\Filament\Tables\Filters\SelectFilter::make('source')->label('From')->options([Testimonial::SOURCE_GOOGLE => 'Google', Testimonial::SOURCE_MANUAL => 'Added by hand'])])
+            ->reorderRecordsTriggerAction(fn ($action, bool $isReordering) => $action->label($isReordering ? 'Done ordering' : 'Change order')->button())
+            ->recordActions([
+                \Filament\Actions\Action::make('up')->label('')->icon('heroicon-o-chevron-up')->tooltip('Move up')->color('gray')
+                    ->action(fn (Testimonial $r) => self::move($r, -1)),
+                \Filament\Actions\Action::make('down')->label('')->icon('heroicon-o-chevron-down')->tooltip('Move down')->color('gray')
+                    ->action(fn (Testimonial $r) => self::move($r, 1)),
+                \Filament\Actions\Action::make('view_google')->label('On Google')->icon('heroicon-o-arrow-top-right-on-square')->color('gray')
+                    ->url(fn (Testimonial $r) => $r->review_url)->openUrlInNewTab()->visible(fn (Testimonial $r) => $r->isGoogle() && $r->review_url),
+                EditAction::make(),
+                DeleteAction::make()->modalDescription(fn (Testimonial $r) => $r->isGoogle() ? 'A deleted Google review can come back with the next daily update. To keep it off the website, switch "Published" off instead.' : null),
+            ])
             ->toolbarActions([BulkActionGroup::make([DeleteBulkAction::make()->requiresConfirmation()])]);
+    }
+
+    /** Swap with the neighbour above (-1) or below (+1); positions are renumbered 1, 2, 3… */
+    public static function move(Testimonial $record, int $step): void
+    {
+        $list = Testimonial::orderBy('sort_order')->orderBy('id')->get()->values();
+        $i = $list->search(fn ($t) => $t->id === $record->id);
+        $j = $i + $step;
+        if ($i === false || $j < 0 || $j >= $list->count()) {
+            return;
+        }
+        $items = $list->all();
+        [$items[$i], $items[$j]] = [$items[$j], $items[$i]];
+        foreach ($items as $pos => $t) {
+            if ($t->sort_order !== $pos + 1) {
+                $t->update(['sort_order' => $pos + 1]);
+            }
+        }
     }
 
     public static function getPages(): array

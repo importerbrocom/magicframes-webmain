@@ -56,20 +56,39 @@ class MediaPagesTest extends TestCase
 
     /* ---------------- portfolio & galleries ---------------- */
 
-    public function test_portfolio_lists_only_categories_with_published_photos(): void
+    public function test_portfolio_shows_all_published_photos_as_tiles_without_category_cards(): void
     {
-        $this->get('/portfolio')->assertOk()->assertSee('Our galleries will appear here soon.');
+        $this->get('/portfolio')->assertOk()->assertSee('Our photographs will appear here soon.');
 
         $this->cat('Weddings', 3);
-        $this->cat('Empty Category', 0);
+        $this->cat('Portraits', 2);
         $hidden = GalleryCategory::create(['name' => 'Hidden', 'is_published' => false]);
-        GalleryImage::create(['gallery_category_id' => $hidden->id, 'path' => UploadedFile::fake()->image('h.jpg', 900, 600)->store('gallery', 'public')]);
+        GalleryImage::create(['gallery_category_id' => $hidden->id, 'title' => 'Hidden shot', 'path' => UploadedFile::fake()->image('h.jpg', 900, 600)->store('gallery', 'public')]);
 
         $html = $this->get('/portfolio')->assertOk()->getContent();
-        $this->assertStringContainsString('href="/gallery/weddings"', $html);
-        $this->assertStringContainsString('3 Photos', $html);
-        $this->assertStringNotContainsString('empty-category', $html);
-        $this->assertStringNotContainsString('/gallery/hidden', $html);
+        $this->assertStringContainsString('class="gallery__grid"', $html);
+        $this->assertSame(5, substr_count($html, 'class="gallery__item"'));
+        $this->assertSame(5, substr_count($html, 'data-lightbox'));
+        $this->assertStringContainsString('data-style="tiles"', $html);
+        $this->assertStringNotContainsString('pf-card', $html);
+        $this->assertStringNotContainsString('3 Photos', $html);
+        $this->assertStringNotContainsString('href="/gallery/weddings"', $html);
+        $this->assertStringNotContainsString('Hidden shot', $html);
+    }
+
+    public function test_portfolio_shows_only_featured_photos_when_some_are_featured(): void
+    {
+        $cat = $this->cat('Weddings', 0);
+        GalleryImage::create(['gallery_category_id' => $cat->id, 'alt_text' => 'Star photo', 'is_featured' => true,
+            'path' => UploadedFile::fake()->image('s.jpg', 900, 600)->store('gallery', 'public')]);
+        GalleryImage::create(['gallery_category_id' => $cat->id, 'alt_text' => 'Plain photo', 'is_featured' => false,
+            'path' => UploadedFile::fake()->image('p.jpg', 900, 600)->store('gallery', 'public')]);
+
+        $html = $this->get('/portfolio')->assertOk()->getContent();
+        $this->assertStringContainsString('Star photo', $html);
+        $this->assertStringNotContainsString('Plain photo', $html);
+        $this->assertStringContainsString('data-featured="1"', $html, 'Load more keeps asking for featured photos only');
+        $this->assertSame(1, substr_count($html, 'class="gallery__item"'));
     }
 
     public function test_gallery_page_renders_lightbox_ready_masonry_with_filters(): void
@@ -389,5 +408,13 @@ class MediaPagesTest extends TestCase
         $out = [];
         exec('node --check '.escapeshellarg(public_path('js/media.js')).' 2>&1', $out, $code);
         $this->assertSame(0, $code, implode("\n", $out));
+    }
+
+    public function test_hidden_attribute_always_wins_so_load_more_stays_hidden_on_short_galleries(): void
+    {
+        $this->cat('Short', 3);
+        $html = $this->get('/gallery/short')->assertOk()->getContent();
+        $this->assertMatchesRegularExpression('~class="btn btn--outline g-more"\\s+hidden~', $html);
+        $this->assertStringContainsString('[hidden]{display:none!important}', file_get_contents(public_path('css/enhancements.css')));
     }
 }

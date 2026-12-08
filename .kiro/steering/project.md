@@ -1,0 +1,89 @@
+---
+inclusion: always
+---
+
+# Magic Frames website: project rules
+
+Kerala wedding and engagement photography studio site (magicframes.co.in). Live test copy: https://magicweb.nokkoo.in
+
+## Stack (decided: keep it)
+- One Laravel 13 app: Filament 5 admin at `/admin`, public pages as Blade views + plain JavaScript. No React, no separate backend, no build step.
+- The client asked about switching to React for speed. Advice given: stay on Blade (server-rendered HTML is faster for a portfolio and better for SEO). Improve speed with a performance pass instead (image sizes, self-hosted fonts, trimmed icons, Cloudflare caching, deferred effects). Do not start a React rewrite unless the client explicitly asks after that advice.
+- PHP 8.3 on the host. `composer.json` keeps `config.platform.php = 8.3.0`; never commit a lock file resolved for a higher PHP.
+- MySQL/MariaDB in production, SQLite in tests. Spatie permission roles: `super-admin`, `editor`, `enquiry-handler`.
+
+## Where things live
+- Backend: `app/Models`, `app/Http/Controllers/{Web,Api/V1}`, `app/Filament` (admin), `app/Services` (SiteData, ImageProcessor/ImageResizer, InstagramFeed, VideoLinkParser, DemoContent), `app/Console/Commands` (`images:hd`, `instagram:sync`, `demo:install|remove`, `site:backup`), `routes/`, `database/migrations/`.
+- Frontend: `resources/views/` (Blade), `public/css/`, `public/js/`, `public/images`, `public/fonts`. Uploads: `storage/app/public/` (served at `/storage`).
+- Page content blocks (`PageSection::TYPES`): text, image_text, image, video, cta, team (team members stored as JSON in `items`). Rendered in `resources/views/partials/blocks.blade.php`.
+- Home page blocks: `HomeSection::DEFAULTS` is the single list of keys/labels/default visibility (used by the seeder and "Restore deleted sections"). The Portfolio block ("Captured Moments / Our Portfolio", photos, "View All Galleries") was removed and then restored at the client's request; it is visible again.
+- `/portfolio` shows only photos with Featured on (falls back to all published photos when none are featured; Load more keeps the featured filter via `data-featured`) as square `gallery__item` tiles (same look as the home Portfolio block: no gaps, hover tint, corners, +), opening the lightbox, with Load more. No category cards (client request). Home Portfolio photos and its button link to `/portfolio`.
+- Services have their own pages at `/services/{slug}` (tabs: details, photos, videos, FAQ, SEO).
+- Home sections admin has a Delete button (with confirmation) and "Restore deleted sections" (re-creates missing blocks empty and switched off). Recommend switching "Visible" off over deleting, because deleting removes the block's text and pictures.
+- To bring back or remove a live home block, ship a data migration (e.g. `2026_11_26_000000_restore_home_portfolio_block.php`) so the client only runs `migrate --force`.
+
+## Design (keep the original look)
+- Colours: cream `#f7f3ee`, ink `#2b2622`, rose `#c99a86`, admin gold `#C9A24A`. Fonts: Cormorant Garamond, Jost, Great Vibes (site); Inter (admin).
+- `public/css/style.css` is the original theme. **Do not edit it.** Put new site CSS in `public/css/enhancements.css`, effects in `public/css/fx.css`, admin CSS in `public/css/admin-typography.css`.
+- JS: `public/js/main.js` (header, hero slider, video sound, HD YouTube thumbs), `site.js`, `media.js` (gallery, lightbox, video player), `fx.js` (motion effects; does nothing for reduced-motion visitors).
+- No custom mouse cursor (client request): the `#cursor` / `#cursorFollow` elements were removed from `layouts/app.blade.php`; the JS for them is inert without those elements. Do not add them back.
+- Mobile first: check phone (390 px), tablet and desktop. Nothing may overlap the floating WhatsApp, enquiry and back-to-top buttons.
+- Inner pages: gap under the page banner is 28 px desktop / 18 px phone; the Contact page uses 80 px / 48 px. Ask before changing these again.
+
+## Content rules
+- **Never invent business content** (phone numbers, prices, testimonials, awards, addresses). Use labelled samples only, through the demo installer.
+- Every admin-editable text and image goes through the admin; every upload field shows `->hint('Max file size: … MB')`.
+- Admin repeaters (page blocks, team members, service lists) use `->reorderable()->reorderableWithButtons()` so items can be moved with ▲/▼ as well as dragged.
+- Images: gallery variants are `ImageProcessor::WIDTHS` (640/1280/2048/2560) at `ImageProcessor::QUALITY` 90. Other images use `img_url($url, $width)` (2560 desktop, 1280 phone for banners and slides). Never upscale.
+- Videos are served as uploaded (no re-encoding). Recommend 1080p MP4 (H.264 + AAC). Hero video limit 100 MB.
+
+## Instagram feed
+- `App\Services\InstagramFeed`. Supports Instagram Login tokens (`IGAA…`, graph.instagram.com/me) and Meta Unified login / system-user tokens (`EAA…`, needs `instagram.account_id`; tries graph.facebook.com and graph.instagram.com, Graph API `v23.0`). Token stored encrypted in settings; posts and pictures cached locally.
+- The live site is connected with a Unified login token for account `magicframes.co.in` (ID 17841405012112577). Never ask the client to paste a token into chat. Recommend the minimum permission (`instagram_basic`).
+
+## Google reviews (testimonials slider)
+- `App\Services\GoogleReviews` (Places API (New), key stored encrypted in settings, daily `reviews:sync` at 04:30). Reviews are stored in the `testimonials` table (`source = google`, `external_id`, author fields, `last_seen_at`); `Testimonial::forWebsite()` decides what the site shows (Google only, unless "show manual" is on).
+- Google returns max 5 reviews per call and its terms allow caching 30 days: keep the 30-day removal and the Google attribution/links. Admin order uses `sort_order` with the ▲/▼ buttons.
+- Never ask the client to paste the API key in chat. The Maps link supplied by the client is saved as `google.maps_url`.
+- Status: built and pushed (commit 77ac63b) but NOT yet connected on the live site; the client still has to create the Google Cloud project, enable billing, enable Places API (New) and paste the key in Site settings > Google reviews. Until then the testimonials section shows the old hand-written ones.
+- Cost facts given to the client (from Google's pricing page, re-check before repeating): reviews are billed as "Place Details Enterprise + Atmosphere" with 1,000 free requests/month; the daily sync uses ~30. Visitors never call Google (reviews are stored in our database). A budget alert only emails; the real cap is the Places API (New) daily quota (suggest 10/day). The key must be restricted to Places API (New) with Application restriction "None" (server-side calls; a website/referrer restriction would break it).
+- Client alternatives discussed: free widget services (e.g. Elfsight free = 1 widget, 200 views/month, branded; not in the admin list) or copying reviews by hand into Testimonials. Offered but not chosen: add a Google-link field and "Google review" label for hand-added reviews.
+
+## Data safety (very important; the client has lost content before)
+- `php artisan demo:install --force` **deletes the previous sample records first**, including the client's edits to them. `php artisan demo:remove` deletes all sample content. Never suggest either without a clear warning, and never as a fix for something unrelated.
+- Never suggest `migrate:fresh`, `db:wipe` or deleting storage on the live server.
+- Before any change that deletes records or files, tell the client to back up first (cPanel > phpMyAdmin Export, and zip `storage/app/public`). `site:backup` currently fails on the host (mysqldump access denied).
+- Data migrations that change live content must only touch the old default values (see `2026_11_25_000000_hide_home_portfolio_heading.php`).
+- Prefer `git revert` over history rewrites. Never force-push.
+
+## Workflow (sandbox)
+- Repo: `importerbrocom/magicframes-webmain`. Working branch: `feature/motion-effects` (PR #17). Stages 3 onward reach `main` through PR #5.
+- Working copy: `/projects/sandbox/mf-fresh` (the older `/projects/sandbox/magicframes-webmain` copy has a damaged git object store; do not use it).
+- PHP for tests: static PHP 8.4 "bulk" build (has gd + intl + sqlite) at `/projects/sandbox/.phplibs/bin/php`, Composer at `/projects/sandbox/.phplibs/bin/composer`. If they are missing, download `https://dl.static-php.dev/static-php-cli/bulk/php-8.4.15-cli-linux-x86_64.tar.gz` and `composer.phar` again.
+- Tests: `export PATH=/projects/sandbox/.phplibs/bin:$PATH && php artisan test` (strip colours with `sed 's/\x1b\[[0-9;]*m//g'`). The whole suite must pass before every push (119 tests at last count); add a feature test for each new behaviour.
+- New database columns use a new migration (never edit an old one). Tell the client when `migrate --force` is needed.
+- Update `docs/ADMIN-GUIDE.md` (plain language, for the studio) when admin behaviour changes.
+
+## Server (cPanel, user `uddjzwrz`)
+- Project `/home/uddjzwrz/magicweb`, document root `magicweb/public` (`public_html` is not used). PHP `/opt/cpanel/ea-php83/root/usr/bin/php`. Behind Cloudflare (SSL "Full", `TRUSTED_PROXIES=*`).
+- Standard update the client runs:
+  ```
+  cd ~/magicweb
+  git checkout feature/motion-effects
+  git pull
+  /opt/cpanel/ea-php83/root/usr/bin/php artisan migrate --force      # only when there is a new migration
+  /opt/cpanel/ea-php83/root/usr/bin/php artisan optimize:clear
+  /opt/cpanel/ea-php83/root/usr/bin/php artisan optimize
+  ```
+  Then Cloudflare > Purge Everything and Ctrl+F5. After image-size changes, also run `php artisan images:hd`.
+- Recommended cron (not yet confirmed set up): `* * * * * cd ~/magicweb && /opt/cpanel/ea-php83/root/usr/bin/php artisan schedule:run >> /dev/null 2>&1` (hourly Instagram sync, backups).
+- Backup tag of a known-good version: `backup-632e6bd-service-pages`.
+
+## Other projects (not in this repo)
+- Magic Frames CRM (WhatsApp log/queue) is a separate project; its code is not here. Do not guess at its internals; ask for its repository.
+- `album-magicframes` and `selectpic-magicframes` are separate Laravel + React apps.
+
+## Talking to the client
+- The client writes short messages, often with screenshots, in simple English. Reply in simple words with copy-paste commands, and say exactly which admin menu to open.
+- When a request can be read in more than one way, especially "delete/remove the last update", confirm which commit or feature is meant before changing anything.
+- The client sometimes reverses a request (e.g. removed the home Portfolio block, then asked for it back). Prefer reversible changes (switch off, keep data) over deleting, so a later "bring it back" is easy.
