@@ -70,21 +70,25 @@ class MediaPagesTest extends TestCase
         $this->assertStringContainsString('class="swipe__page"', $html);
         $this->assertSame(5, substr_count($html, 'class="gallery__item"'));
         $this->assertSame(5, substr_count($html, 'data-lightbox'));
-        $this->assertStringNotContainsString('data-swipe-next', $html, 'no arrows when everything fits on one page');
+        $this->assertSame(2, substr_count($html, 'class="swipe__page"'), '5 photos = 2 swipes (4 + 1)');
+        $this->assertStringContainsString('data-swipe-next', $html);
         $this->assertStringNotContainsString('pf-card', $html);
         $this->assertStringNotContainsString('3 Photos', $html);
         $this->assertStringNotContainsString('href="/gallery/weddings"', $html);
         $this->assertStringNotContainsString('Hidden shot', $html);
     }
 
-    public function test_portfolio_is_a_swipeable_gallery_of_4x4_pages(): void
+    public function test_portfolio_swipes_one_row_of_4_photos_at_a_time(): void
     {
         $this->cat('Weddings', 18);
 
         $html = $this->get('/portfolio')->assertOk()->getContent();
-        $this->assertSame(16, substr_count($html, 'class="gallery__item"'), 'first page holds 16 photos (4 x 4)');
+        $this->assertSame(16, substr_count($html, 'class="gallery__item"'), 'first 16 photos are in the page');
+        $this->assertSame(4, substr_count($html, 'class="swipe__page"'), '16 photos = 4 swipes of 4');
+        $this->assertStringContainsString('data-total="18"', $html);
         $this->assertStringContainsString('data-last="2"', $html);
-        $this->assertStringContainsString('data-per-page="16"', $html);
+        $this->assertStringContainsString('data-per-slide="4"', $html);
+        $this->assertStringContainsString('<span>05</span>', $html, '18 photos = 5 swipes');
         foreach (['data-swipe-prev', 'data-swipe-next', 'data-swipe-current', 'Swipe to see more'] as $t) {
             $this->assertStringContainsString($t, $html, $t);
         }

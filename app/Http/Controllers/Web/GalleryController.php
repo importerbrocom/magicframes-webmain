@@ -14,8 +14,10 @@ class GalleryController extends Controller
 
     private const PER_PAGE = 24;
 
-    /** Portfolio: one swipeable page = 4 x 4 photos. */
+    /** Portfolio: photos are fetched 16 at a time and shown 4 per swipe (one row of 4). */
     public const PORTFOLIO_PER_PAGE = 16;
+
+    public const PORTFOLIO_PER_SLIDE = 4;
 
     private function categories(): array
     {

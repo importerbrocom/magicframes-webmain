@@ -216,36 +216,39 @@
   }
 
   /* ---------------------------------------------------------
-     SWIPE GALLERY (Portfolio): horizontal pages of 4 x 4 photos.
+     SWIPE GALLERY (Portfolio): one row of 4 photos per swipe.
      Touch swipe / trackpad use native scroll-snap; mouse can drag; arrows + keyboard.
-     Later pages are fetched from the API as the visitor approaches them.
+     Photos are fetched from the API 16 at a time, a little ahead of the visitor.
      --------------------------------------------------------- */
   const swipe = $('[data-swipe]');
   if (swipe) {
     const track = $('[data-swipe-track]', swipe);
     const prev = $('[data-swipe-prev]', swipe), next = $('[data-swipe-next]', swipe);
     const cur = $('[data-swipe-current]', swipe), bar = $('[data-swipe-bar]', swipe);
-    const last = +swipe.dataset.last || 1, perPage = +swipe.dataset.perPage || 16;
+    const perPage = +swipe.dataset.perPage || 16, perSlide = +swipe.dataset.perSlide || 4;
+    const lastBatch = +swipe.dataset.last || 1;
+    const total = Math.max(1, Math.ceil((+swipe.dataset.total || perSlide) / perSlide));   // number of swipes
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let loaded = 1, busy = null, index = 0;
+    let batches = 1, busy = null, index = 0;
     const pad = n => String(n).padStart(2, '0');
-    const pages = () => $$('[data-swipe-page]', track);
+    const slides = () => $$('[data-swipe-page]', track);
 
     async function loadNext() {
-      if (loaded >= last) return;
+      if (batches >= lastBatch) return;
       if (busy) return busy;
       busy = (async () => {
         try {
-          const q = new URLSearchParams({ page: loaded + 1, per_page: perPage });
+          const q = new URLSearchParams({ page: batches + 1, per_page: perPage });
           if (swipe.dataset.featured) q.set('featured', '1');
           const data = await getJson(`${swipe.dataset.endpoint}?${q}`);
-          if (!data.data.length) return;
-          const page = document.createElement('div');
-          page.className = 'swipe__page';
-          page.dataset.swipePage = String(loaded + 1);
-          page.innerHTML = data.data.map(tileHtml).join('');
-          track.appendChild(page);
-          loaded++;
+          for (let i = 0; i < data.data.length; i += perSlide) {
+            const slide = document.createElement('div');
+            slide.className = 'swipe__page';
+            slide.setAttribute('data-swipe-page', '');
+            slide.innerHTML = data.data.slice(i, i + perSlide).map(tileHtml).join('');
+            track.appendChild(slide);
+          }
+          batches++;
         } catch (e) { /* network hiccup: the arrow simply tries again next time */ } finally { busy = null; update(); }
       })();
       return busy;
@@ -254,16 +257,16 @@
     function update() {
       index = Math.round(track.scrollLeft / Math.max(1, track.clientWidth));
       if (cur) cur.textContent = pad(index + 1);
-      if (bar) bar.style.width = ((index + 1) / last * 100) + '%';
+      if (bar) bar.style.width = ((index + 1) / total * 100) + '%';
       if (prev) prev.disabled = index <= 0;
-      if (next) next.disabled = index >= last - 1;
-      if (index >= loaded - 1) loadNext();      // keep one page ready ahead of the visitor
+      if (next) next.disabled = index >= total - 1;
+      if (index >= slides().length - 2) loadNext();     // keep the next photos ready ahead of the visitor
     }
 
     async function go(i) {
-      i = Math.max(0, Math.min(last - 1, i));
-      while (i > loaded - 1 && loaded < last) { const before = loaded; await loadNext(); if (loaded === before) break; }
-      i = Math.min(i, pages().length - 1);
+      i = Math.max(0, Math.min(total - 1, i));
+      while (i > slides().length - 1 && batches < lastBatch) { const before = batches; await loadNext(); if (batches === before) break; }
+      i = Math.min(i, slides().length - 1);
       track.scrollTo({ left: i * track.clientWidth, behavior: reduce ? 'auto' : 'smooth' });
     }
 
