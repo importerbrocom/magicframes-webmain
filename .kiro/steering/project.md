@@ -42,6 +42,8 @@ Kerala wedding and engagement photography studio site (magicframes.co.in). Live 
 - `App\Services\InstagramFeed`. Supports Instagram Login tokens (`IGAA…`, graph.instagram.com/me) and Meta Unified login / system-user tokens (`EAA…`, needs `instagram.account_id`; tries graph.facebook.com and graph.instagram.com, Graph API `v23.0`). Token stored encrypted in settings; posts and pictures cached locally.
 - The live site is connected with a Unified login token for account `magicframes.co.in` (ID 17841405012112577). Never ask the client to paste a token into chat. Recommend the minimum permission (`instagram_basic`).
 
+- Home "On Instagram" block is a swipe carousel (`[data-carousel]` in `home/sections/social.blade.php`, JS in `site.js`, reuses the `.swipe*` CSS): 4 posts per swipe; *Number of posts to show* = 4..24 in steps of 4; the sync fetches 24 posts.
+
 ## Google reviews (testimonials slider)
 - `App\Services\GoogleReviews` (Places API (New), key stored encrypted in settings, daily `reviews:sync` at 04:30). Reviews are stored in the `testimonials` table (`source = google`, `external_id`, author fields, `last_seen_at`); `Testimonial::forWebsite()` decides what the site shows (Google only, unless "show manual" is on).
 - Google returns max 5 reviews per call and its terms allow caching 30 days: keep the 30-day removal and the Google attribution/links. Admin order uses `sort_order` with the ▲/▼ buttons.

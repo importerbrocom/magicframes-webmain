@@ -50,6 +50,34 @@ class InstagramFeedTest extends TestCase
         $this->assertSame(2, substr_count($this->get('/')->assertOk()->getContent(), 'class="ig-tile"'));
     }
 
+    public function test_instagram_block_swipes_4_posts_at_a_time(): void
+    {
+        $data = collect(range(1, 10))->map(fn ($i) => ['id' => (string) (100 + $i), 'media_type' => 'IMAGE',
+            'media_url' => "https://scontent.cdninstagram.com/$i.jpg", 'permalink' => "https://www.instagram.com/p/P$i/"])->all();
+        Http::fake([
+            'graph.instagram.com/refresh_access_token*' => Http::response(['access_token' => 'IGAAnew']),
+            'graph.instagram.com/me/media*' => Http::response(['data' => $data]),
+            'scontent.cdninstagram.com/*' => Http::response(str_repeat('x', 900)),
+        ]);
+        Setting::setMany(['instagram.limit' => '12']);
+        $feed = app(InstagramFeed::class);
+        $feed->saveToken('IGAAtoken');
+        $this->assertTrue($feed->sync()['ok']);
+        Http::assertSent(fn ($r) => str_contains($r->url(), '/me/media') && str_contains($r->url(), 'limit=24'));
+
+        $html = $this->get('/')->assertOk()->getContent();
+        $this->assertSame(10, substr_count($html, 'class="ig-tile"'));
+        $this->assertSame(3, substr_count($html, 'class="swipe__page"'), '10 posts = 4 + 4 + 2');
+        foreach (['data-carousel-track', 'data-carousel-next', 'data-carousel-prev', '<span>03</span>', 'Swipe left or right to see more'] as $t) {
+            $this->assertStringContainsString($t, $html, $t);
+        }
+
+        Setting::setMany(['instagram.limit' => '4']);
+        $html = $this->get('/')->getContent();
+        $this->assertSame(4, substr_count($html, 'class="ig-tile"'));
+        $this->assertStringNotContainsString('data-carousel-next', $html, 'one row: nothing to swipe');
+    }
+
     public function test_unified_login_system_user_token_reads_graph_facebook_with_account_id(): void
     {
         Http::fake([

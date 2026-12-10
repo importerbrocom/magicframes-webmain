@@ -603,3 +603,9 @@ a.service:hover .service__more i{transform:translateX(5px)}
   .event__pick{gap:.6rem}
   .event__pick .event__btn{flex:1 1 auto}
 }
+
+/* Instagram block as a swipe carousel (4 posts per swipe) */
+.ig-swipe{max-width:1100px;margin:0 auto 2.4rem;--gap:.6rem}
+.ig-swipe .swipe__track.is-dragging .ig-tile{pointer-events:none}
+.ig-swipe .ig-tile img{-webkit-user-drag:none}
+@media (max-width:560px){.ig-swipe{--gap:.4rem;margin-bottom:1.8rem}}

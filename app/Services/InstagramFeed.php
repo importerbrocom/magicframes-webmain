@@ -60,7 +60,7 @@ class InstagramFeed
     {
         $errors = [];
         $v = self::GRAPH_VERSION;
-        $q = ['fields' => $fields, 'limit' => 12, 'access_token' => $token];
+        $q = ['fields' => $fields, 'limit' => 24, 'access_token' => $token];
         $ids = array_values(array_unique(array_filter([$this->accountId(), $this->discoverAccountId($token, $timeout)])));
 
         $urls = [];
@@ -126,7 +126,7 @@ class InstagramFeed
 
     public function limit(): int
     {
-        return max(3, min(12, (int) Setting::get('instagram.limit', '8')));
+        return max(4, min(24, (int) Setting::get('instagram.limit', '12')));
     }
 
     /** @return list<array{image:string,permalink:string,caption:string,video:bool}> */
@@ -169,7 +169,7 @@ class InstagramFeed
             } else {
                 $this->maybeRefreshToken($token, $timeout);
                 $res = Http::timeout($timeout)->acceptJson()->get(self::API.'/me/media', [
-                    'fields' => $fields, 'limit' => 12, 'access_token' => $this->token(),
+                    'fields' => $fields, 'limit' => 24, 'access_token' => $this->token(),
                 ]);
             }
             if (! $res->successful()) {
