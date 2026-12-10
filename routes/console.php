@@ -10,5 +10,8 @@ if (config('backup.enabled')) {
 // Keep the home page Instagram feed fresh (does nothing until a token is saved in Site settings)
 Schedule::command('instagram:sync')->hourly()->withoutOverlapping();
 
+// Enquiries that could not reach the CRM yet (does nothing until CRM_LEADS_URL / CRM_LEADS_TOKEN are set)
+Schedule::command('crm:push')->everyTenMinutes()->withoutOverlapping();
+
 // Google reviews for the testimonials slider (does nothing until an API key is saved in Site settings)
 Schedule::command('reviews:sync')->dailyAt('04:30')->withoutOverlapping();

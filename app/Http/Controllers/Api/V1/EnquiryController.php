@@ -89,6 +89,10 @@ class EnquiryController extends Controller
 
         $this->notify($enquiry);
 
+        // New lead in the CRM, after the visitor already has their answer. A failure is
+        // recorded on the enquiry and retried by `crm:push`.
+        dispatch(fn () => app(\App\Services\CrmLeads::class)->push($enquiry))->afterResponse();
+
         return response()->json(['message' => 'Thank you! We will get back to you soon.'], 201);
     }
 

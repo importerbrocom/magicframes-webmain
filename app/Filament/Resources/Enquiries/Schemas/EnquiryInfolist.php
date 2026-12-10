@@ -33,6 +33,10 @@ class EnquiryInfolist
                     }),
                 TextEntry::make('status_changed_at')->dateTime('d M Y, H:i')->placeholder('—'),
                 TextEntry::make('source_page')->placeholder('—'),
+                TextEntry::make('crm_status')->label('CRM (Leads)')
+                    ->state(fn (Enquiry $r) => $r->crm_synced_at ? 'Sent as lead #'.$r->crm_lead_id.' on '.$r->crm_synced_at->format('d M Y, H:i')
+                        : ($r->crm_error ? 'Not sent yet: '.$r->crm_error : 'Waiting to be sent'))
+                    ->visible(fn () => app(\App\Services\CrmLeads::class)->enabled())->columnSpan(2),
                 TextEntry::make('admin_notes')->placeholder('No notes yet')->columnSpanFull(),
             ]),
         ]);

@@ -31,6 +31,11 @@ class EnquiriesTable
                 TextColumn::make('event_type')->label('Event')->badge()->placeholder('—')->toggleable()
                     ->description(fn (Enquiry $r) => count($r->eventList()) > 1 ? '+'.(count($r->eventList()) - 1).' more' : null),
                 TextColumn::make('event_date')->date('d M Y')->sortable()->placeholder('—'),
+                TextColumn::make('crm')->label('CRM')->badge()
+                    ->state(fn (Enquiry $r) => $r->crm_synced_at ? 'In CRM' : ($r->crm_error ? 'Not sent' : 'Waiting'))
+                    ->color(fn ($state) => match ($state) { 'In CRM' => 'success', 'Not sent' => 'danger', default => 'gray' })
+                    ->tooltip(fn (Enquiry $r) => $r->crm_synced_at ? 'Lead #'.$r->crm_lead_id.' in the CRM' : $r->crm_error)
+                    ->visible(fn () => app(\App\Services\CrmLeads::class)->enabled())->toggleable(),
                 SelectColumn::make('status')->options(Enquiry::STATUSES)->selectablePlaceholder(false)->sortable(),
             ])
             ->defaultSort('created_at', 'desc')
@@ -52,6 +57,15 @@ class EnquiriesTable
                         ->label("Mark as $label")
                         ->action(fn (Collection $records) => $records->each->update(['status' => $status]))
                         ->deselectRecordsAfterCompletion())->values()->all(),
+                    BulkAction::make('send_to_crm')->label('Send to CRM (Leads)')->icon('heroicon-o-arrow-up-tray')
+                        ->visible(fn () => app(\App\Services\CrmLeads::class)->enabled())
+                        ->action(function (Collection $records) {
+                            $crm = app(\App\Services\CrmLeads::class);
+                            $ok = $records->filter(fn (Enquiry $e) => $crm->push($e))->count();
+                            \Filament\Notifications\Notification::make()
+                                ->title("$ok of {$records->count()} enquiries are in the CRM")
+                                ->{$ok === $records->count() ? 'success' : 'warning'}()->send();
+                        })->deselectRecordsAfterCompletion(),
                     DeleteBulkAction::make()->requiresConfirmation(),
                 ]),
             ]);

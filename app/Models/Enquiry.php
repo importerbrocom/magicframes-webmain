@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Model;
 #[Fillable([
     'name', 'email', 'phone', 'event_type', 'event_date', 'events', 'message', 'status', 'admin_notes',
     'source_page', 'ip_address', 'user_agent', 'status_changed_at',
+    'crm_lead_id', 'crm_synced_at', 'crm_error', 'crm_attempts',
 ])]
 class Enquiry extends Model
 {
@@ -26,7 +27,7 @@ class Enquiry extends Model
 
     protected function casts(): array
     {
-        return ['event_date' => 'date', 'events' => 'array', 'status_changed_at' => 'datetime'];
+        return ['event_date' => 'date', 'events' => 'array', 'status_changed_at' => 'datetime', 'crm_synced_at' => 'datetime'];
     }
 
     protected static function booted(): void

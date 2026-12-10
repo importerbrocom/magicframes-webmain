@@ -2,6 +2,14 @@
 
 return [
 
+    // Magic Frames CRM: every contact-form enquiry is sent there as a new lead (see App\Services\CrmLeads).
+    'crm' => [
+        'leads_url' => env('CRM_LEADS_URL'),
+        'token' => env('CRM_LEADS_TOKEN'),
+        'timeout' => env('CRM_LEADS_TIMEOUT', 8),
+    ],
+
+
     /*
     |--------------------------------------------------------------------------
     | Third Party Services
