@@ -66,14 +66,29 @@ class MediaPagesTest extends TestCase
         GalleryImage::create(['gallery_category_id' => $hidden->id, 'title' => 'Hidden shot', 'path' => UploadedFile::fake()->image('h.jpg', 900, 600)->store('gallery', 'public')]);
 
         $html = $this->get('/portfolio')->assertOk()->getContent();
-        $this->assertStringContainsString('class="gallery__grid"', $html);
+        $this->assertStringContainsString('data-swipe-track', $html);
+        $this->assertStringContainsString('class="swipe__page"', $html);
         $this->assertSame(5, substr_count($html, 'class="gallery__item"'));
         $this->assertSame(5, substr_count($html, 'data-lightbox'));
-        $this->assertStringContainsString('data-style="tiles"', $html);
+        $this->assertStringNotContainsString('data-swipe-next', $html, 'no arrows when everything fits on one page');
         $this->assertStringNotContainsString('pf-card', $html);
         $this->assertStringNotContainsString('3 Photos', $html);
         $this->assertStringNotContainsString('href="/gallery/weddings"', $html);
         $this->assertStringNotContainsString('Hidden shot', $html);
+    }
+
+    public function test_portfolio_is_a_swipeable_gallery_of_4x4_pages(): void
+    {
+        $this->cat('Weddings', 18);
+
+        $html = $this->get('/portfolio')->assertOk()->getContent();
+        $this->assertSame(16, substr_count($html, 'class="gallery__item"'), 'first page holds 16 photos (4 x 4)');
+        $this->assertStringContainsString('data-last="2"', $html);
+        $this->assertStringContainsString('data-per-page="16"', $html);
+        foreach (['data-swipe-prev', 'data-swipe-next', 'data-swipe-current', 'Swipe to see more'] as $t) {
+            $this->assertStringContainsString($t, $html, $t);
+        }
+        $this->assertStringNotContainsString('g-more', $html, 'the old Load more list is gone');
     }
 
     public function test_portfolio_shows_only_featured_photos_when_some_are_featured(): void

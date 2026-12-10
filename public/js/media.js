@@ -216,6 +216,94 @@
   }
 
   /* ---------------------------------------------------------
+     SWIPE GALLERY (Portfolio): horizontal pages of 4 x 4 photos.
+     Touch swipe / trackpad use native scroll-snap; mouse can drag; arrows + keyboard.
+     Later pages are fetched from the API as the visitor approaches them.
+     --------------------------------------------------------- */
+  const swipe = $('[data-swipe]');
+  if (swipe) {
+    const track = $('[data-swipe-track]', swipe);
+    const prev = $('[data-swipe-prev]', swipe), next = $('[data-swipe-next]', swipe);
+    const cur = $('[data-swipe-current]', swipe), bar = $('[data-swipe-bar]', swipe);
+    const last = +swipe.dataset.last || 1, perPage = +swipe.dataset.perPage || 16;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let loaded = 1, busy = null, index = 0;
+    const pad = n => String(n).padStart(2, '0');
+    const pages = () => $$('[data-swipe-page]', track);
+
+    async function loadNext() {
+      if (loaded >= last) return;
+      if (busy) return busy;
+      busy = (async () => {
+        try {
+          const q = new URLSearchParams({ page: loaded + 1, per_page: perPage });
+          if (swipe.dataset.featured) q.set('featured', '1');
+          const data = await getJson(`${swipe.dataset.endpoint}?${q}`);
+          if (!data.data.length) return;
+          const page = document.createElement('div');
+          page.className = 'swipe__page';
+          page.dataset.swipePage = String(loaded + 1);
+          page.innerHTML = data.data.map(tileHtml).join('');
+          track.appendChild(page);
+          loaded++;
+        } catch (e) { /* network hiccup: the arrow simply tries again next time */ } finally { busy = null; update(); }
+      })();
+      return busy;
+    }
+
+    function update() {
+      index = Math.round(track.scrollLeft / Math.max(1, track.clientWidth));
+      if (cur) cur.textContent = pad(index + 1);
+      if (bar) bar.style.width = ((index + 1) / last * 100) + '%';
+      if (prev) prev.disabled = index <= 0;
+      if (next) next.disabled = index >= last - 1;
+      if (index >= loaded - 1) loadNext();      // keep one page ready ahead of the visitor
+    }
+
+    async function go(i) {
+      i = Math.max(0, Math.min(last - 1, i));
+      while (i > loaded - 1 && loaded < last) { const before = loaded; await loadNext(); if (loaded === before) break; }
+      i = Math.min(i, pages().length - 1);
+      track.scrollTo({ left: i * track.clientWidth, behavior: reduce ? 'auto' : 'smooth' });
+    }
+
+    let raf = 0;
+    track.addEventListener('scroll', () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(update); }, { passive: true });
+    window.addEventListener('resize', () => go(index));
+    if (prev) prev.addEventListener('click', () => go(index - 1));
+    if (next) next.addEventListener('click', () => go(index + 1));
+    track.addEventListener('keydown', e => {
+      if (e.key === 'ArrowRight') { e.preventDefault(); go(index + 1); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); go(index - 1); }
+    });
+
+    // mouse drag (touch already swipes natively); a drag must not open the lightbox
+    let down = null, dragged = false;
+    track.addEventListener('pointerdown', e => {
+      if (e.pointerType !== 'mouse' || e.button !== 0) return;
+      down = { x: e.clientX, left: track.scrollLeft, start: index }; dragged = false;
+    });
+    window.addEventListener('pointermove', e => {
+      if (!down) return;
+      const dx = e.clientX - down.x;
+      if (!dragged && Math.abs(dx) > 6) { dragged = true; track.classList.add('is-dragging'); }
+      if (dragged) { e.preventDefault(); track.scrollLeft = down.left - dx; }
+    });
+    window.addEventListener('pointerup', e => {
+      if (!down) return;
+      const dx = e.clientX - down.x, start = down.start; down = null;
+      if (!dragged) return;
+      track.classList.remove('is-dragging');
+      const w = track.clientWidth;
+      go(Math.abs(dx) > w * 0.15 ? start + (dx < 0 ? 1 : -1) : start);
+    });
+    track.addEventListener('click', e => { if (dragged) { e.preventDefault(); e.stopPropagation(); dragged = false; } }, true);
+    track.addEventListener('dragstart', e => e.preventDefault());
+
+    update();
+  }
+
+  /* ---------------------------------------------------------
      VIDEO PLAYER
      --------------------------------------------------------- */
   const SAFE_EMBED = /^https:\/\/(www\.youtube-nocookie\.com\/embed\/|player\.vimeo\.com\/video\/)[\w-]+/;
