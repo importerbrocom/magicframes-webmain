@@ -123,4 +123,7 @@ return [
         'store' => env('APP_MAINTENANCE_STORE', 'database'),
     ],
 
+    // Secret for /cron/run (external pinger when the host has no crontab). Empty = off.
+    'cron_key' => env('CRON_KEY'),
+
 ];

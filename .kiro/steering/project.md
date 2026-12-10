@@ -82,6 +82,9 @@ Kerala wedding and engagement photography studio site (magicframes.co.in). Live 
 - Recommended cron (not yet confirmed set up): `* * * * * cd ~/magicweb && /opt/cpanel/ea-php83/root/usr/bin/php artisan schedule:run >> /dev/null 2>&1` (hourly Instagram sync, backups).
 - Backup tag of a known-good version: `backup-632e6bd-service-pages`.
 
+## mPanel server (magicframes.co.in, live since Dec 2026)
+- No crontab in the website container. Scheduled jobs run via `GET /cron/run?key=CRON_KEY` (`Web\CronController`, same jobs as `routes/console.php`, cache-locked intervals) opened every 5 min by an external pinger (cron-job.org).
+
 ## Other projects (not in this repo)
 - Magic Frames CRM is repo `importerbrocom/magicframes` (Laravel + Inertia). Live branch `feat/shared-hosting-deploy` (PRs go there, never `main`), live at `magic.nokkoo.in` on the old cPanel server (`~/magic.nokkoo.in`, deploy: `git pull origin feat/shared-hosting-deploy && ./deploy-shared.sh`, which runs migrations).
 - Contact form -> CRM lead: website `App\Services\CrmLeads` POSTs each enquiry (after the response) to `CRM_LEADS_URL` (`/integrations/website/leads`) with `X-Website-Token: CRM_LEADS_TOKEN` (= CRM `WEBSITE_LEAD_TOKEN`). Result stored on the enquiry (`crm_lead_id`, `crm_synced_at`, `crm_error`, `crm_attempts`); `crm:push` retries every 10 min (needs the cron); admin bulk action "Send to CRM (Leads)" for old ones. CRM side: `WebsiteLeadController`, idempotent on `leads.website_enquiry_id`.

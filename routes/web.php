@@ -12,6 +12,8 @@ $slug = '[a-z0-9]+(?:-[a-z0-9]+)*';
 
 Route::get('/', [PageController::class, 'home'])->name('home');
 Route::get('/sitemap.xml', [SeoController::class, 'sitemap']);
+// Scheduled jobs for hosts without crontab: opened by an external pinger with ?key=CRON_KEY
+Route::get('/cron/run', [\App\Http\Controllers\Web\CronController::class, 'run'])->middleware('throttle:30,1');
 Route::get('/robots.txt', [SeoController::class, 'robots']);
 
 // Built-in sections (their banner/SEO/slug are still managed as Pages in the admin)
