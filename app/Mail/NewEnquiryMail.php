@@ -16,7 +16,7 @@ class NewEnquiryMail extends Mailable
     {
         return new Envelope(
             subject: 'New enquiry from '.$this->enquiry->name,
-            replyTo: [new Address($this->enquiry->email, $this->enquiry->name)],
+            replyTo: $this->enquiry->email ? [new Address($this->enquiry->email, $this->enquiry->name)] : [],
         );
     }
 

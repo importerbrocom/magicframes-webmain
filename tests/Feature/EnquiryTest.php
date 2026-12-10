@@ -67,17 +67,77 @@ class EnquiryTest extends TestCase
         $this->assertSame('/contact', $e->source_page);
     }
 
-    public function test_optional_fields_can_be_omitted(): void
+    public function test_email_and_events_are_optional_but_phone_is_required(): void
     {
-        $this->postJson('/api/v1/enquiries', ['name' => 'Mira', 'email' => 'mira@example.test', 'message' => 'Hello, are you free in June?'])->assertCreated();
-        $this->assertNull(Enquiry::first()->phone);
+        $this->withoutMiddleware(ThrottleRequests::class);
+        $this->postJson('/api/v1/enquiries', ['name' => 'Mira', 'message' => 'Hello, are you free in June?'])
+            ->assertStatus(422)->assertJsonValidationErrors(['phone'])->assertJsonMissingValidationErrors(['email']);
+
+        $this->postJson('/api/v1/enquiries', ['name' => 'Mira', 'phone' => '+91 98765 43210', 'message' => 'Hello, are you free in June?'])->assertCreated();
+        $e = Enquiry::first();
+        $this->assertNull($e->email);
+        $this->assertNull($e->events);
+        $this->assertSame([], $e->eventList());
+    }
+
+    public function test_several_events_with_custom_names_dates_and_places(): void
+    {
+        Mail::fake();
+        Setting::setMany(['contact.email' => 'studio@example.test']);
+        $date = now()->addMonths(3)->format('Y-m-d');
+        $this->postJson('/api/v1/enquiries', $this->payload(['email' => null, 'events' => [
+            ['type' => 'Engagement', 'custom' => false, 'date' => $date, 'place' => 'Kochi'],
+            ['type' => '<b>Baptism</b> ceremony', 'custom' => true, 'date' => null, 'place' => 'St. Mary\'s Church, Aluva'],
+            ['type' => null, 'custom' => false, 'date' => null, 'place' => null],   // empty rows are dropped
+            ['type' => 'Wedding', 'custom' => false, 'date' => $date, 'place' => null],
+        ]]))->assertCreated();
+
+        $e = Enquiry::firstOrFail();
+        $this->assertCount(3, $e->events);
+        $this->assertSame('Baptism ceremony', $e->events[1]['type'], 'HTML is stripped from custom names');
+        $this->assertSame('St. Mary\'s Church, Aluva', $e->events[1]['place']);
+        $this->assertSame('Engagement', $e->event_type, 'first event is kept in the old columns for the admin list');
+        $this->assertSame($date, $e->event_date->format('Y-m-d'));
+        $this->assertStringContainsString('Kochi', $e->eventsSummary());
+
+        Mail::assertSent(NewEnquiryMail::class, function ($m) {
+            $body = $m->render();
+
+            return str_contains($body, 'Baptism ceremony') && str_contains($body, 'Kochi') && $m->replyTo === [];
+        });
+    }
+
+    public function test_event_validation(): void
+    {
+        $this->withoutMiddleware(ThrottleRequests::class);
+        $this->postJson('/api/v1/enquiries', $this->payload(['events' => [['type' => 'Not in list', 'custom' => false]]]))
+            ->assertJsonValidationErrors(['events.0.type']);
+        $this->postJson('/api/v1/enquiries', $this->payload(['events' => [['type' => 'Wedding'], ['type' => 'Wedding', 'date' => '2020-01-01']]]))
+            ->assertJsonValidationErrors(['events.1.date']);
+        $this->postJson('/api/v1/enquiries', $this->payload(['events' => [['type' => str_repeat('x', 61), 'custom' => true]]]))
+            ->assertJsonValidationErrors(['events.0.type']);
+        $this->postJson('/api/v1/enquiries', $this->payload(['events' => [['type' => 'Wedding', 'place' => str_repeat('x', 151)]]]))
+            ->assertJsonValidationErrors(['events.0.place']);
+        $this->postJson('/api/v1/enquiries', $this->payload(['events' => array_fill(0, 21, ['type' => 'Wedding'])]))
+            ->assertJsonValidationErrors(['events']);
+        $this->assertSame(0, Enquiry::count());
+    }
+
+    public function test_admin_shows_all_events_of_an_enquiry(): void
+    {
+        $this->login();
+        $e = Enquiry::create(['name' => 'Multi', 'phone' => '9876543210', 'message' => 'Several events here', 'event_type' => 'Wedding',
+            'events' => [['type' => 'Wedding', 'date' => null, 'place' => 'Thrissur'], ['type' => 'Reception party', 'date' => null, 'place' => 'Kochi']]]);
+        Livewire::test(ViewEnquiry::class, ['record' => $e->getRouteKey()])
+            ->assertSee('Thrissur')->assertSee('Reception party')->assertSee('Kochi');
+        Livewire::test(ListEnquiries::class)->assertCanSeeTableRecords([$e])->assertSee('+1 more');
     }
 
     public function test_validation_errors(): void
     {
         $this->withoutMiddleware(ThrottleRequests::class);
 
-        $this->postJson('/api/v1/enquiries', [])->assertStatus(422)->assertJsonValidationErrors(['name', 'email', 'message']);
+        $this->postJson('/api/v1/enquiries', [])->assertStatus(422)->assertJsonValidationErrors(['name', 'phone', 'message']);
         $this->postJson('/api/v1/enquiries', $this->payload(['email' => 'nope']))->assertJsonValidationErrors(['email']);
         $this->postJson('/api/v1/enquiries', $this->payload(['phone' => 'abc<script>']))->assertJsonValidationErrors(['phone']);
         $this->postJson('/api/v1/enquiries', $this->payload(['message' => 'short']))->assertJsonValidationErrors(['message']);

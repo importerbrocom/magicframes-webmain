@@ -126,9 +126,12 @@ class FrontendTest extends TestCase
     {
         $html = $this->get('/contact')->assertOk()->getContent();
         $this->assertStringContainsString('data-enquiry', $html);
-        foreach (['name="name"', 'name="email"', 'name="phone"', 'name="event_type"', 'name="event_date"', 'name="message"', 'name="website"'] as $f) {
-            $this->assertStringContainsString($f, $html);
+        foreach (['name="name"', 'name="phone"', 'name="message"', 'name="website"',
+            'data-event-add', 'data-event-customize', 'data-event-save', 'data-event-edit', 'data-event-del', 'data-event-date', 'data-event-place', 'Add Event'] as $f) {
+            $this->assertStringContainsString($f, $html, $f);
         }
+        $this->assertStringNotContainsString('name="email"', $html, 'email is no longer asked for');
+        $this->assertMatchesRegularExpression('~<input type="tel" name="phone" required~', $html, 'phone is mandatory');
         $this->assertStringContainsString('<option value="Wedding">Wedding</option>', $html);
         $this->assertStringContainsString('class="hp"', $html, 'honeypot present');
         $this->assertStringContainsString('js/site.js', $html);

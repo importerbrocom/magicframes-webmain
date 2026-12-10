@@ -511,3 +511,31 @@ a.service:hover .service__more i{transform:translateX(5px)}
 .pf-photos .gallery__item{display:block;cursor:zoom-in}
 .pf-photos__more{margin-top:2.5rem}
 .pf-photos__more [hidden]{display:none}
+
+/* ---------- Contact form: several events (Add Event / Customize / Edit / Delete) ---------- */
+.events{margin:0 0 1.6rem}
+.events__title{font-size:.72rem;color:var(--rose-dark);text-transform:uppercase;letter-spacing:1.5px;margin:0 0 .8rem}
+.event{border:1px solid var(--line);padding:1.1rem 1.1rem .2rem;margin-bottom:1rem;background:#fcfaf7}
+.event__top{display:flex;align-items:center;justify-content:space-between;gap:.6rem;margin-bottom:1.4rem}
+.event__num{font-family:var(--serif);font-size:1.15rem;font-weight:600;color:var(--ink)}
+.event .field{margin-bottom:1.3rem}
+.event__pick{display:flex;align-items:flex-end;gap:.5rem;flex-wrap:wrap}
+.event__pick[hidden]{display:none}
+.event__pick select,.event__pick input{flex:1 1 180px;min-width:0}
+.event__chip{flex:1 1 180px;padding:1.1rem 0 .5rem;border-bottom:1px solid var(--rose);font-size:1rem;color:var(--ink);word-break:break-word}
+.event__btn{display:inline-flex;align-items:center;gap:.35rem;background:transparent;border:1px solid var(--line);color:var(--ink);
+  font-family:var(--sans);font-size:.72rem;letter-spacing:1.2px;text-transform:uppercase;padding:.55rem .8rem;cursor:pointer;line-height:1;transition:.25s}
+.event__btn:hover,.event__btn:focus-visible{border-color:var(--rose);color:var(--rose-dark)}
+.event__btn--ok{background:var(--rose);border-color:var(--rose);color:#fff}
+.event__btn--ok:hover,.event__btn--ok:focus-visible{background:var(--rose-dark);color:#fff}
+.event__btn--del:hover,.event__btn--del:focus-visible{border-color:#a0412f;color:#a0412f}
+.event__btn[hidden]{display:none}
+.events__add{width:100%;display:flex;align-items:center;justify-content:center;gap:.5rem;background:transparent;border:1px dashed var(--rose);
+  color:var(--rose-dark);font-family:var(--sans);font-size:.78rem;letter-spacing:2px;text-transform:uppercase;padding:.95rem;cursor:pointer;transition:.25s}
+.events__add:hover,.events__add:focus-visible{background:rgba(201,154,134,.1)}
+.events__add[hidden]{display:none}
+.events.has-error .events__title{color:#a0412f}
+@media (max-width:560px){
+  .event{padding:.9rem .9rem .1rem}
+  .event__btn{padding:.6rem .7rem}
+}

@@ -8,10 +8,72 @@
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   /* ---------- Enquiry form → POST /api/v1/enquiries ---------- */
+  /* Events list inside the form: add / delete events, pick a type or type your own (Customize → Save → Edit / Remove). */
+  function setupEvents(form) {
+    const box = $('[data-events]', form), tpl = $('template[data-event-tpl]', form);
+    if (!box || !tpl) return null;
+    const list = $('[data-event-list]', box), addBtn = $('[data-event-add]', box);
+    const max = +box.dataset.max || 20;
+
+    const mode = (row, m) => $$('.event__pick', row).forEach(p => (p.hidden = p.dataset.mode !== m));
+    const renumber = () => {
+      const rows = $$('[data-event]', list);
+      rows.forEach((row, i) => {
+        $('[data-event-num]', row).textContent = 'Event ' + (i + 1);
+        $$('[data-error]', row).forEach(e => (e.dataset.error = e.dataset.error.replace(/^events\.(\d+|N)\./, `events.${i}.`)));
+        $('[data-event-date]', row).dataset.err = `events.${i}.date`;
+        $('[data-event-place]', row).dataset.err = `events.${i}.place`;
+        $('[data-event-custom]', row).dataset.err = `events.${i}.type`;
+      });
+      addBtn.hidden = rows.length >= max;
+    };
+
+    const add = focus => {
+      const row = tpl.content.firstElementChild.cloneNode(true);
+      const custom = $('[data-event-custom]', row), name = $('[data-event-name]', row);
+      row.dataset.custom = '';
+      $('[data-event-customize]', row).addEventListener('click', () => { custom.value = row.dataset.custom || ''; mode(row, 'edit'); custom.focus(); });
+      const save = () => {
+        const v = custom.value.trim();
+        if (!v) { custom.focus(); return; }
+        row.dataset.custom = v; name.textContent = v; mode(row, 'saved');
+      };
+      $('[data-event-save]', row).addEventListener('click', save);
+      custom.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); save(); } if (e.key === 'Escape') { e.preventDefault(); $('[data-event-cancel]', row).click(); } });
+      $('[data-event-cancel]', row).addEventListener('click', () => mode(row, row.dataset.custom ? 'saved' : 'list'));
+      $('[data-event-edit]', row).addEventListener('click', () => { custom.value = row.dataset.custom; mode(row, 'edit'); custom.focus(); custom.select(); });
+      $('[data-event-uncustom]', row).addEventListener('click', () => { row.dataset.custom = ''; custom.value = ''; mode(row, 'list'); $('[data-event-select]', row).focus(); });
+      $('.event__top [data-event-del]', row).addEventListener('click', () => {
+        row.remove(); renumber();
+        const last = $$('[data-event]', list).pop(); if (last) $('[data-event-select]', last).focus();
+      });
+      list.appendChild(row);
+      renumber();
+      if (focus) $('[data-event-select]', row).focus();
+    };
+
+    addBtn.addEventListener('click', () => add(true));
+    add(false);
+
+    return {
+      values: () => $$('[data-event]', list).map(row => {
+        const custom = row.dataset.custom || (!$('[data-mode="edit"]', row).hidden && $('[data-event-custom]', row).value.trim()) || '';
+        return {
+          type: custom || $('[data-event-select]', row).value || null,
+          custom: !!custom,
+          date: $('[data-event-date]', row).value || null,
+          place: $('[data-event-place]', row).value.trim() || null,
+        };
+      }).filter(e => e.type || e.date || e.place),
+      reset: () => { list.innerHTML = ''; add(false); },
+    };
+  }
+
   $$('form[data-enquiry]').forEach(form => {
     const status = $('[data-status]', form);
     const btn = $('button[type=submit]', form);
     const label = btn.textContent;
+    const events = setupEvents(form);
 
     const clearErrors = () => {
       $$('[data-error]', form).forEach(e => (e.textContent = ''));
@@ -20,8 +82,8 @@
     };
     const showErrors = errors => {
       Object.entries(errors).forEach(([name, msgs]) => {
-        const holder = $(`[data-error="${name}"]`, form);
-        if (holder) { holder.textContent = msgs[0]; holder.closest('.field').classList.add('has-error'); }
+        const holder = $(`[data-error="${name}"]`, form) || (name.startsWith('events') && $('[data-error="events"]', form));
+        if (holder) { holder.textContent = msgs[0]; (holder.closest('.field') || holder.parentNode).classList.add('has-error'); }
       });
       const first = $('.has-error input, .has-error select, .has-error textarea', form);
       if (first) first.focus();
@@ -33,14 +95,17 @@
       if (!form.checkValidity()) {
         // browser-native hints first (required, email, min length)
         const bad = [...form.elements].find(el => el.willValidate && !el.checkValidity());
-        const holder = bad && $(`[data-error="${bad.name}"]`, form);
-        if (holder) { holder.textContent = bad.validationMessage; holder.closest('.field').classList.add('has-error'); bad.focus(); }
+        const key = bad && (bad.name || bad.dataset.err);
+        const holder = key && $(`[data-error="${key}"]`, form);
+        if (holder) { holder.textContent = bad.validationMessage; holder.closest('.field').classList.add('has-error'); }
+        if (bad) bad.focus();
         return;
       }
 
       const payload = Object.fromEntries(new FormData(form).entries());
       payload.source_page = location.pathname;
       Object.keys(payload).forEach(k => payload[k] === '' && delete payload[k]);
+      if (events) payload.events = events.values();
 
       btn.disabled = true; btn.textContent = 'Sending…';
       try {
@@ -52,6 +117,7 @@
         const data = await res.json().catch(() => ({}));
         if (res.status === 201) {
           form.reset();
+          if (events) events.reset();
           status.textContent = data.message || 'Thank you! We will get back to you soon.';
           status.classList.add('ok');
         } else if (res.status === 422 && data.errors) {

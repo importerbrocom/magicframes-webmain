@@ -27,6 +27,7 @@ Kerala wedding and engagement photography studio site (magicframes.co.in). Live 
 - `public/css/style.css` is the original theme. **Do not edit it.** Put new site CSS in `public/css/enhancements.css`, effects in `public/css/fx.css`, admin CSS in `public/css/admin-typography.css`.
 - JS: `public/js/main.js` (header, hero slider, video sound, HD YouTube thumbs), `site.js`, `media.js` (gallery, lightbox, video player), `fx.js` (motion effects; does nothing for reduced-motion visitors).
 - No custom mouse cursor (client request): the `#cursor` / `#cursorFollow` elements were removed from `layouts/app.blade.php`; the JS for them is inert without those elements. Do not add them back.
+- Contact/enquiry form (`partials/enquiry-form.blade.php`, `public/js/site.js`): no e-mail field (column nullable), phone required. Visitors add any number of events (max `EnquiryController::MAX_EVENTS` = 20) with Add Event / Delete; each has a type from `config('enquiry.event_types')` or their own name via Customize → Save → Edit / Remove, plus date and place. Stored in `enquiries.events` (JSON); the first event is also copied to `event_type` / `event_date` for the admin list and filters. Do not use an HTML `pattern` on the phone input (Chrome's v-flag rejects it); the server validates the format.
 - Mobile first: check phone (390 px), tablet and desktop. Nothing may overlap the floating WhatsApp, enquiry and back-to-top buttons.
 - Inner pages: gap under the page banner is 28 px desktop / 18 px phone; the Contact page uses 80 px / 48 px. Ask before changing these again.
 

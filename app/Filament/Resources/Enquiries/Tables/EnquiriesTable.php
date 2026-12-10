@@ -26,9 +26,10 @@ class EnquiriesTable
             ->columns([
                 TextColumn::make('created_at')->label('Received')->dateTime('d M Y, H:i')->sortable(),
                 TextColumn::make('name')->searchable()->weight('bold'),
-                TextColumn::make('email')->searchable()->copyable(),
-                TextColumn::make('phone')->searchable()->placeholder('—')->toggleable(),
-                TextColumn::make('event_type')->badge()->placeholder('—')->toggleable(),
+                TextColumn::make('phone')->searchable()->copyable()->placeholder('—'),
+                TextColumn::make('email')->searchable()->copyable()->placeholder('—')->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('event_type')->label('Event')->badge()->placeholder('—')->toggleable()
+                    ->description(fn (Enquiry $r) => count($r->eventList()) > 1 ? '+'.(count($r->eventList()) - 1).' more' : null),
                 TextColumn::make('event_date')->date('d M Y')->sortable()->placeholder('—'),
                 SelectColumn::make('status')->options(Enquiry::STATUSES)->selectablePlaceholder(false)->sortable(),
             ])

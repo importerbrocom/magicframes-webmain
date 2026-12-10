@@ -13,6 +13,8 @@ use Illuminate\Support\Facades\Mail;
 
 class EnquiryController extends Controller
 {
+    public const MAX_EVENTS = 20;
+
     /** Event types for the contact form dropdown. */
     public function options(): JsonResponse
     {
@@ -23,17 +25,36 @@ class EnquiryController extends Controller
     {
         $data = $request->validate([
             'name' => ['required', 'string', 'min:2', 'max:120'],
-            'email' => ['required', 'email:rfc', 'max:190'],
-            'phone' => ['nullable', 'string', 'max:40', 'regex:/^[0-9+()\-.\s]{6,40}$/'],
+            'email' => ['nullable', 'email:rfc', 'max:190'],
+            'phone' => ['required', 'string', 'max:40', 'regex:/^[0-9+()\-.\s]{6,40}$/'],
+            // Old single-event fields (still accepted, e.g. from cached pages)
             'event_type' => ['nullable', 'string', 'max:60', 'in:'.implode(',', config('enquiry.event_types'))],
             'event_date' => ['nullable', 'date', 'after_or_equal:today', 'before:+10 years'],
+            // Several events: type is a predefined one, or the visitor's own name when custom = true
+            'events' => ['nullable', 'array', 'max:'.self::MAX_EVENTS],
+            'events.*' => ['array:type,custom,date,place'],
+            'events.*.custom' => ['nullable', 'boolean'],
+            'events.*.type' => ['nullable', 'string', 'max:60', function ($attr, $value, $fail) use ($request) {
+                $i = (int) explode('.', $attr)[1];
+                if (! $request->boolean("events.$i.custom") && filled($value) && ! in_array($value, config('enquiry.event_types'), true)) {
+                    $fail('Please choose an event from the list, or use Customize to type your own.');
+                }
+            }],
+            'events.*.date' => ['nullable', 'date', 'after_or_equal:today', 'before:+10 years'],
+            'events.*.place' => ['nullable', 'string', 'max:150'],
             'message' => ['required', 'string', 'min:10', 'max:3000'],
             'source_page' => ['nullable', 'string', 'max:255'],
             // Honeypot: real visitors never see or fill this field.
             'website' => ['nullable', 'string', 'max:255'],
         ], [
+            'phone.required' => 'Please enter your phone number.',
             'phone.regex' => 'Please enter a valid phone number.',
             'event_date.after_or_equal' => 'The event date cannot be in the past.',
+            'events.*.date.after_or_equal' => 'The event date cannot be in the past.',
+            'events.*.date.date' => 'Please enter a valid date.',
+            'events.*.type.max' => 'Event names can be up to 60 characters.',
+            'events.*.place.max' => 'The place can be up to 150 characters.',
+            'events.max' => 'You can add up to '.self::MAX_EVENTS.' events.',
         ]);
 
         // Bots that fill the hidden field get a normal-looking success and nothing is stored.
@@ -41,12 +62,24 @@ class EnquiryController extends Controller
             return response()->json(['message' => 'Thank you! We will get back to you soon.'], 201);
         }
 
+        // Keep only events with something filled in; plain text only.
+        $events = collect($data['events'] ?? [])->map(fn ($e) => [
+            'type' => filled($e['type'] ?? null) ? mb_substr(trim(strip_tags($e['type'])), 0, 60) : null,
+            'date' => $e['date'] ?? null,
+            'place' => filled($e['place'] ?? null) ? mb_substr(trim(strip_tags($e['place'])), 0, 150) : null,
+        ])->filter(fn ($e) => $e['type'] || $e['date'] || $e['place'])->values();
+        if ($events->isEmpty() && (filled($data['event_type'] ?? null) || filled($data['event_date'] ?? null))) {
+            $events = collect([['type' => $data['event_type'] ?? null, 'date' => $data['event_date'] ?? null, 'place' => null]]);
+        }
+        $first = $events->first();
+
         $enquiry = Enquiry::create([
             'name' => strip_tags($data['name']),
-            'email' => $data['email'],
-            'phone' => $data['phone'] ?? null,
-            'event_type' => $data['event_type'] ?? null,
-            'event_date' => $data['event_date'] ?? null,
+            'email' => $data['email'] ?? null,
+            'phone' => $data['phone'],
+            'event_type' => $first['type'] ?? null,
+            'event_date' => $first['date'] ?? null,
+            'events' => $events->isNotEmpty() ? $events->all() : null,
             'message' => strip_tags($data['message']),
             'source_page' => isset($data['source_page']) ? mb_substr(strip_tags($data['source_page']), 0, 255) : null,
             'ip_address' => $request->ip(),

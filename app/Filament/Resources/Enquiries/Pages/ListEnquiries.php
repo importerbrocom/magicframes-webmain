@@ -28,12 +28,12 @@ class ListEnquiries extends ListRecords
         return response()->streamDownload(function () use ($query) {
             $out = fopen('php://output', 'w');
             fwrite($out, "\xEF\xBB\xBF"); // UTF-8 BOM so Excel reads accents correctly
-            fputcsv($out, ['Received', 'Name', 'Email', 'Phone', 'Event type', 'Event date', 'Status', 'Message', 'Notes']);
+            fputcsv($out, ['Received', 'Name', 'Email', 'Phone', 'Event type', 'Event date', 'All events', 'Status', 'Message', 'Notes']);
             $query->clone()->reorder('created_at', 'desc')->chunk(200, function ($rows) use ($out) {
                 foreach ($rows as $e) {
                     fputcsv($out, array_map([self::class, 'safeCell'], [
                         $e->created_at->format('Y-m-d H:i'), $e->name, $e->email, $e->phone, $e->event_type,
-                        $e->event_date?->format('Y-m-d'), $e->status_label, $e->message, $e->admin_notes,
+                        $e->event_date?->format('Y-m-d'), $e->eventsSummary(' | '), $e->status_label, $e->message, $e->admin_notes,
                     ]));
                 }
             });

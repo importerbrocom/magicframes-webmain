@@ -14,12 +14,13 @@ class EnquiryInfolist
         return $schema->components([
             Section::make('Customer')->columns(3)->schema([
                 TextEntry::make('name'),
-                TextEntry::make('email')->copyable()->url(fn (Enquiry $r) => 'mailto:'.$r->email),
+                TextEntry::make('email')->placeholder('—')->copyable()->url(fn (Enquiry $r) => $r->email ? 'mailto:'.$r->email : null),
                 TextEntry::make('phone')->placeholder('—')->copyable()->url(fn (Enquiry $r) => $r->phone ? 'tel:'.preg_replace('/[^0-9+]/', '', $r->phone) : null),
             ]),
-            Section::make('Event')->columns(3)->schema([
-                TextEntry::make('event_type')->placeholder('—'),
-                TextEntry::make('event_date')->date('d M Y')->placeholder('—'),
+            Section::make('Events')->columns(3)->schema([
+                TextEntry::make('events_list')->label('Events (type — date — place)')->columnSpan(2)
+                    ->state(fn (Enquiry $r) => $r->eventsSummary("\n") ?: null)->placeholder('—')
+                    ->formatStateUsing(fn ($state) => nl2br(e($state)))->html(),
                 TextEntry::make('created_at')->label('Submitted')->dateTime('d M Y, H:i'),
                 TextEntry::make('message')->columnSpanFull()->prose(),
             ]),

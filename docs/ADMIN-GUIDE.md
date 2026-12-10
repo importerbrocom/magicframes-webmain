@@ -24,6 +24,7 @@ Sign in at **`/admin`**. Everything visitors see is controlled from here; change
 | Write a blog post | Website → Blog posts → *New* (use *Publish date* to schedule) |
 | Change the menu | Header & Menus → Menu items (left / right / mobile only / footer) |
 | Add a new page | Website → Pages → *New* (title, banner, content, optional blocks, SEO tab) |
+| See what a visitor asked for | Enquiries → open: name, phone (always filled in; e-mail is no longer asked), and every event they listed with its type, date and place. Visitors can add several events and type their own event name with *Customize*. The list shows the first event and "+N more". |
 | Answer an enquiry | Enquiries → open → set status (New → Contacted → In Progress → Completed), add notes; *Export CSV* for a spreadsheet |
 | Add a team member | Administration → Users (roles: *super-admin* everything, *editor* all content, *enquiry-handler* enquiries only) |
 
