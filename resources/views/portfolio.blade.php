@@ -29,7 +29,7 @@
           </div>
           <button type="button" class="swipe__arrow" data-swipe-next aria-label="Next photos"><i class="fa-solid fa-arrow-right-long" aria-hidden="true"></i></button>
         </div>
-        <p class="swipe__hint" aria-hidden="true"><i class="fa-regular fa-hand-pointer"></i> Swipe to see more</p>
+        <p class="swipe__hint" aria-hidden="true"><span class="swipe__hint--touch"><i class="fa-regular fa-hand-pointer"></i> Swipe left or right to see more</span><span class="swipe__hint--mouse"><i class="fa-solid fa-arrows-left-right"></i> Drag, scroll sideways or use the arrows to see more</span></p>
         @endif
       </div>
     @else

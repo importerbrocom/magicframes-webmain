@@ -531,8 +531,9 @@ a.service:hover .service__more i{transform:translateX(5px)}
 .swipe__count b{font-weight:600;color:var(--ink)}
 .swipe__bar{display:block;width:140px;height:2px;background:var(--line);border-radius:2px;overflow:hidden}
 .swipe__bar i{display:block;height:100%;background:var(--rose);transition:width .5s var(--ease)}
-.swipe__hint{display:none;text-align:center;margin-top:1rem;font-size:.72rem;letter-spacing:2px;text-transform:uppercase;color:var(--muted)}
-@media (hover:none){.swipe__hint{display:block}.swipe__track{cursor:auto}}
+.swipe__hint{display:block;text-align:center;margin-top:1rem;font-size:.72rem;letter-spacing:2px;text-transform:uppercase;color:var(--muted)}
+.swipe__hint--touch{display:none}
+@media (hover:none),(pointer:coarse){.swipe__hint--touch{display:inline}.swipe__hint--mouse{display:none}.swipe__track{cursor:auto}}
 @media (max-width:900px){.swipe{--gap:10px}}
 @media (max-width:560px){
   .swipe{--gap:6px}

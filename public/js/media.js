@@ -283,7 +283,7 @@
     // mouse drag (touch already swipes natively); a drag must not open the lightbox
     let down = null, dragged = false;
     track.addEventListener('pointerdown', e => {
-      if (e.pointerType !== 'mouse' || e.button !== 0) return;
+      if (e.pointerType === 'touch' || e.button !== 0) return;   // touch swipes natively; mouse + pen drag
       down = { x: e.clientX, left: track.scrollLeft, start: index }; dragged = false;
     });
     window.addEventListener('pointermove', e => {

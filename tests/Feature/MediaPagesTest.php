@@ -89,7 +89,7 @@ class MediaPagesTest extends TestCase
         $this->assertStringContainsString('data-last="2"', $html);
         $this->assertStringContainsString('data-per-slide="4"', $html);
         $this->assertStringContainsString('<span>05</span>', $html, '18 photos = 5 swipes');
-        foreach (['data-swipe-prev', 'data-swipe-next', 'data-swipe-current', 'Swipe to see more'] as $t) {
+        foreach (['data-swipe-prev', 'data-swipe-next', 'data-swipe-current', 'Swipe left or right to see more', 'Drag, scroll sideways or use the arrows'] as $t) {
             $this->assertStringContainsString($t, $html, $t);
         }
         $this->assertStringNotContainsString('g-more', $html, 'the old Load more list is gone');
