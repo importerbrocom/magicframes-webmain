@@ -133,7 +133,7 @@ class FrontendTest extends TestCase
         $this->assertStringNotContainsString('name="email"', $html, 'email is no longer asked for');
         $this->assertMatchesRegularExpression('~<input type="tel" name="phone" required~', $html, 'phone is mandatory');
         $this->assertStringContainsString('<option value="Wedding">Wedding</option>', $html);
-        foreach (['Event', 'Cinematic Film', 'Other'] as $gone) {
+        foreach (['Portrait', 'Event', 'Cinematic Film', 'Other'] as $gone) {
             $this->assertStringNotContainsString('<option value="'.$gone.'">', $html, $gone);
         }
         $this->assertStringContainsString('class="hp"', $html, 'honeypot present');

@@ -3,7 +3,7 @@
 return [
     // Options shown in the "Event type" dropdown on the contact form.
     'event_types' => [
-        'Wedding', 'Pre-Wedding', 'Engagement', 'Couple Shoot', 'Portrait',
+        'Wedding', 'Pre-Wedding', 'Engagement', 'Couple Shoot',
         // anything else: visitors use "Customize" to type their own event name
     ],
 
