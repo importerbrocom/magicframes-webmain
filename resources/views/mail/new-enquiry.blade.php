@@ -16,6 +16,6 @@ Events:
 @endforelse
 
 Message:
-{{ $enquiry->message }}
+{{ $enquiry->message ?: '—' }}
 
 Manage it in the admin panel: {{ url('/admin/enquiries/'.$enquiry->id) }}

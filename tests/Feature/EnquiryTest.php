@@ -77,6 +77,15 @@ class EnquiryTest extends TestCase
         $e = Enquiry::first();
         $this->assertNull($e->email);
         $this->assertNull($e->events);
+
+        // the message is optional too
+        Mail::fake();
+        Setting::setMany(['contact.email' => 'studio@example.test']);
+        $this->postJson('/api/v1/enquiries', ['name' => 'Short Note', 'phone' => '9876543210', 'message' => ''])->assertCreated();
+        $n = Enquiry::where('name', 'Short Note')->firstOrFail();
+        $this->assertNull($n->message);
+        Mail::assertSent(NewEnquiryMail::class, fn ($m) => str_contains($m->render(), 'Short Note'));
+        $this->postJson('/api/v1/enquiries', ['name' => 'Tiny', 'phone' => '9876543210', 'message' => 'Hi'])->assertCreated();
         $this->assertSame([], $e->eventList());
     }
 
@@ -137,10 +146,9 @@ class EnquiryTest extends TestCase
     {
         $this->withoutMiddleware(ThrottleRequests::class);
 
-        $this->postJson('/api/v1/enquiries', [])->assertStatus(422)->assertJsonValidationErrors(['name', 'phone', 'message']);
+        $this->postJson('/api/v1/enquiries', [])->assertStatus(422)->assertJsonValidationErrors(['name', 'phone'])->assertJsonMissingValidationErrors(['message']);
         $this->postJson('/api/v1/enquiries', $this->payload(['email' => 'nope']))->assertJsonValidationErrors(['email']);
         $this->postJson('/api/v1/enquiries', $this->payload(['phone' => 'abc<script>']))->assertJsonValidationErrors(['phone']);
-        $this->postJson('/api/v1/enquiries', $this->payload(['message' => 'short']))->assertJsonValidationErrors(['message']);
         $this->postJson('/api/v1/enquiries', $this->payload(['message' => str_repeat('a', 3001)]))->assertJsonValidationErrors(['message']);
         $this->postJson('/api/v1/enquiries', $this->payload(['event_date' => '2020-01-01']))->assertJsonValidationErrors(['event_date']);
         $this->postJson('/api/v1/enquiries', $this->payload(['event_date' => 'tomorrow-ish']))->assertJsonValidationErrors(['event_date']);

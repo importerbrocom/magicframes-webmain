@@ -75,8 +75,8 @@
 
   <div class="field ef__box ef__box--area">
     <i class="ef__ico fa-regular fa-comment" aria-hidden="true"></i>
-    <textarea name="message" rows="4" required minlength="10" maxlength="3000" placeholder="Tell us about your day" id="{{ $uid }}-msg">{{ $prefill ?? '' }}</textarea>
-    <label class="sr-only" for="{{ $uid }}-msg">Tell us about your day</label>
+    <textarea name="message" rows="4" maxlength="3000" placeholder="Tell us about your day (optional)" id="{{ $uid }}-msg">{{ $prefill ?? '' }}</textarea>
+    <label class="sr-only" for="{{ $uid }}-msg">Tell us about your day (optional)</label>
     <small class="field__error" data-error="message"></small>
   </div>
   {{-- Honeypot: invisible to people, tempting to bots --}}

@@ -42,7 +42,7 @@ class EnquiryController extends Controller
             }],
             'events.*.date' => ['nullable', 'date', 'after_or_equal:today', 'before:+10 years'],
             'events.*.place' => ['nullable', 'string', 'max:150'],
-            'message' => ['required', 'string', 'min:10', 'max:3000'],
+            'message' => ['nullable', 'string', 'max:3000'],
             'source_page' => ['nullable', 'string', 'max:255'],
             // Honeypot: real visitors never see or fill this field.
             'website' => ['nullable', 'string', 'max:255'],
@@ -80,7 +80,7 @@ class EnquiryController extends Controller
             'event_type' => $first['type'] ?? null,
             'event_date' => $first['date'] ?? null,
             'events' => $events->isNotEmpty() ? $events->all() : null,
-            'message' => strip_tags($data['message']),
+            'message' => filled($data['message'] ?? null) ? trim(strip_tags($data['message'])) : null,
             'source_page' => isset($data['source_page']) ? mb_substr(strip_tags($data['source_page']), 0, 255) : null,
             'ip_address' => $request->ip(),
             'user_agent' => mb_substr((string) $request->userAgent(), 0, 255),

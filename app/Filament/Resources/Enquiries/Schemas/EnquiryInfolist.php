@@ -22,7 +22,7 @@ class EnquiryInfolist
                     ->state(fn (Enquiry $r) => $r->eventsSummary("\n") ?: null)->placeholder('—')
                     ->formatStateUsing(fn ($state) => nl2br(e($state)))->html(),
                 TextEntry::make('created_at')->label('Submitted')->dateTime('d M Y, H:i'),
-                TextEntry::make('message')->columnSpanFull()->prose(),
+                TextEntry::make('message')->columnSpanFull()->prose()->placeholder('—'),
             ]),
             Section::make('Handling')->columns(3)->schema([
                 TextEntry::make('status')->badge()
