@@ -36,7 +36,9 @@ class EnquiriesTable
             ->defaultSort('created_at', 'desc')
             ->filters([
                 SelectFilter::make('status')->options(Enquiry::STATUSES)->multiple(),
-                SelectFilter::make('event_type')->options(fn () => array_combine(config('enquiry.event_types'), config('enquiry.event_types'))),
+                SelectFilter::make('event_type')->options(fn () => collect(config('enquiry.event_types'))
+                    ->merge(Enquiry::query()->whereNotNull('event_type')->distinct()->orderBy('event_type')->pluck('event_type'))
+                    ->unique()->mapWithKeys(fn ($t) => [$t => $t])->all()),
                 Filter::make('received')->schema([
                     DatePicker::make('from'), DatePicker::make('until'),
                 ])->query(fn (Builder $q, array $data) => $q
