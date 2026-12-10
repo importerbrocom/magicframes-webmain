@@ -45,7 +45,7 @@ class CrmLeadsTest extends TestCase
         Http::assertSent(function (Request $r) {
             $d = $r->data();
 
-            return $r->url() === self::URL && $r->hasHeader('X-Website-Token', 'site-secret')
+            return $r->url() === self::URL && $r->hasHeader('X-Website-Token', 'site-secret') && str_starts_with($r->header('User-Agent')[0], 'MagicFramesWebsite/')
                 && $d['name'] === 'Akhila' && $d['phone'] === '9778074303' && $d['enquiry_id'] === Enquiry::first()->id
                 && $d['events'][0]['type'] === 'Wedding' && $d['events'][0]['place'] === 'Kochi' && $d['message'] === 'Wedding packages please';
         });

@@ -37,6 +37,7 @@ class CrmLeads
 
         try {
             $res = Http::timeout((int) config('services.crm.timeout', 8))->acceptJson()->asJson()
+                ->withUserAgent('MagicFramesWebsite/1.0 (+'.rtrim((string) config('app.url'), '/').')')
                 ->withHeaders(['X-Website-Token' => (string) config('services.crm.token')])
                 ->post((string) config('services.crm.leads_url'), $this->payload($enquiry));
 
@@ -47,6 +48,9 @@ class CrmLeads
             }
 
             $msg = $res->json('message') ?: 'CRM answered '.$res->status().'.';
+            if (str_contains($res->body(), 'Imunify360')) {
+                $msg = 'Blocked by the CRM server firewall (Imunify360). Ask the CRM hosting to whitelist this website server IP.';
+            }
             if ($res->status() === 422 && is_array($res->json('errors'))) {
                 $msg .= ' '.collect($res->json('errors'))->flatten()->first();
             }
