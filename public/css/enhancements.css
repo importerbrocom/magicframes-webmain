@@ -508,8 +508,11 @@ a.service:hover .service__more i{transform:translateX(5px)}
 @media (max-width:560px){.slide blockquote{font-size:1.15rem}.g-rating{flex-wrap:wrap;justify-content:center}}
 
 /* Portfolio page: every photo in the home-page style square grid (edge to edge, no gaps) */
-/* Portfolio: horizontal swipe gallery, each page a 4 x 4 grid of square photos */
-.pf-photos .gallery__item{display:block;cursor:zoom-in;border-radius:6px;background:#eee6dd}
+/* Portfolio page: every photo in the home-page style square grid (edge to edge, no gaps) */
+.pf-photos .gallery__item{display:block;cursor:zoom-in}
+.pf-photos__more{margin-top:2.5rem}
+.pf-photos__more [hidden]{display:none}
+/* Swipe styles below are used by the home Instagram carousel */
 .swipe{--gap:14px;position:relative}
 .swipe__track{display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scroll-behavior:smooth;
   -webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scrollbar-width:none;outline:none;cursor:grab;touch-action:pan-x pan-y}
@@ -537,7 +540,6 @@ a.service:hover .service__more i{transform:translateX(5px)}
 @media (max-width:900px){.swipe{--gap:10px}}
 @media (max-width:560px){
   .swipe{--gap:6px}
-  .pf-photos .gallery__item{border-radius:4px}
   .swipe__page .gallery__plus{width:34px;height:34px;font-size:.8rem}
   .swipe__nav{gap:1rem;margin-top:1.6rem}
   .swipe__arrow{width:44px;height:44px}

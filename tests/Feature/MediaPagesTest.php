@@ -66,33 +66,14 @@ class MediaPagesTest extends TestCase
         GalleryImage::create(['gallery_category_id' => $hidden->id, 'title' => 'Hidden shot', 'path' => UploadedFile::fake()->image('h.jpg', 900, 600)->store('gallery', 'public')]);
 
         $html = $this->get('/portfolio')->assertOk()->getContent();
-        $this->assertStringContainsString('data-swipe-track', $html);
-        $this->assertStringContainsString('class="swipe__page"', $html);
+        $this->assertStringContainsString('class="gallery__grid"', $html);
         $this->assertSame(5, substr_count($html, 'class="gallery__item"'));
         $this->assertSame(5, substr_count($html, 'data-lightbox'));
-        $this->assertSame(2, substr_count($html, 'class="swipe__page"'), '5 photos = 2 swipes (4 + 1)');
-        $this->assertStringContainsString('data-swipe-next', $html);
+        $this->assertStringContainsString('data-style="tiles"', $html);
         $this->assertStringNotContainsString('pf-card', $html);
         $this->assertStringNotContainsString('3 Photos', $html);
         $this->assertStringNotContainsString('href="/gallery/weddings"', $html);
         $this->assertStringNotContainsString('Hidden shot', $html);
-    }
-
-    public function test_portfolio_swipes_one_row_of_4_photos_at_a_time(): void
-    {
-        $this->cat('Weddings', 18);
-
-        $html = $this->get('/portfolio')->assertOk()->getContent();
-        $this->assertSame(16, substr_count($html, 'class="gallery__item"'), 'first 16 photos are in the page');
-        $this->assertSame(4, substr_count($html, 'class="swipe__page"'), '16 photos = 4 swipes of 4');
-        $this->assertStringContainsString('data-total="18"', $html);
-        $this->assertStringContainsString('data-last="2"', $html);
-        $this->assertStringContainsString('data-per-slide="4"', $html);
-        $this->assertStringContainsString('<span>05</span>', $html, '18 photos = 5 swipes');
-        foreach (['data-swipe-prev', 'data-swipe-next', 'data-swipe-current', 'Swipe left or right to see more', 'Drag, scroll sideways or use the arrows'] as $t) {
-            $this->assertStringContainsString($t, $html, $t);
-        }
-        $this->assertStringNotContainsString('g-more', $html, 'the old Load more list is gone');
     }
 
     public function test_portfolio_shows_only_featured_photos_when_some_are_featured(): void

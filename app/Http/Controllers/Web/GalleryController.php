@@ -14,11 +14,6 @@ class GalleryController extends Controller
 
     private const PER_PAGE = 24;
 
-    /** Portfolio: photos are fetched 16 at a time and shown 4 per swipe (one row of 4). */
-    public const PORTFOLIO_PER_PAGE = 16;
-
-    public const PORTFOLIO_PER_SLIDE = 4;
-
     private function categories(): array
     {
         return collect($this->api(app(Api::class)->categories())['data'])->filter(fn ($c) => $c['images_count'] > 0)->values()->all();
@@ -31,10 +26,10 @@ class GalleryController extends Controller
     public function portfolio()
     {
         $page = $this->sectionPage('portfolio');
-        $images = $this->api(app(Api::class)->images($this->query(['featured' => 1, 'per_page' => self::PORTFOLIO_PER_PAGE])));
+        $images = $this->api(app(Api::class)->images($this->query(['featured' => 1, 'per_page' => self::PER_PAGE])));
         $featured = $images['meta']['total'] > 0;
         if (! $featured) {
-            $images = $this->api(app(Api::class)->images($this->query(['per_page' => self::PORTFOLIO_PER_PAGE])));
+            $images = $this->api(app(Api::class)->images($this->query(['per_page' => self::PER_PAGE])));
         }
 
         return view('portfolio', [
