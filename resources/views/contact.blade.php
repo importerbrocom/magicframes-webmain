@@ -15,11 +15,7 @@
       @include('partials.enquiry-form', ['reveal' => true])
     </div>
     @if($site['contact']['map_embed_url'])
-    <div class="container">
-      <div class="map-embed" data-reveal="up">
-        <iframe title="{{ $site['name'] }} location" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="{{ $site['contact']['map_embed_url'] }}"></iframe>
-      </div>
-    </div>
+    <div class="container">@include('partials.map')</div>
     @endif
   </section>
   @if(filled($page['content']))

@@ -27,6 +27,7 @@ class BlogPostResource extends JsonResource
             'published_label' => $this->published_at?->format('M d, Y'),
             'reading_minutes' => $this->reading_minutes,
             'content' => $this->when($full, $this->content),
+            'videos' => $this->when($full, fn () => $this->videoList()),
             'seo' => $this->when($full, fn () => [
                 'title' => ($seo?->meta_title ?: $this->title).' — '.Setting::get('site.name', 'Magic Frames'),
                 'description' => $seo?->meta_description ?: ($this->excerpt ?: str(strip_tags((string) $this->content))->limit(160)->toString()),

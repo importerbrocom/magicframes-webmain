@@ -45,7 +45,8 @@ class ImageProcessor
         }
         $src = @imagecreatefromstring($raw);
         if (! $src) {
-            return $empty;
+            // e.g. AVIF on a server whose GD cannot decode it: browsers still show the original.
+            return ['width' => $size[0], 'height' => $size[1], 'variants' => []];
         }
 
         $src = $this->applyExifOrientation($src, $raw);

@@ -153,6 +153,9 @@ class SiteData
                 'address' => Setting::get('contact.address'),
                 'hours' => Setting::get('contact.hours'),
                 'map_embed_url' => Setting::get('contact.map_embed_url'),
+                // Opens the studio in Google Maps: the business's Maps link, else a search for the address.
+                'maps_link' => Setting::get('google.maps_url')
+                    ?: (filled(Setting::get('contact.address')) ? 'https://www.google.com/maps/search/?api=1&query='.rawurlencode(preg_replace('/\s+/', ' ', (string) Setting::get('contact.address'))) : null),
             ],
             'social' => $social,
             'seo' => [

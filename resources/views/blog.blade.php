@@ -6,8 +6,9 @@
       @if(filled($page['content']))<div class="block__narrow prose" style="margin:0 auto 3rem">{!! rich($page['content']) !!}</div>@endif
       <div class="g-toolbar">
         <div class="filters" role="group" aria-label="Filter by category">
+          @php $ordered = collect($categories)->sortBy(fn ($c) => [mb_strtolower(trim($c)) === 'engagement' ? 0 : 1, mb_strtolower($c)])->values(); @endphp
+          @foreach($ordered as $c)<a href="/blog?category={{ urlencode($c) }}" class="filter {{ $activeCategory === $c ? 'active' : '' }}">{{ $c }}</a>@endforeach
           <a href="/blog" class="filter {{ $activeCategory ? '' : 'active' }}">All</a>
-          @foreach($categories as $c)<a href="/blog?category={{ urlencode($c) }}" class="filter {{ $activeCategory === $c ? 'active' : '' }}">{{ $c }}</a>@endforeach
         </div>
         <form class="blog-search" action="/blog" method="get" role="search">
           <input type="search" name="q" value="{{ $search }}" placeholder="Search articles" aria-label="Search articles" maxlength="100" />

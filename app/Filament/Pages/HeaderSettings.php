@@ -35,15 +35,15 @@ class HeaderSettings extends SettingsPage
         return [
             Section::make('Logo & display')->columns(2)->schema([
                 FileUpload::make('logo_path')->label('Logo')->image()->disk('public')->directory('branding')->visibility('public')
-                    ->acceptedFileTypes(['image/png', 'image/webp', 'image/jpeg'])->maxSize(2048)->hint('Max file size: 2 MB')
+                    ->acceptedFileTypes(\App\Support\Media::imageTypes())->maxSize(\App\Support\Media::imageKb())->hint(\App\Support\Media::imageHint())
                     ->helperText('Leave empty to use the original Magic Frames logo.'),
                 TextInput::make('logo_alt')->label('Logo alt text')->required()->maxLength(120),
                 Toggle::make('is_visible')->label('Show header')->inline(false),
                 Toggle::make('is_sticky')->label('Sticky header (stays on screen while scrolling)')->inline(false),
                 Select::make('background_style')->native(false)->label('Header background')->options([
+                    'cream' => 'Cream (same colour as the page background)',
                     'solid' => 'White (original look)',
-                    'cream' => 'Cream (site background colour)',
-                    'transparent_on_top' => 'Transparent over the banner image, white after scrolling',
+                    'transparent_on_top' => 'Transparent over the banner image, cream after scrolling',
                 ])->required()->columnSpanFull(),
             ]),
             Section::make('Call-to-action button')->columns(2)->schema([

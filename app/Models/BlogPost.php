@@ -18,16 +18,32 @@ class BlogPost extends Model
     protected array $fileColumns = ['cover_path'];
 
     protected $fillable = [
-        'title', 'slug', 'category', 'excerpt', 'content', 'cover_path', 'cover_alt', 'author', 'published_at', 'is_published',
+        'title', 'slug', 'category', 'excerpt', 'content', 'videos', 'cover_path', 'cover_alt', 'author', 'published_at', 'is_published',
     ];
 
     protected function casts(): array
     {
-        return ['is_published' => 'boolean', 'published_at' => 'datetime'];
+        return ['is_published' => 'boolean', 'published_at' => 'datetime', 'videos' => 'array'];
     }
 
     protected static function booted(): void
     {
+        // Remove uploaded video files (and their poster images) taken out of the list, or when the post is deleted.
+        static::saving(function (self $post) {
+            if (! $post->exists) {
+                return;
+            }
+            $before = self::videoFiles(json_decode((string) ($post->getRawOriginal('videos') ?? '[]'), true) ?: []);
+            foreach (array_diff($before, self::videoFiles($post->videos ?? [])) as $gone) {
+                \Illuminate\Support\Facades\Storage::disk('public')->delete($gone);
+            }
+        });
+        static::deleting(function (self $post) {
+            foreach (self::videoFiles($post->videos ?? []) as $f) {
+                \Illuminate\Support\Facades\Storage::disk('public')->delete($f);
+            }
+        });
+
         static::saving(function (self $post) {
             if (blank($post->slug)) {
                 $base = Str::slug($post->title) ?: 'post';
@@ -49,6 +65,38 @@ class BlogPost extends Model
     public function scopePublished(Builder $query): Builder
     {
         return $query->where('is_published', true)->where('published_at', '<=', now());
+    }
+
+    /** @return list<string> public-disk paths used by the video list */
+    public static function videoFiles(array $videos): array
+    {
+        return array_values(array_unique(array_filter(collect($videos)->flatMap(fn ($v) => [$v['file'] ?? null, $v['poster'] ?? null])->all())));
+    }
+
+    /**
+     * Videos ready for the article: ['title','caption','file','poster','embed'] (file = uploaded video URL, embed = player URL).
+     *
+     * @return list<array<string,?string>>
+     */
+    public function videoList(): array
+    {
+        $url = fn (?string $p) => $p ? \Illuminate\Support\Facades\Storage::disk('public')->url($p) : null;
+
+        return collect($this->videos ?? [])->map(function ($v) use ($url) {
+            $base = ['title' => $v['title'] ?? null, 'caption' => $v['caption'] ?? null, 'poster' => $url($v['poster'] ?? null)];
+            if (($v['source'] ?? 'upload') === 'upload') {
+                return empty($v['file']) ? null : $base + ['file' => $url($v['file']), 'embed' => null];
+            }
+            $link = $v['url'] ?? null;
+            if ($p = \App\Services\VideoLinkParser::parse($link)) {
+                return $base + ['file' => null, 'embed' => \App\Services\VideoLinkParser::embedUrl($p['type'], $p['id'])];
+            }
+            if ($id = \App\Services\VideoLinkParser::driveId($link)) {
+                return $base + ['file' => null, 'embed' => "https://drive.google.com/file/d/{$id}/preview"];
+            }
+
+            return null;
+        })->filter()->values()->all();
     }
 
     public function getCoverUrlAttribute(): ?string

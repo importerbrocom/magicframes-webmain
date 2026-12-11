@@ -1,6 +1,6 @@
 @php
     $c = $site['contact'];
-    $hasContact = collect($c)->except('map_embed_url')->filter()->isNotEmpty();
+    $hasContact = collect($c)->except(['map_embed_url', 'maps_link'])->filter()->isNotEmpty();
 @endphp
 <footer class="footer">
   <div class="container footer__grid">
@@ -18,7 +18,7 @@
     <div class="footer__col">
       <h4>Visit</h4>
       <ul>
-        @if($c['address'])<li>{!! nl2br(e($c['address'])) !!}</li>@endif
+        @if($c['address'])<li>@if(!empty($c['maps_link']))<a href="{{ $c['maps_link'] }}" target="_blank" rel="noopener" title="Open in Google Maps">{!! nl2br(e($c['address'])) !!}</a>@else{!! nl2br(e($c['address'])) !!}@endif</li>@endif
         @if($c['email'])<li><a href="mailto:{{ $c['email'] }}">{{ $c['email'] }}</a></li>@endif
         @if($c['phone'])<li><a href="tel:{{ preg_replace('/[^0-9+]/', '', $c['phone']) }}">{{ $c['phone'] }}</a></li>@endif
         @if($c['hours'])<li>{{ $c['hours'] }}</li>@endif

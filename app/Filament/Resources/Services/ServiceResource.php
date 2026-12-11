@@ -41,7 +41,7 @@ class ServiceResource extends Resource
 
     public static function form(Schema $schema): Schema
     {
-        $img = ['image/jpeg', 'image/png', 'image/webp'];
+        $img = \App\Support\Media::imageTypes();
 
         return $schema->columns(1)->components([
             Tabs::make('Service')->persistTabInQueryString()->tabs([
@@ -51,7 +51,7 @@ class ServiceResource extends Resource
                         ->helperText('Optional Font Awesome class shown on the card when no image is set.'),
                     Textarea::make('short_description')->rows(2)->maxLength(400)->helperText('Shown on the service cards and at the top of the service page.')->columnSpanFull(),
                     FileUpload::make('image_path')->label('Main image (card and page banner)')->image()->disk('public')->directory('services')->visibility('public')
-                        ->acceptedFileTypes($img)->maxSize(10240)->hint('Max file size: 10 MB')->columnSpanFull(),
+                        ->acceptedFileTypes($img)->maxSize(\App\Support\Media::imageKb())->hint(\App\Support\Media::imageHint())->columnSpanFull(),
                     TextInput::make('sort_order')->numeric()->default(0)->minValue(0),
                     Toggle::make('is_published')->label('Published')->default(true)->inline(false),
                 ]),
@@ -67,7 +67,7 @@ class ServiceResource extends Resource
                         ->itemLabel(fn (array $state): ?string => $state['title'] ?? null)->columns(2)
                         ->schema([
                             FileUpload::make('image')->label('Photo')->image()->disk('public')->directory('services/gallery')->visibility('public')
-                                ->acceptedFileTypes($img)->maxSize(20480)->hint('Max file size: 20 MB')->required()->columnSpanFull(),
+                                ->acceptedFileTypes($img)->maxSize(\App\Support\Media::imageKb())->hint(\App\Support\Media::imageHint())->required()->columnSpanFull(),
                             TextInput::make('title')->label('Title (caption)')->maxLength(160),
                             TextInput::make('alt')->label('Alt text (accessibility / SEO)')->maxLength(200),
                         ])
@@ -89,14 +89,14 @@ class ServiceResource extends Resource
                                     }
                                 }),
                             FileUpload::make('file')->label('Video file')->disk('public')->directory('services/videos')->visibility('public')
-                                ->acceptedFileTypes(['video/mp4', 'video/webm', 'video/quicktime'])->maxSize(config('media.max_video_kb'))
-                                ->hint('Max file size: '.number_format(config('media.max_video_kb') / 1024).' MB')
+                                ->acceptedFileTypes(\App\Support\Media::videoTypes())->maxSize(\App\Support\Media::videoKb())
+                                ->hint(\App\Support\Media::hint(\App\Support\Media::videoKb()))
                                 ->helperText('MP4 (H.264 + AAC) or WebM. It is only loaded when a visitor presses play.')
                                 ->visible(fn (Get $get) => ($get('source') ?? 'link') === 'upload')
                                 ->required(fn (Get $get) => ($get('source') ?? 'link') === 'upload')->columnSpanFull(),
                             FileUpload::make('thumbnail')->label('Thumbnail (optional)')->image()->disk('public')->directory('services/videos/thumbs')->visibility('public')
-                                ->acceptedFileTypes($img)->maxSize(config('media.max_image_kb'))
-                                ->hint('Max file size: '.number_format(config('media.max_image_kb') / 1024).' MB')
+                                ->acceptedFileTypes($img)->maxSize(\App\Support\Media::imageKb())
+                                ->hint(\App\Support\Media::imageHint())
                                 ->helperText('YouTube thumbnails are fetched automatically. Recommended for uploaded files and Vimeo.')->columnSpanFull(),
                             Textarea::make('description')->rows(2)->maxLength(500)->columnSpanFull(),
                         ])

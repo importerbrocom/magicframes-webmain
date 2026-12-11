@@ -42,7 +42,7 @@ class HeroSlideResource extends Resource
             Textarea::make('description')->rows(3)->maxLength(400)->columnSpanFull(),
             FileUpload::make('video_path')->label('Background video (optional)')->disk('public')->directory('hero/video')->visibility('public')
                 ->acceptedFileTypes(['video/mp4', 'video/webm'])->maxSize(config('media.max_hero_video_kb'))
-                ->hint('Max file size: '.number_format(config('media.max_hero_video_kb') / 1024).' MB')
+                ->hint(\App\Support\Media::hint((int) config('media.max_hero_video_kb')))
                 ->helperText('MP4 (H.264 video + AAC audio - the most compatible; H.265/HEVC from some phones will NOT play in Chrome/Firefox) or WebM. Plays automatically, muted and on a loop behind the headline. Keep it short (10–30 seconds) and compressed for fast loading. Use the image below as the picture shown while the video loads.')
                 ->columnSpanFull(),
             TextInput::make('video_link')->label('…or a video link (YouTube, Vimeo or Google Drive)')->url()->maxLength(500)
@@ -55,8 +55,8 @@ class HeroSlideResource extends Resource
                 })
                 ->columnSpanFull(),
             FileUpload::make('image_path')->label('Hero image (wide, 1900px+ recommended)')->image()->disk('public')->directory('hero')->visibility('public')
-                ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])->maxSize(15360)
-                ->hint('Max file size: 15 MB')
+                ->acceptedFileTypes(\App\Support\Media::imageTypes())->maxSize(\App\Support\Media::imageKb())
+                ->hint(\App\Support\Media::imageHint())
                 ->required(fn (Get $get) => blank($get('video_path')) && blank($get('video_link')))
                 ->helperText('Shown as the slide picture. If a video is added above, this is its poster image (recommended).')
                 ->columnSpanFull(),

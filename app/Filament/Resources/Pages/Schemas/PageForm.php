@@ -23,7 +23,7 @@ use Illuminate\Support\Str;
 
 class PageForm
 {
-    private const IMG = ['image/jpeg', 'image/png', 'image/webp'];
+    private const IMG = ['image/jpeg', 'image/png', 'image/webp', 'image/avif'];
 
     public static function configure(Schema $schema): Schema
     {
@@ -47,7 +47,7 @@ class PageForm
                         TextInput::make('banner_label')->maxLength(60)->label('Small script label'),
                         TextInput::make('banner_title')->maxLength(160)->label('Banner heading'),
                         FileUpload::make('banner_image_path')->label('Banner image')->image()->disk('public')->directory('pages')->visibility('public')
-                            ->acceptedFileTypes(self::IMG)->maxSize(15360)->hint('Max file size: 15 MB')->columnSpanFull(),
+                            ->acceptedFileTypes(self::IMG)->maxSize(\App\Support\Media::imageKb())->hint(\App\Support\Media::imageHint())->columnSpanFull(),
                     ]),
                     Section::make('Main content')->schema([
                         RichEditor::make('content')->label('')->fileAttachmentsDisk('public')->fileAttachmentsDirectory('pages/attachments')->hiddenLabel(),
@@ -64,7 +64,7 @@ class PageForm
                             TextInput::make('heading')->maxLength(160)->visible(fn (Get $g) => $g('type') !== 'image'),
                             RichEditor::make('body')->columnSpanFull()->visible(fn (Get $g) => in_array($g('type'), ['text', 'image_text', 'cta', 'video', 'team'], true)),
                             FileUpload::make('image_path')->label('Image')->image()->disk('public')->directory('pages')->visibility('public')
-                                ->acceptedFileTypes(self::IMG)->maxSize(15360)->hint('Max file size: 15 MB')
+                                ->acceptedFileTypes(self::IMG)->maxSize(\App\Support\Media::imageKb())->hint(\App\Support\Media::imageHint())
                                 ->visible(fn (Get $g) => in_array($g('type'), ['image_text', 'image', 'cta'], true))
                                 ->required(fn (Get $g) => in_array($g('type'), ['image_text', 'image'], true)),
                             TextInput::make('image_alt')->maxLength(200)->label('Image description (alt text)')->visible(fn (Get $g) => in_array($g('type'), ['image_text', 'image'], true)),
@@ -84,7 +84,7 @@ class PageForm
                                     TextInput::make('name')->label('Name')->required()->maxLength(80),
                                     TextInput::make('position')->label('Position')->maxLength(80)->placeholder('e.g. Lead photographer'),
                                     FileUpload::make('photo')->label('Photo (optional)')->image()->avatar()->disk('public')->directory('pages/team')->visibility('public')
-                                        ->acceptedFileTypes(self::IMG)->maxSize(5120)->hint('Max file size: 5 MB')
+                                        ->acceptedFileTypes(self::IMG)->maxSize(\App\Support\Media::imageKb())->hint(\App\Support\Media::imageHint())
                                         ->helperText('Square photos look best. Without a photo the initials are shown.'),
                                 ])
                                 ->helperText('Add as many people as you like; drag to change the order.'),
@@ -97,7 +97,7 @@ class PageForm
                         TextInput::make('meta_title')->maxLength(70)->helperText('Leave empty to use the page title. Ideal: under 60 characters.'),
                         Textarea::make('meta_description')->rows(3)->maxLength(320)->helperText('Ideal: 120–160 characters.'),
                         FileUpload::make('og_image_path')->label('Social sharing image (Open Graph)')->image()->disk('public')->directory('seo')->visibility('public')
-                            ->acceptedFileTypes(self::IMG)->maxSize(5120)->hint('Max file size: 5 MB')->helperText('1200×630 px recommended.'),
+                            ->acceptedFileTypes(self::IMG)->maxSize(\App\Support\Media::imageKb())->hint(\App\Support\Media::imageHint())->helperText('1200×630 px recommended.'),
                         TextInput::make('canonical_url')->url()->maxLength(255),
                         Toggle::make('noindex')->label('Hide from search engines'),
                     ]),

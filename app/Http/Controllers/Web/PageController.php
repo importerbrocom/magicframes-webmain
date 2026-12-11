@@ -39,7 +39,8 @@ class PageController extends Controller
         return match ($page['template']) {
             'services' => view('services', $data + ['services' => SiteData::services()]),
             'contact' => view('contact', $data),
-            default => view('page', $data),
+            // The Contact page always shows the contact form, even if its template was changed in the admin.
+            default => $slug === 'contact' ? view('contact', $data) : view('page', $data),
         };
     }
 

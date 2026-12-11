@@ -3,7 +3,10 @@
 namespace App\Filament\Resources\BlogPosts\Schemas;
 
 use Filament\Forms\Components\DateTimePicker;
+use App\Services\VideoLinkParser;
 use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\Radio;
+use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -12,6 +15,7 @@ use Filament\Schemas\Components\Group;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
 use Illuminate\Support\Str;
@@ -20,7 +24,7 @@ class BlogPostForm
 {
     public static function configure(Schema $schema): Schema
     {
-        $img = ['image/jpeg', 'image/png', 'image/webp'];
+        $img = \App\Support\Media::imageTypes();
 
         return $schema->components([
             Tabs::make('Post')->columnSpanFull()->tabs([
@@ -34,13 +38,43 @@ class BlogPostForm
                         TextInput::make('author')->maxLength(120),
                         Textarea::make('excerpt')->rows(2)->maxLength(500)->columnSpanFull()
                             ->helperText('Short summary on the blog list. Leave empty to use the start of the article.'),
-                        FileUpload::make('cover_path')->label('Cover image')->image()->disk('public')->directory('blog')->visibility('public')
-                            ->acceptedFileTypes($img)->maxSize(15360)->hint('Max file size: 15 MB')->columnSpanFull(),
+                        FileUpload::make('cover_path')->label('Cover image (the only picture of the post)')->image()->disk('public')->directory('blog')->visibility('public')
+                            ->acceptedFileTypes($img)->maxSize(\App\Support\Media::imageKb())->hint(\App\Support\Media::imageHint())->columnSpanFull(),
                         TextInput::make('cover_alt')->label('Cover image description (alt text)')->maxLength(200)->columnSpanFull(),
                     ]),
                     Section::make('Article text')->schema([
-                        RichEditor::make('content')->hiddenLabel()->required()
-                            ->fileAttachmentsDisk('public')->fileAttachmentsDirectory('blog/attachments'),
+                        // Pictures go in the cover image only; videos have their own list below.
+                        RichEditor::make('content')->hiddenLabel()->required()->fileAttachments(false),
+                    ]),
+                    Section::make('Videos in the article')->description('Shown inside the article, below the text, in this order. Upload a file or paste a YouTube, Vimeo or Google Drive link.')->schema([
+                        Repeater::make('videos')->hiddenLabel()->defaultItems(0)->addActionLabel('Add video')
+                            ->reorderable()->reorderableWithButtons()->collapsible()->columns(2)
+                            ->itemLabel(fn (array $state): ?string => $state['title'] ?? null)
+                            ->schema([
+                                TextInput::make('title')->label('Title (optional)')->maxLength(160),
+                                Radio::make('source')->label('Source')->options(['upload' => 'Upload a video file', 'link' => 'YouTube / Vimeo / Google Drive link'])
+                                    ->default('upload')->inline()->live()->required(),
+                                FileUpload::make('file')->label('Video file')->disk('public')->directory('blog/videos')->visibility('public')
+                                    ->acceptedFileTypes(\App\Support\Media::videoTypes())->maxSize(\App\Support\Media::videoKb())
+                                    ->hint(\App\Support\Media::hint(\App\Support\Media::videoKb()))
+                                    ->helperText('MP4 (H.264 + AAC) plays everywhere, including iPhone and Mac. WebM and MOV also work. It only loads when the reader presses play.')
+                                    ->visible(fn (Get $get) => ($get('source') ?? 'upload') === 'upload')
+                                    ->required(fn (Get $get) => ($get('source') ?? 'upload') === 'upload')->columnSpanFull(),
+                                TextInput::make('url')->label('Video link')->url()->maxLength(500)->columnSpanFull()
+                                    ->placeholder('https://www.youtube.com/watch?v=… or https://drive.google.com/file/d/…/view')
+                                    ->visible(fn (Get $get) => ($get('source') ?? 'upload') === 'link')
+                                    ->required(fn (Get $get) => ($get('source') ?? 'upload') === 'link')
+                                    ->rule(fn () => function (string $attribute, $value, \Closure $fail) {
+                                        if ($value && ! VideoLinkParser::parse($value) && ! VideoLinkParser::driveId($value)) {
+                                            $fail('Please enter a valid YouTube, Vimeo or Google Drive video link.');
+                                        }
+                                    }),
+                                FileUpload::make('poster')->label('Poster picture (optional)')->image()->disk('public')->directory('blog/videos/posters')->visibility('public')
+                                    ->acceptedFileTypes($img)->maxSize(\App\Support\Media::imageKb())->hint(\App\Support\Media::imageHint())
+                                    ->helperText('Shown before an uploaded video plays.')
+                                    ->visible(fn (Get $get) => ($get('source') ?? 'upload') === 'upload')->columnSpanFull(),
+                                TextInput::make('caption')->label('Caption (optional)')->maxLength(200)->columnSpanFull(),
+                            ]),
                     ]),
                 ]),
                 Tab::make('Publishing')->schema([
@@ -56,7 +90,7 @@ class BlogPostForm
                         TextInput::make('meta_title')->maxLength(70)->helperText('Leave empty to use the post title.'),
                         Textarea::make('meta_description')->rows(3)->maxLength(320),
                         FileUpload::make('og_image_path')->label('Social sharing image')->image()->disk('public')->directory('seo')->visibility('public')
-                            ->acceptedFileTypes($img)->maxSize(5120)->hint('Max file size: 5 MB')->helperText('Defaults to the cover image.'),
+                            ->acceptedFileTypes($img)->maxSize(\App\Support\Media::imageKb())->hint(\App\Support\Media::imageHint())->helperText('Defaults to the cover image.'),
                         Toggle::make('noindex')->label('Hide from search engines'),
                     ]),
                 ]),

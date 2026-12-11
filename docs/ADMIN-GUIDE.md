@@ -26,6 +26,7 @@ Sign in at **`/admin`**. Everything visitors see is controlled from here; change
 | Add a new page | Website → Pages → *New* (title, banner, content, optional blocks, SEO tab) |
 | See what a visitor asked for | Enquiries → open: name, phone (always filled in; e-mail is no longer asked), and every event they listed with its type, date and place. Visitors can add several events and type their own event name with *Customize*. The list shows the first event and "+N more". |
 | Check an enquiry reached the CRM | Enquiries: the **CRM** column shows *In CRM* (it is in the CRM's Leads), *Waiting* or *Not sent* (hover for the reason; it retries every 10 minutes). To send older enquiries: tick them → *Bulk actions* → **Send to CRM (Leads)**. |
+| Add videos to a blog post | Website → Blog posts → open the post → **Videos in the article** → *Add video*: upload a file (MP4 best) or paste a YouTube / Vimeo / Google Drive link. The cover image is the post's only picture. |
 | Answer an enquiry | Enquiries → open → set status (New → Contacted → In Progress → Completed), add notes; *Export CSV* for a spreadsheet |
 | Add a team member | Administration → Users (roles: *super-admin* everything, *editor* all content, *enquiry-handler* enquiries only) |
 

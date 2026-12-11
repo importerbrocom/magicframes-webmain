@@ -12,7 +12,7 @@ use Filament\Schemas\Schema;
 
 class GalleryImageForm
 {
-    public const MIMES = ['image/jpeg', 'image/png', 'image/webp'];
+    public const MIMES = ['image/jpeg', 'image/png', 'image/webp', 'image/avif'];
 
     public static function configure(Schema $schema): Schema
     {
@@ -31,10 +31,10 @@ class GalleryImageForm
                 // Create: select many files at once (preview before publishing).
                 FileUpload::make('uploads')
                     ->label('Images')
-                    ->helperText('Select one or many images (JPG, PNG or WebP, max 20 MB each). Web-optimised versions are generated automatically.')
+                    ->helperText('Select one or many images (JPG, PNG, WebP or AVIF; large high-resolution files are fine). Web-optimised versions are generated automatically.')
                     ->multiple()->reorderable()->appendFiles()
                     ->image()->imagePreviewHeight('140')->panelLayout('grid')
-                    ->acceptedFileTypes(self::MIMES)->maxSize(20480)->hint('Max file size: 20 MB')->maxFiles(50)
+                    ->acceptedFileTypes(self::MIMES)->maxSize(\App\Support\Media::imageKb())->hint(\App\Support\Media::imageHint())->maxFiles(50)
                     ->disk('public')->directory('gallery')->visibility('public')
                     ->required()->visibleOn('create')->columnSpanFull(),
 
@@ -42,7 +42,7 @@ class GalleryImageForm
                 FileUpload::make('path')
                     ->label('Image (upload a new file to replace)')
                     ->image()->imagePreviewHeight('220')
-                    ->acceptedFileTypes(self::MIMES)->maxSize(20480)->hint('Max file size: 20 MB')
+                    ->acceptedFileTypes(self::MIMES)->maxSize(\App\Support\Media::imageKb())->hint(\App\Support\Media::imageHint())
                     ->disk('public')->directory('gallery')->visibility('public')
                     ->required()->visibleOn('edit')->columnSpanFull(),
 

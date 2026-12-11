@@ -82,6 +82,13 @@ Kerala wedding and engagement photography studio site (magicframes.co.in). Live 
 - Recommended cron (not yet confirmed set up): `* * * * * cd ~/magicweb && /opt/cpanel/ea-php83/root/usr/bin/php artisan schedule:run >> /dev/null 2>&1` (hourly Instagram sync, backups).
 - Backup tag of a known-good version: `backup-632e6bd-service-pages`.
 
+## Dec 2026 updates
+- Uploads: limits/types in `config/media.php` via `App\Support\Media` (images 100 MB incl. AVIF, videos 2 GB); `public/.user.ini` raises PHP limits. Cloudflare (free/pro) still caps one request at 100 MB.
+- Blog: cover image is the only picture (RichEditor attachments off); `blog_posts.videos` repeater (upload or YouTube/Vimeo/Drive link) rendered inline under the article (`BlogPost::videoList()`).
+- Blog filters: Engagement first, other categories A-Z, All last.
+- Small map (`partials/map.blade.php`, 720x300) on Contact and at the bottom of About; studio address links to `google.maps_url` (or a Maps search for the address).
+- Header default background is cream (migration switched `solid` -> `cream`).
+
 ## mPanel server (magicframes.co.in, live since Dec 2026)
 - No crontab in the website container. Scheduled jobs run via `GET /cron/run?key=CRON_KEY` (`Web\CronController`, same jobs as `routes/console.php`, cache-locked intervals) opened every 5 min by an external pinger (cron-job.org).
 

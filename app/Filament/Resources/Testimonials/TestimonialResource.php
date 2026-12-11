@@ -40,7 +40,7 @@ class TestimonialResource extends Resource
             TextInput::make('client_role')->label('Role / event')->maxLength(120)->placeholder('e.g. Bride')->disabled(fn (?Testimonial $record) => (bool) $record?->isGoogle()),
             Select::make('rating')->disabled(fn (?Testimonial $record) => (bool) $record?->isGoogle())->options([5 => '★★★★★ (5)', 4 => '★★★★☆ (4)', 3 => '★★★☆☆ (3)', 2 => '★★☆☆☆ (2)', 1 => '★☆☆☆☆ (1)'])->default(5)->required()->native(false),
             FileUpload::make('photo_path')->label('Client photograph')->hidden(fn (?Testimonial $record) => (bool) $record?->isGoogle())->image()->avatar()->disk('public')->directory('testimonials')->visibility('public')
-                ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])->maxSize(5120)->hint('Max file size: 5 MB'),
+                ->acceptedFileTypes(\App\Support\Media::imageTypes())->maxSize(\App\Support\Media::imageKb())->hint(\App\Support\Media::imageHint()),
             Textarea::make('body')->label('Testimonial')->required()->rows(5)->maxLength(4000)->columnSpanFull()->disabled(fn (?Testimonial $record) => (bool) $record?->isGoogle())
                 ->helperText('Only publish genuine client feedback.'),
             TextInput::make('sort_order')->label('Position (1 = shown first)')->numeric()->default(0)->minValue(0),

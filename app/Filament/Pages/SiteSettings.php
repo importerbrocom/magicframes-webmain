@@ -101,8 +101,8 @@ class SiteSettings extends SettingsPage
             ]),
             Section::make('Default SEO')->collapsed()->schema([
                 Textarea::make('seo.default_description')->rows(2)->maxLength(320)->label('Default meta description'),
-                FileUpload::make('seo.default_og_image')->label('Default social sharing image')->image()->disk('public')->directory('seo')->visibility('public')->maxSize(5120)->hint('Max file size: 5 MB')
-                    ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp']),
+                FileUpload::make('seo.default_og_image')->label('Default social sharing image')->image()->disk('public')->directory('seo')->visibility('public')->maxSize(\App\Support\Media::imageKb())->hint(\App\Support\Media::imageHint())
+                    ->acceptedFileTypes(\App\Support\Media::imageTypes()),
             ]),
         ];
     }
