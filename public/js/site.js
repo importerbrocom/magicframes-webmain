@@ -136,38 +136,34 @@
     });
   });
 
-  /* ---------- Swipe carousels (Instagram block): 4 per swipe; touch swipe, mouse/pen drag, arrows, keyboard ---------- */
+  /* ---------- Swipe carousel (Instagram block): one row; ← / → (or swipe, drag, keys) move a whole row ---------- */
   $$('[data-carousel]').forEach(box => {
     const track = $('[data-carousel-track]', box);
     if (!track) return;
     const prev = $('[data-carousel-prev]', box), next = $('[data-carousel-next]', box);
-    const cur = $('[data-carousel-current]', box), bar = $('[data-carousel-bar]', box);
-    const total = () => $$('.swipe__page', track).length;
-    let index = 0, raf = 0;
+    const step = () => track.clientWidth + (parseFloat(getComputedStyle(track).columnGap) || 0);
+    const max = () => track.scrollWidth - track.clientWidth;
+    let raf = 0;
     const update = () => {
-      index = Math.round(track.scrollLeft / Math.max(1, track.clientWidth));
-      if (cur) cur.textContent = String(index + 1).padStart(2, '0');
-      if (bar) bar.style.width = ((index + 1) / total() * 100) + '%';
-      if (prev) prev.disabled = index <= 0;
-      if (next) next.disabled = index >= total() - 1;
+      const scrollable = max() > 2;
+      box.classList.toggle('is-static', !scrollable);
+      if (prev) prev.disabled = track.scrollLeft <= 2;
+      if (next) next.disabled = track.scrollLeft >= max() - 2;
     };
-    const go = i => {
-      i = Math.max(0, Math.min(total() - 1, i));
-      track.scrollTo({ left: i * track.clientWidth, behavior: reduceMotion ? 'auto' : 'smooth' });
-    };
+    const move = dir => track.scrollBy({ left: dir * step(), behavior: reduceMotion ? 'auto' : 'smooth' });
     track.addEventListener('scroll', () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(update); }, { passive: true });
-    window.addEventListener('resize', () => go(index));
-    if (prev) prev.addEventListener('click', () => go(index - 1));
-    if (next) next.addEventListener('click', () => go(index + 1));
+    window.addEventListener('resize', update);
+    if (prev) prev.addEventListener('click', () => move(-1));
+    if (next) next.addEventListener('click', () => move(1));
     track.addEventListener('keydown', e => {
-      if (e.key === 'ArrowRight') { e.preventDefault(); go(index + 1); }
-      if (e.key === 'ArrowLeft') { e.preventDefault(); go(index - 1); }
+      if (e.key === 'ArrowRight') { e.preventDefault(); move(1); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); move(-1); }
     });
-    // mouse / pen drag (touch swipes natively); a drag must not open the link
+    // mouse / pen drag (touch swipes natively and snaps by row in CSS); a drag must not open the link
     let down = null, dragged = false;
     track.addEventListener('pointerdown', e => {
       if (e.pointerType === 'touch' || e.button !== 0) return;
-      down = { x: e.clientX, left: track.scrollLeft, start: index }; dragged = false;
+      down = { x: e.clientX, left: track.scrollLeft }; dragged = false;
     });
     window.addEventListener('pointermove', e => {
       if (!down) return;
@@ -177,13 +173,15 @@
     });
     window.addEventListener('pointerup', e => {
       if (!down) return;
-      const dx = e.clientX - down.x, start = down.start; down = null;
+      const dx = e.clientX - down.x, start = down.left; down = null;
       if (!dragged) return;
       track.classList.remove('is-dragging');
-      go(Math.abs(dx) > track.clientWidth * 0.15 ? start + (dx < 0 ? 1 : -1) : start);
+      const target = Math.abs(dx) > track.clientWidth * 0.15 ? start + (dx < 0 ? 1 : -1) * step() : start;
+      track.scrollTo({ left: Math.max(0, Math.min(max(), target)), behavior: reduceMotion ? 'auto' : 'smooth' });
     });
     track.addEventListener('click', e => { if (dragged) { e.preventDefault(); e.stopPropagation(); dragged = false; } }, true);
     track.addEventListener('dragstart', e => e.preventDefault());
+    if ('ResizeObserver' in window) new ResizeObserver(update).observe(track);
     update();
   });
 

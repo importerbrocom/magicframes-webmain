@@ -67,15 +67,17 @@ class InstagramFeedTest extends TestCase
 
         $html = $this->get('/')->assertOk()->getContent();
         $this->assertSame(10, substr_count($html, 'class="ig-tile"'));
-        $this->assertSame(3, substr_count($html, 'class="swipe__page"'), '10 posts = 4 + 4 + 2');
-        foreach (['data-carousel-track', 'data-carousel-next', 'data-carousel-prev', '<span>03</span>', 'Swipe left or right to see more'] as $t) {
+        foreach (['data-carousel-track', 'data-carousel-next', 'data-carousel-prev'] as $t) {
             $this->assertStringContainsString($t, $html, $t);
+        }
+        foreach (['data-carousel-current', 'swipe__bar', 'swipe__hint', 'swipe__page'] as $t) {
+            $this->assertStringNotContainsString($t, $html, 'no counter, line or pages: '.$t);
         }
 
         Setting::setMany(['instagram.limit' => '4']);
         $html = $this->get('/')->getContent();
         $this->assertSame(4, substr_count($html, 'class="ig-tile"'));
-        $this->assertStringNotContainsString('data-carousel-next', $html, 'one row: nothing to swipe');
+        $this->assertStringContainsString('data-carousel-next', $html, 'arrows are hidden by the script when everything fits');
     }
 
     public function test_unified_login_system_user_token_reads_graph_facebook_with_account_id(): void

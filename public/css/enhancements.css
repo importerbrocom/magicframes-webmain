@@ -607,7 +607,17 @@ a.service:hover .service__more i{transform:translateX(5px)}
 }
 
 /* Instagram block as a swipe carousel (4 posts per swipe) */
-.ig-swipe{max-width:1100px;margin:0 auto 2.4rem;--gap:.6rem}
+.ig-swipe{--gap:.6rem;--per:4;max-width:1200px;margin:0 auto 2.4rem;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:1rem}
+.ig-swipe__track{gap:var(--gap)}
+.ig-swipe__track .ig-tile{flex:0 0 calc((100% - (var(--per) - 1) * var(--gap)) / var(--per));scroll-snap-align:none}
+.ig-swipe__track .ig-tile:nth-child(4n+1){scroll-snap-align:start;scroll-snap-stop:always}
 .ig-swipe .swipe__track.is-dragging .ig-tile{pointer-events:none}
 .ig-swipe .ig-tile img{-webkit-user-drag:none}
-@media (max-width:560px){.ig-swipe{--gap:.4rem;margin-bottom:1.8rem}}
+.ig-swipe.is-static{grid-template-columns:minmax(0,1fr)}
+.ig-swipe.is-static .ig-swipe__arrow{display:none}
+@media (max-width:700px){
+  .ig-swipe{--per:3;--gap:.35rem;gap:.45rem;margin-bottom:1.8rem}
+  .ig-swipe__track .ig-tile:nth-child(4n+1){scroll-snap-align:none}
+  .ig-swipe__track .ig-tile:nth-child(3n+1){scroll-snap-align:start;scroll-snap-stop:always}
+  .ig-swipe__arrow{width:34px;height:34px;font-size:.8rem}
+}
