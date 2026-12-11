@@ -26,7 +26,7 @@ class GalleryCategoriesTable
                 ToggleColumn::make('is_published')->label('Published'),
             ])
             ->defaultSort('sort_order')
-            ->reorderable('sort_order')
+            ->reorderable('sort_order')->afterReordering(fn () => \App\Services\ContentCache::bump())
             ->recordActions([
                 Action::make('addImages')->label('Add images')->icon('heroicon-o-photo')
                     ->url(fn (GalleryCategory $r) => GalleryImageResource::getUrl('create', ['category' => $r->id])),

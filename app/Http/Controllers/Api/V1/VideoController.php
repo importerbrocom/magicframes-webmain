@@ -34,18 +34,22 @@ class VideoController extends Controller
             'search' => ['nullable', 'string', 'max:100'],
             'per_page' => ['nullable', 'integer', 'min:1', 'max:60'],
             'page' => ['nullable', 'integer', 'min:1'],
+            'seed' => ['nullable', 'integer', 'min:1', 'max:9999999'],
         ]);
         $perPage = (int) ($validated['per_page'] ?? 12);
+        // Featured videos keep the admin order; the video page and its categories are shuffled when switched on.
+        $shuffle = empty($validated['featured']) && \App\Support\Shuffle::videosOn();
+        $seed = \App\Support\Shuffle::seed($validated['seed'] ?? null);
 
-        $data = ContentCache::remember('video:index:'.md5(json_encode($validated)), function () use ($validated, $perPage) {
+        $data = ContentCache::remember('video:index:'.md5(json_encode([$validated, $shuffle ? $seed : 'fixed'])), function () use ($validated, $perPage, $shuffle, $seed) {
             $query = Video::published()->with('category')
                 ->when($validated['category'] ?? null, fn ($q, $slug) => $q->whereHas('category', fn ($c) => $c->where('slug', $slug)->where('is_published', true)))
                 ->when($validated['featured'] ?? null, fn ($q) => $q->where('is_featured', true))
                 ->when($validated['search'] ?? null, function ($q, $term) {
                     $like = '%'.str_replace(['%', '_'], ['\%', '\_'], $term).'%';
                     $q->where(fn ($w) => $w->where('title', 'like', $like)->orWhere('description', 'like', $like));
-                })
-                ->orderBy('sort_order')->orderByDesc('id');
+                });
+            $shuffle ? \App\Support\Shuffle::apply($query, $seed, 'videos') : $query->orderBy('sort_order')->orderByDesc('id');
 
             return VideoResource::collection($query->paginate($perPage))->response()->getData(true);
         });

@@ -61,7 +61,7 @@ class NavigationMenuResource extends Resource
                 TextColumn::make('href')->label('Links to')->getStateUsing(fn (NavigationMenu $r) => $r->href)->color('gray'),
                 ToggleColumn::make('is_visible')->label('Visible'),
             ])
-            ->defaultSort('sort_order')->reorderable('sort_order')->defaultGroup('location')
+            ->defaultSort('sort_order')->reorderable('sort_order')->afterReordering(fn () => \App\Services\ContentCache::bump())->defaultGroup('location')
             ->filters([SelectFilter::make('location')->options(NavigationMenu::LOCATIONS)])
             ->recordActions([EditAction::make(), DeleteAction::make()])
             ->toolbarActions([BulkActionGroup::make([DeleteBulkAction::make()->requiresConfirmation()])]);

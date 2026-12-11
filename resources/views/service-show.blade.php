@@ -1,14 +1,14 @@
 @extends('layouts.app')
 @push('head')
 <script type="application/ld+json">{!! json_encode(array_filter([
-  '@context' => 'https://schema.org', '@type' => 'Service', 'name' => $service['title'],
+  "\x40context" => 'https://schema.org', '@type' => 'Service', 'name' => $service['title'],
   'description' => $service['short_description'] ?: null, 'image' => $service['image_url'] ?: null,
   'provider' => ['@type' => 'Organization', 'name' => $site['name'], 'url' => url('/')],
   'url' => url('/services/'.$service['slug']),
 ]), JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP) !!}</script>
 @if($service['faqs'])
 <script type="application/ld+json">{!! json_encode([
-  '@context' => 'https://schema.org', '@type' => 'FAQPage',
+  "\x40context" => 'https://schema.org', '@type' => 'FAQPage',
   'mainEntity' => array_map(fn ($f) => ['@type' => 'Question', 'name' => $f['question'], 'acceptedAnswer' => ['@type' => 'Answer', 'text' => $f['answer']]], $service['faqs']),
 ], JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP) !!}</script>
 @endif
@@ -88,7 +88,15 @@
     <div class="container center">
       <h2 class="section-title">Interested in {{ $service['title'] }}?</h2>
       <p class="section-lead">Tell us about your day and we will get back to you.</p>
-      <a href="/contact?service={{ $service['slug'] }}" class="btn">Enquire now</a>
+      @php
+        $gLink = $service['photos'] ? '#gallery' : ($service['gallery_link'] ?? '/gallery');
+        $vLink = $service['videos'] ? '#videos' : ($service['videos_link'] ?? '/videos');
+      @endphp
+      <div class="svc__cta-btns">
+        <a href="{{ $gLink }}" class="btn btn--outline"@if($service['photos']) data-open-gallery @endif><i class="fa-regular fa-images" aria-hidden="true"></i>&nbsp; Open Gallery</a>
+        <a href="{{ $vLink }}" class="btn btn--outline"@if($service['videos']) data-open-videos @endif><i class="fa-solid fa-film" aria-hidden="true"></i>&nbsp; Open Videos</a>
+        <a href="/contact?service={{ $service['slug'] }}" class="btn">Enquire now</a>
+      </div>
     </div>
   </section>
 

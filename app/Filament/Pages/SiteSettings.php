@@ -29,7 +29,7 @@ class SiteSettings extends SettingsPage
     protected static ?string $slug = 'site-settings';
 
     public const KEYS = [
-        'site.name', 'site.tagline', 'site.effects', 'footer.about', 'footer.copyright',
+        'site.name', 'site.tagline', 'site.effects', 'gallery.shuffle', 'videos.shuffle', 'footer.about', 'footer.copyright',
         'contact.phone', 'contact.whatsapp', 'contact.email', 'contact.address', 'contact.hours', 'contact.map_embed_url',
         'instagram.limit', 'instagram.account_id', 'google.maps_url', 'google.min_stars', 'google.show_manual', 'social.instagram', 'social.facebook', 'social.youtube', 'social.pinterest',
         'seo.default_description', 'seo.default_og_image',
@@ -51,6 +51,14 @@ class SiteSettings extends SettingsPage
                     ->helperText('Golden sparkles, photo reveals, tilt and hover effects. Visitors who prefer reduced motion never see them. Switch off for the simplest, fastest pages.'),
                 Textarea::make('footer.about')->label('Footer description')->rows(2)->maxLength(300)->columnSpanFull(),
                 TextInput::make('footer.copyright')->label('Footer copyright text')->maxLength(160)->helperText('The © and year are added automatically.'),
+            ]),
+            Section::make('Order of photos and videos')->columns(2)->schema([
+                Select::make('gallery.shuffle')->label('Gallery photos')->native(false)->selectablePlaceholder(false)
+                    ->options(['1' => 'Shuffle automatically (changes every hour)', '0' => 'Keep the order I set (drag in Gallery > Images)'])
+                    ->helperText('Applies to the Gallery page and every gallery category, Engagement included. Featured photos always keep their own order (Gallery > Featured photos).'),
+                Select::make('videos.shuffle')->label('Videos')->native(false)->selectablePlaceholder(false)
+                    ->options(['1' => 'Shuffle automatically (changes every hour)', '0' => 'Keep the order I set (drag in Videos)'])
+                    ->helperText('Applies to the Videos page and its categories. Featured videos on the home page keep their order.'),
             ]),
             Section::make('Contact details')->description('Shown in the footer and on the Contact page. Leave a field empty to hide it.')->columns(2)->schema([
                 TextInput::make('contact.phone')->tel()->maxLength(40),
@@ -118,6 +126,8 @@ class SiteSettings extends SettingsPage
         data_set($out, 'google.min_stars', $values['google.min_stars'] ?? '4');
         data_set($out, 'google.show_manual', ($values['google.show_manual'] ?? '0') === '1');
         data_set($out, 'site.effects', ($values['site.effects'] ?? null) === '0' ? '0' : '1');
+        data_set($out, 'gallery.shuffle', ($values['gallery.shuffle'] ?? null) === '0' ? '0' : '1');
+        data_set($out, 'videos.shuffle', ($values['videos.shuffle'] ?? null) === '0' ? '0' : '1');
 
         return $out;
     }

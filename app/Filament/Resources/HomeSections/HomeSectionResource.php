@@ -59,7 +59,7 @@ class HomeSectionResource extends Resource
                 TextColumn::make('title')->limit(50)->placeholder('—'),
                 ToggleColumn::make('is_visible')->label('Visible'),
             ])
-            ->defaultSort('sort_order')->reorderable('sort_order')->paginated(false)
+            ->defaultSort('sort_order')->reorderable('sort_order')->afterReordering(fn () => \App\Services\ContentCache::bump())->paginated(false)
             ->recordActions([
                 EditAction::make(),
                 DeleteAction::make()->requiresConfirmation()

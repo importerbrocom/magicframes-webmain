@@ -1,7 +1,7 @@
 @extends('layouts.app')
 @push('head')
 <script type="application/ld+json">{!! json_encode(array_filter([
-  '@context' => 'https://schema.org', '@type' => 'BlogPosting', 'headline' => $post['title'],
+  "\x40context" => 'https://schema.org', '@type' => 'BlogPosting', 'headline' => $post['title'],
   'datePublished' => $post['published_at'], 'image' => $post['cover_url'] ?: null,
   'author' => $post['author'] ? ['@type' => 'Person', 'name' => $post['author']] : null,
   'publisher' => ['@type' => 'Organization', 'name' => $site['name']],

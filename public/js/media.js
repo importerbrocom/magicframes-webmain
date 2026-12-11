@@ -162,6 +162,7 @@
       try {
         const q = new URLSearchParams({ page: p, per_page: box.dataset.perPage || 12 });
         if (category) q.set('category', category);
+        if (box.dataset.seed) q.set('seed', box.dataset.seed);   // same shuffle as the first page
         if (box.dataset.featured) q.set('featured', '1');
         const data = await getJson(`${box.dataset.endpoint}?${q}`);
         const html = data.data.map(render).join('');
@@ -214,6 +215,15 @@
       try { localStorage.setItem('mf-layout', b.dataset.layout); } catch (e) { /* private mode */ }
     }));
   }
+
+  /* Service page: "Open Gallery" opens the photos in the lightbox (first one); "Open Videos" plays the first video. */
+  document.addEventListener('click', e => {
+    const g = e.target.closest('[data-open-gallery]'), v = e.target.closest('[data-open-videos]');
+    const first = g ? $('#gallery a[data-lightbox]') : v ? $('#videos [data-video]') : null;
+    if (!first) return;
+    e.preventDefault();
+    first.click();
+  });
 
   /* ---------------------------------------------------------
      VIDEO PLAYER

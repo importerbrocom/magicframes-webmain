@@ -63,7 +63,7 @@ class TestimonialResource extends Resource
                 TextColumn::make('body')->limit(60),
                 ToggleColumn::make('is_published')->label('Published'),
             ])
-            ->defaultSort('sort_order')->reorderable('sort_order')
+            ->defaultSort('sort_order')->reorderable('sort_order')->afterReordering(fn () => \App\Services\ContentCache::bump())
             ->filters([\Filament\Tables\Filters\SelectFilter::make('source')->label('From')->options([Testimonial::SOURCE_GOOGLE => 'Google', Testimonial::SOURCE_MANUAL => 'Added by hand'])])
             ->reorderRecordsTriggerAction(fn ($action, bool $isReordering) => $action->label($isReordering ? 'Done ordering' : 'Change order')->button())
             ->recordActions([

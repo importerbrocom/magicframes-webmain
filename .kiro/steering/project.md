@@ -89,6 +89,13 @@ Kerala wedding and engagement photography studio site (magicframes.co.in). Live 
 - Small map (`partials/map.blade.php`, 720x300) on Contact and at the bottom of About; studio address links to `google.maps_url` (or a Maps search for the address).
 - Header default background is cream (migration switched `solid` -> `cream`).
 
+- Home `cta` block ("Get in Touch band (bottom)", same markup as the About page cta block) sits last above the footer; added by migration 2026_12_14_000000 for existing sites.
+- Service page CTA: Open Gallery (opens the service photos in the lightbox, or the gallery category with the same name) / Open Videos (plays the first service video, or the video category with the same name) / Enquire now.
+- Shuffle: `App\Support\Shuffle` (hourly seed, `?seed=` keeps Load more consistent), on by default; Site settings > Order of photos and videos (`gallery.shuffle`, `videos.shuffle`). Featured photos/videos are never shuffled.
+- Featured photos have their own order: `gallery_images.featured_sort`, admin Gallery > Featured photos (drag, Move to first). Bulk upload (up to 200) can feature none / the first / all and copy the first photo as category cover.
+- Every reorderable admin table bumps ContentCache after reordering (Filament reorder bypasses model events).
+- Blade compiles `@context` even inside strings: JSON-LD uses "\x40context".
+
 ## mPanel server (magicframes.co.in, live since Dec 2026)
 - No crontab in the website container. Scheduled jobs run via `GET /cron/run?key=CRON_KEY` (`Web\CronController`, same jobs as `routes/console.php`, cache-locked intervals) opened every 5 min by an external pinger (cron-job.org).
 

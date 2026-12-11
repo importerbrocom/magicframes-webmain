@@ -6,7 +6,7 @@
       @if(filled($page['content']))<div class="block__narrow prose center-text" style="margin:0 auto 3rem">{!! rich($page['content']) !!}</div>@endif
       @if($categories)
         @include('partials.gallery-toolbar')
-        <div class="masonry" id="gallery" data-gallery data-endpoint="/api/v1/gallery/images" data-category="{{ $active }}" data-page="{{ $meta['current_page'] }}" data-last="{{ $meta['last_page'] }}" data-per-page="24">
+        <div class="masonry" id="gallery" data-gallery data-endpoint="/api/v1/gallery/images" data-seed="{{ \App\Support\Shuffle::seed() }}" data-category="{{ $active }}" data-page="{{ $meta['current_page'] }}" data-last="{{ $meta['last_page'] }}" data-per-page="24">
           @foreach($images as $img)@include('partials.gallery-item')@endforeach
         </div>
         <p class="g-empty center section-lead" @if($images) hidden @endif>No photographs in this category yet.</p>

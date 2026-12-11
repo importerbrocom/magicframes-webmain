@@ -103,6 +103,12 @@ class SiteData
                 'highlights' => collect($svc->highlights ?? [])->map(fn ($h) => is_array($h) ? ($h['text'] ?? null) : $h)->filter()->values()->all(),
                 'faqs' => collect($svc->faqs ?? [])->filter(fn ($f) => filled($f['question'] ?? null) && filled($f['answer'] ?? null))->values()->all(),
                 'photos' => $photos, 'videos' => $videos,
+                // Where "Open Gallery" / "Open Videos" go when the service has no photos / videos of its own:
+                // the gallery / video category with the same name (e.g. Engagement), else all of them.
+                'gallery_link' => ($gc = GalleryCategory::published()->whereHas('publishedImages')
+                    ->where(fn ($q) => $q->where('slug', $svc->slug)->orWhere('name', $svc->title))->first()) ? '/gallery/'.$gc->slug : '/gallery',
+                'videos_link' => ($vc = \App\Models\VideoCategory::where('is_published', true)
+                    ->where(fn ($q) => $q->where('slug', $svc->slug)->orWhere('name', $svc->title))->first()) ? '/videos?category='.$vc->slug : '/videos',
                 'seo' => ['title' => $svc->seo_title, 'description' => $svc->seo_description],
             ];
         }, 86400);
@@ -173,7 +179,7 @@ class SiteData
     private static function portfolioItems(int $limit, Request $request): array
     {
         $featured = GalleryImage::published()->with('category')->where('is_featured', true)
-            ->orderBy('sort_order')->orderByDesc('id')->limit($limit)->get();
+            ->orderBy('featured_sort')->orderBy('sort_order')->orderByDesc('id')->limit($limit)->get();
         if ($featured->isEmpty()) {   // nothing marked Featured: show the newest photos instead
             $featured = GalleryImage::published()->with('category')->latest('id')->limit($limit)->get();
         }

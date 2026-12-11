@@ -15,7 +15,7 @@ class GalleryImage extends Model
 {
     protected $fillable = [
         'gallery_category_id', 'title', 'description', 'alt_text', 'path', 'variants', 'width', 'height',
-        'sort_order', 'is_featured', 'is_published',
+        'sort_order', 'is_featured', 'featured_sort', 'is_published',
     ];
 
     protected function casts(): array
@@ -25,6 +25,7 @@ class GalleryImage extends Model
             'is_featured' => 'boolean',
             'is_published' => 'boolean',
             'sort_order' => 'integer',
+            'featured_sort' => 'integer',
         ];
     }
 
@@ -40,6 +41,13 @@ class GalleryImage extends Model
                 $image->width = $result['width'];
                 $image->height = $result['height'];
                 $image->variants = $result['variants'];
+            }
+        });
+
+        // A photo that becomes Featured goes to the end of the Featured photos order.
+        static::saving(function (self $image) {
+            if ($image->is_featured && $image->isDirty('is_featured') && ! $image->featured_sort) {
+                $image->featured_sort = (int) static::where('is_featured', true)->max('featured_sort') + 1;
             }
         });
 

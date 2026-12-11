@@ -29,7 +29,7 @@ class GalleryController extends Controller
         $images = $this->api(app(Api::class)->images($this->query(['featured' => 1, 'per_page' => self::PER_PAGE])));
         $featured = $images['meta']['total'] > 0;
         if (! $featured) {
-            $images = $this->api(app(Api::class)->images($this->query(['per_page' => self::PER_PAGE])));
+            $images = $this->api(app(Api::class)->images($this->query(['per_page' => self::PER_PAGE, 'seed' => \App\Support\Shuffle::seed()])));
         }
 
         return view('portfolio', [
@@ -47,7 +47,7 @@ class GalleryController extends Controller
         $active = $request->query('category');
         abort_if($active && ! collect($categories)->contains('slug', $active), 404);
 
-        $images = $this->api(app(Api::class)->images($this->query(['category' => $active, 'per_page' => self::PER_PAGE])));
+        $images = $this->api(app(Api::class)->images($this->query(['category' => $active, 'per_page' => self::PER_PAGE, 'seed' => \App\Support\Shuffle::seed()])));
 
         return view('gallery', [
             'site' => SiteData::site(), 'page' => $page, 'categories' => $categories, 'active' => $active,
@@ -59,7 +59,7 @@ class GalleryController extends Controller
     /** /gallery/{category} — individual gallery. */
     public function show(Request $request, string $slug)
     {
-        $payload = $this->api(app(Api::class)->category($this->query(['per_page' => self::PER_PAGE]), $slug));
+        $payload = $this->api(app(Api::class)->category($this->query(['per_page' => self::PER_PAGE, 'seed' => \App\Support\Shuffle::seed()]), $slug));
         $category = $payload['category'];
         abort_if($category['images_count'] < 1, 404);
 

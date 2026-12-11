@@ -30,7 +30,8 @@ class GalleryImagesTable
                 TextColumn::make('created_at')->dateTime()->sortable()->toggleable(isToggledHiddenByDefault: true),
             ])
             ->defaultSort('sort_order')
-            ->reorderable('sort_order')
+            ->reorderable('sort_order')->afterReordering(fn () => \App\Services\ContentCache::bump())
+            ->description('Drag the rows to change the order of photos inside a gallery (pick a category in the filter first). Featured photos have their own order under Featured photos.')
             ->filters([
                 SelectFilter::make('gallery_category_id')->label('Category')->relationship('category', 'name')->preload(),
                 TernaryFilter::make('is_featured')->label('Featured'),
@@ -43,6 +44,18 @@ class GalleryImagesTable
                         ->action(fn (Collection $records) => $records->each->update(['is_published' => true]))->deselectRecordsAfterCompletion(),
                     BulkAction::make('unpublish')->label('Unpublish')->icon('heroicon-o-eye-slash')
                         ->action(fn (Collection $records) => $records->each->update(['is_published' => false]))->deselectRecordsAfterCompletion(),
+                    BulkAction::make('first')->label('Move to first position')->icon('heroicon-o-arrow-up-circle')
+                        ->action(function (Collection $records) {
+                            // selected photos go first in their gallery (in their current order), the rest follow
+                            foreach ($records->groupBy('gallery_category_id') as $catId => $chosen) {
+                                $rest = GalleryImage::where('gallery_category_id', $catId)->whereNotIn('id', $chosen->pluck('id'))->orderBy('sort_order')->orderBy('id')->pluck('id');
+                                $n = 0;
+                                foreach ($chosen->sortBy(['sort_order', 'id'])->pluck('id')->concat($rest) as $id) {
+                                    GalleryImage::whereKey($id)->update(['sort_order' => ++$n]);
+                                }
+                            }
+                            \App\Services\ContentCache::bump();
+                        })->deselectRecordsAfterCompletion(),
                     BulkAction::make('feature')->label('Mark featured')->icon('heroicon-o-star')
                         ->action(fn (Collection $records) => $records->each->update(['is_featured' => true]))->deselectRecordsAfterCompletion(),
                     BulkAction::make('move')->label('Move to category')->icon('heroicon-o-arrow-right-circle')

@@ -19,7 +19,7 @@ class VideoController extends Controller
         $active = $request->query('category');
         abort_if($active && ! collect($categories)->contains('slug', $active), 404);
 
-        $videos = $this->api(app(Api::class)->index($this->query(['category' => $active, 'per_page' => 12])));
+        $videos = $this->api(app(Api::class)->index($this->query(['category' => $active, 'per_page' => 12, 'seed' => \App\Support\Shuffle::seed()])));
 
         return view('videos', [
             'site' => SiteData::site(), 'page' => $page, 'categories' => $categories, 'active' => $active,

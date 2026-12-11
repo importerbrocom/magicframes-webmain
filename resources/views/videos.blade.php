@@ -13,7 +13,7 @@
       </div>
       @endif
       @if($videos || $categories)
-        <div class="vgrid" id="videos" data-videos data-endpoint="/api/v1/videos" data-category="{{ $active }}" data-page="{{ $meta['current_page'] }}" data-last="{{ $meta['last_page'] }}" data-play="{{ $play }}">
+        <div class="vgrid" id="videos" data-videos data-endpoint="/api/v1/videos" data-seed="{{ \App\Support\Shuffle::seed() }}" data-category="{{ $active }}" data-page="{{ $meta['current_page'] }}" data-last="{{ $meta['last_page'] }}" data-play="{{ $play }}">
           @foreach($videos as $v)@include('partials.video-card')@endforeach
         </div>
         <p class="g-empty center section-lead" @if($videos) hidden @endif>No films in this category yet.</p>

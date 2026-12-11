@@ -28,7 +28,7 @@ class VideosTable
                 ToggleColumn::make('is_published')->label('Published'),
             ])
             ->defaultSort('sort_order')
-            ->reorderable('sort_order')
+            ->reorderable('sort_order')->afterReordering(fn () => \App\Services\ContentCache::bump())
             ->filters([
                 SelectFilter::make('video_category_id')->label('Category')->relationship('category', 'name')->preload(),
                 TernaryFilter::make('is_featured')->label('Featured'),

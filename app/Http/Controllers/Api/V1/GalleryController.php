@@ -31,12 +31,18 @@ class GalleryController extends Controller
         $perPage = $this->perPage($request);
         $page = max(1, (int) $request->query('page', 1));
 
-        $data = ContentCache::remember("gallery:category:{$slug}:{$perPage}:{$page}", function () use ($slug, $perPage) {
+        $shuffle = \App\Support\Shuffle::photosOn();
+        $seed = \App\Support\Shuffle::seed($request->query('seed'));
+        $data = ContentCache::remember("gallery:category:{$slug}:{$perPage}:{$page}:".($shuffle ? $seed : 'fixed'), function () use ($slug, $perPage, $shuffle, $seed) {
             $category = GalleryCategory::published()
                 ->withCount(['publishedImages as published_images_count'])
                 ->where('slug', $slug)->firstOrFail();
 
-            $images = $category->publishedImages()->paginate($perPage);
+            $query = $category->publishedImages();
+            if ($shuffle) {
+                \App\Support\Shuffle::apply($query, $seed, 'gallery_images');
+            }
+            $images = $query->paginate($perPage);
 
             return [
                 'category' => (new GalleryCategoryResource($category))->resolve(),
@@ -55,20 +61,31 @@ class GalleryController extends Controller
             'search' => ['nullable', 'string', 'max:100'],
             'per_page' => ['nullable', 'integer', 'min:1', 'max:60'],
             'page' => ['nullable', 'integer', 'min:1'],
+            'seed' => ['nullable', 'integer', 'min:1', 'max:9999999'],
         ]);
 
         $perPage = $this->perPage($request);
-        $key = 'gallery:images:'.md5(json_encode($validated));
+        // Featured photos keep the order chosen in the admin (Featured photos); everything else is shuffled when switched on.
+        $featured = (bool) ($validated['featured'] ?? false);
+        $shuffle = ! $featured && \App\Support\Shuffle::photosOn();
+        $seed = \App\Support\Shuffle::seed($validated['seed'] ?? null);
+        $key = 'gallery:images:'.md5(json_encode([$validated, $shuffle ? $seed : 'fixed']));
 
-        $data = ContentCache::remember($key, function () use ($validated, $perPage) {
+        $data = ContentCache::remember($key, function () use ($validated, $perPage, $featured, $shuffle, $seed) {
             $query = GalleryImage::published()->with('category')
                 ->when($validated['category'] ?? null, fn ($q, $slug) => $q->whereHas('category', fn ($c) => $c->where('slug', $slug)))
                 ->when($validated['featured'] ?? null, fn ($q) => $q->where('is_featured', true))
                 ->when($validated['search'] ?? null, function ($q, $term) {
                     $like = '%'.str_replace(['%', '_'], ['\%', '\_'], $term).'%';
                     $q->where(fn ($w) => $w->where('title', 'like', $like)->orWhere('description', 'like', $like));
-                })
-                ->orderBy('sort_order')->orderByDesc('id');
+                });
+            if ($shuffle) {
+                \App\Support\Shuffle::apply($query, $seed, 'gallery_images');
+            } elseif ($featured) {
+                $query->orderBy('featured_sort')->orderBy('sort_order')->orderByDesc('id');
+            } else {
+                $query->orderBy('sort_order')->orderByDesc('id');
+            }
 
             return GalleryImageResource::collection($query->paginate($perPage))->response()->getData(true);
         });

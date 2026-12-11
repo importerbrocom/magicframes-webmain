@@ -48,7 +48,7 @@ class StatisticResource extends Resource
                 TextColumn::make('value')->formatStateUsing(fn ($state, Statistic $r) => $state.$r->suffix),
                 ToggleColumn::make('is_published')->label('Published'),
             ])
-            ->defaultSort('sort_order')->reorderable('sort_order')
+            ->defaultSort('sort_order')->reorderable('sort_order')->afterReordering(fn () => \App\Services\ContentCache::bump())
             ->recordActions([EditAction::make(), DeleteAction::make()])
             ->toolbarActions([BulkActionGroup::make([DeleteBulkAction::make()->requiresConfirmation()])]);
     }

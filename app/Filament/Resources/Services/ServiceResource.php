@@ -132,7 +132,7 @@ class ServiceResource extends Resource
                 TextColumn::make('videos')->label('Videos')->formatStateUsing(fn ($state, $record) => count($record->videos ?? []))->badge()->color('gray'),
                 ToggleColumn::make('is_published')->label('Published'),
             ])
-            ->defaultSort('sort_order')->reorderable('sort_order')
+            ->defaultSort('sort_order')->reorderable('sort_order')->afterReordering(fn () => \App\Services\ContentCache::bump())
             ->recordActions([EditAction::make(), DeleteAction::make()])
             ->toolbarActions([BulkActionGroup::make([DeleteBulkAction::make()->requiresConfirmation()])]);
     }

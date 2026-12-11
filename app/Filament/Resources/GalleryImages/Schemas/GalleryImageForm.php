@@ -31,10 +31,10 @@ class GalleryImageForm
                 // Create: select many files at once (preview before publishing).
                 FileUpload::make('uploads')
                     ->label('Images')
-                    ->helperText('Select one or many images (JPG, PNG, WebP or AVIF; large high-resolution files are fine). Web-optimised versions are generated automatically.')
+                    ->helperText('Select or drop many images at once (JPG, PNG, WebP or AVIF; up to 200 per upload, large files are fine). Drag the pictures to put them in order before saving: that is the order on the website. You can rearrange again later in the Images list.')
                     ->multiple()->reorderable()->appendFiles()
                     ->image()->imagePreviewHeight('140')->panelLayout('grid')
-                    ->acceptedFileTypes(self::MIMES)->maxSize(\App\Support\Media::imageKb())->hint(\App\Support\Media::imageHint())->maxFiles(50)
+                    ->acceptedFileTypes(self::MIMES)->maxSize(\App\Support\Media::imageKb())->hint(\App\Support\Media::imageHint())->maxFiles(200)
                     ->disk('public')->directory('gallery')->visibility('public')
                     ->required()->visibleOn('create')->columnSpanFull(),
 
@@ -56,7 +56,13 @@ class GalleryImageForm
                     ->visibleOn('create')->dehydrated()->columnSpanFull(),
                 Textarea::make('description')->label('Description / caption')->rows(3)->maxLength(1000)->columnSpanFull(),
 
-                Toggle::make('is_featured')->label('Featured')->inline(false),
+                Toggle::make('is_featured')->label('Featured')->inline(false)->visibleOn('edit'),
+                Select::make('feature_mode')->label('Featured photos (home page & Portfolio page)')->native(false)->visibleOn('create')->dehydrated()
+                    ->options(['none' => 'None of these photos', 'first' => 'Automatically: the first photo', 'all' => 'All of these photos'])
+                    ->default(fn () => request()->boolean('featured') ? 'all' : 'none')->selectablePlaceholder(false)
+                    ->helperText('Featured photos have their own order: Gallery > Featured photos.'),
+                Toggle::make('set_cover')->label('Use the first photo as the category cover image')->inline(false)->visibleOn('create')->dehydrated()
+                    ->helperText('Without a cover image, a category automatically shows its first photo.'),
                 Toggle::make('is_published')->label('Published')->default(true)->inline(false),
             ]),
         ]);
