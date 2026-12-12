@@ -644,3 +644,13 @@ a.service:hover .service__more i{transform:translateX(5px)}
 /* Service page "Get in touch": Open Gallery / Open Videos / Enquire now */
 .svc__cta-btns{display:flex;flex-wrap:wrap;justify-content:center;gap:.9rem;margin-top:1.6rem}
 @media (max-width:560px){.svc__cta-btns .btn{flex:1 1 100%}}
+/* Blog list: every card the same shape: 3:2 photo on top, text below, "Read More" at the bottom */
+.blog-grid{align-items:stretch}
+.blog-grid .post{display:flex;flex-direction:column;height:auto;min-width:0}
+.blog-grid .post__media{display:block;position:relative;aspect-ratio:3/2;overflow:hidden;flex:none;background:var(--cream-2)}
+.blog-grid .post__media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.blog-grid .post__body{display:flex;flex-direction:column;flex:1;padding:1.5rem 1.6rem 1.7rem}
+.blog-grid .post__title{font-size:1.4rem;line-height:1.3;margin:.55rem 0 .6rem}
+.blog-grid .post__excerpt{line-height:1.6;margin-bottom:1.2rem;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.blog-grid .post__more{margin-top:auto;align-self:flex-start}
+@media (max-width:560px){.blog-grid{gap:1.4rem}.blog-grid .post__body{padding:1.25rem 1.2rem 1.4rem}.blog-grid .post__title{font-size:1.3rem}}
