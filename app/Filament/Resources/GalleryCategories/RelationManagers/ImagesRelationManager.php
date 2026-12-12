@@ -35,6 +35,9 @@ class ImagesRelationManager extends RelationManager
 
     protected static ?string $title = 'Photos';
 
+    // Load straight away with the page (not only when scrolled into view).
+    protected static bool $isLazy = false;
+
     public static function getBadge(Model $ownerRecord, string $pageClass): ?string
     {
         return (string) $ownerRecord->images()->count();
@@ -60,7 +63,7 @@ class ImagesRelationManager extends RelationManager
         $total = fn () => $this->getOwnerRecord()->images()->count();
 
         return $table
-            ->heading(fn () => 'Photos in this gallery ('.$total().')')
+            ->heading(fn () => new \Illuminate\Support\HtmlString('<span id="gallery-photos" style="scroll-margin-top:90px"></span>Photos in this gallery ('.$total().')'))
             ->description('All photos of this gallery. Drag to change the order (press "Reorder records" first), click a photo to edit it, or tick photos to delete several at once.')
             ->columns([
                 Stack::make([

@@ -45,7 +45,11 @@ class CategoryPhotosManagerTest extends TestCase
 
     public function test_edit_page_shows_all_36_photos_with_the_count(): void
     {
-        $this->get(\App\Filament\Resources\GalleryCategories\GalleryCategoryResource::getUrl('edit', ['record' => $this->cat]))->assertOk();
+        $html = $this->get(\App\Filament\Resources\GalleryCategories\GalleryCategoryResource::getUrl('edit', ['record' => $this->cat]))->assertOk()->getContent();
+        $this->assertStringContainsString('All 36 photos of this gallery', $html, 'pointer under the cover image');
+        $this->assertStringContainsString('Photos (36)', $html, 'header button');
+        $this->assertStringContainsString('id="gallery-photos"', $html, 'the grid is rendered with the page, not lazily');
+        $this->assertSame(36, substr_count($html, 'storage/gallery/p'), 'all 36 previews on the edit page itself');
         $m = $this->manager()->assertSuccessful()
             ->assertCanSeeTableRecords($this->cat->images()->get())
             ->assertCanNotSeeTableRecords(GalleryImage::where('title', 'Not here')->get())
