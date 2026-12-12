@@ -135,7 +135,10 @@ class GalleryOrderAndCtaTest extends TestCase
         $html = $this->get('/services')->assertOk()->getContent();
         $this->assertStringContainsString('href="/gallery" class="btn btn--outline"', $html);
         $this->assertStringContainsString('href="/videos" class="btn btn--outline"', $html);
-        $this->assertLessThan(strpos($html, 'class="services section"'), strpos($html, 'Open Gallery'), 'buttons come first');
+        $this->assertGreaterThan(strpos($html, 'class="services section"'), strpos($html, 'Open Gallery'), 'after the services');
+        $this->assertLessThan(strpos($html, '<footer'), strpos($html, 'Open Gallery'), 'right above the footer');
+        $this->assertStringContainsString('Gallery &amp; Films', $html);
+        $this->assertStringNotContainsString('Enquire now', $html);
     }
 
     public function test_featured_photos_have_their_own_order(): void

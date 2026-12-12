@@ -91,7 +91,7 @@ Kerala wedding and engagement photography studio site (magicframes.co.in). Live 
 
 - Home `cta` block ("Get in Touch band (bottom)", same markup as the About page cta block) sits last above the footer; added by migration 2026_12_14_000000 for existing sites.
 - Service page CTA: Open Gallery (opens the service photos in the lightbox, or the gallery category with the same name) / Open Videos (plays the first service video, or the video category with the same name) / Enquire now.
-- Shuffle across all categories (Gallery page "All", Videos page "All") uses `Shuffle::spread`: no two items of one category side by side. Services list page starts with Open Gallery (/gallery) / Open Videos (/videos) / Enquire now.
+- Shuffle across all categories (Gallery page "All", Videos page "All") uses `Shuffle::spread`: no two items of one category side by side. Services list page ends (above the footer) with a "Gallery & Films" heading + Open Gallery (/gallery) / Open Videos (/videos); no Enquire now there.
 - Shuffle: `App\Support\Shuffle` (hourly seed, `?seed=` keeps Load more consistent), on by default; Site settings > Order of photos and videos (`gallery.shuffle`, `videos.shuffle`). Featured photos/videos are never shuffled.
 - Featured photos have their own order: `gallery_images.featured_sort`, admin Gallery > Featured photos (drag, Move to first). Bulk upload (up to 200) can feature none / the first / all and copy the first photo as category cover.
 - Every reorderable admin table bumps ContentCache after reordering (Filament reorder bypasses model events).

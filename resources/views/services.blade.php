@@ -1,16 +1,6 @@
 @extends('layouts.app')
 @section('content')
   @include('partials.banner', ['banner' => $page['banner']])
-  {{-- First thing on the page: all photos (shuffled) and all videos --}}
-  <section class="section svc__top">
-    <div class="container center">
-      <div class="svc__cta-btns">
-        <a href="/gallery" class="btn btn--outline"><i class="fa-regular fa-images" aria-hidden="true"></i>&nbsp; Open Gallery</a>
-        <a href="/videos" class="btn btn--outline"><i class="fa-solid fa-film" aria-hidden="true"></i>&nbsp; Open Videos</a>
-        <a href="/contact" class="btn">Enquire now</a>
-      </div>
-    </div>
-  </section>
   @if(filled($page['content']))
     <section class="section"><div class="container block__narrow prose" data-reveal="up">{!! rich($page['content']) !!}</div></section>
   @endif
@@ -24,4 +14,14 @@
     </div>
   </section>
   @include('partials.blocks', ['sections' => $page['sections'] ?? []])
+  {{-- Last section, right above the footer: all photos (shuffled) and all videos --}}
+  <section class="section svc__bottom">
+    <div class="container center">
+      <div class="section-head center"><span class="section-label">See our work</span><h2 class="section-title">Gallery &amp; Films</h2></div>
+      <div class="svc__cta-btns">
+        <a href="/gallery" class="btn btn--outline"><i class="fa-regular fa-images" aria-hidden="true"></i>&nbsp; Open Gallery</a>
+        <a href="/videos" class="btn btn--outline"><i class="fa-solid fa-film" aria-hidden="true"></i>&nbsp; Open Videos</a>
+      </div>
+    </div>
+  </section>
 @endsection
