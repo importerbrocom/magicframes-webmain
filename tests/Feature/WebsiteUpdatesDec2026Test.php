@@ -112,7 +112,7 @@ class WebsiteUpdatesDec2026Test extends TestCase
         }
         $html = $this->get('/blog')->assertOk()->getContent();
         preg_match_all('~class="filter[^"]*">([^<]+)</a>~', $html, $m);
-        $this->assertSame(['Engagement', 'Baptism', 'Birthday', 'Wedding', 'All'], $m[1]);
+        $this->assertSame(['All', 'Wedding', 'Engagement', 'Baptism', 'Birthday'], $m[1]);
     }
 
     public function test_about_page_small_map_and_studio_opens_google_maps(): void

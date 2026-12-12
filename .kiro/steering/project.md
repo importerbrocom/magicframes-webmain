@@ -85,7 +85,7 @@ Kerala wedding and engagement photography studio site (magicframes.co.in). Live 
 ## Dec 2026 updates
 - Uploads: limits/types in `config/media.php` via `App\Support\Media` (images 100 MB incl. AVIF, videos 2 GB); `public/.user.ini` raises PHP limits. Cloudflare (free/pro) still caps one request at 100 MB.
 - Blog: cover image is the only picture (RichEditor attachments off); `blog_posts.videos` repeater (upload or YouTube/Vimeo/Drive link) rendered inline under the article (`BlogPost::videoList()`).
-- Blog filters: Engagement first, other categories A-Z, All last.
+- Blog filters: All, Wedding, Engagement, then the other categories A-Z (client changed this twice; latest wins).
 - Small map (`partials/map.blade.php`, 720x300) only at the bottom of About (removed from Contact at the client's request); the studio address itself is the link (no separate "Open in Google Maps" text) to `google.maps_url` (or a Maps search for the address).
 - Header default background is cream (migration switched `solid` -> `cream`).
 
