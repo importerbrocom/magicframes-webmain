@@ -30,6 +30,7 @@ Sign in at **`/admin`**. Everything visitors see is controlled from here; change
 | Upload many photos at once | Gallery → Images → *New*: drop up to 200 photos, drag them into order, choose *Featured photos* (none / the first / all) and optionally *Use the first photo as the category cover image* → *Create* |
 | Change the order of photos | Gallery → Images: filter a category, then drag the rows or tick photos → *Move to first position*. Featured photos: Gallery → **Featured photos** (drag, or *Move to first*) |
 | Shuffle photos / videos | Website → Site settings → *Order of photos and videos*: shuffle automatically (changes every hour) or keep your own order |
+| See and manage all photos of a gallery | Gallery → Categories → *Edit* the category → **Photos** (below the form; the number shows how many): every photo as a grid. Drag to reorder (*Reorder records*), click the pencil to edit one photo, the bin to delete one, or tick several → *Bulk actions* → delete / feature / hide. *Upload more photos* adds new ones. |
 | Answer an enquiry | Enquiries → open → set status (New → Contacted → In Progress → Completed), add notes; *Export CSV* for a spreadsheet |
 | Add a team member | Administration → Users (roles: *super-admin* everything, *editor* all content, *enquiry-handler* enquiries only) |
 
