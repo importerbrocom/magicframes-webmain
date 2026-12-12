@@ -22,6 +22,7 @@ class GalleryCategoryForm
                     ->afterStateUpdated(fn (string $operation, ?string $state, Set $set) => $operation === 'create' ? $set('slug', Str::slug((string) $state)) : null),
                 TextInput::make('slug')
                     ->required()->maxLength(140)->alphaDash()
+                    ->dehydrateStateUsing(fn (?string $state) => Str::slug((string) $state))
                     ->unique(ignoreRecord: true)
                     ->helperText('Used in the website URL, e.g. /gallery/wedding-photography'),
                 Textarea::make('description')->rows(3)->maxLength(1000)->columnSpanFull(),

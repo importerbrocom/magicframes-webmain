@@ -59,6 +59,10 @@ class GalleryController extends Controller
     /** /gallery/{category} — individual gallery. */
     public function show(Request $request, string $slug)
     {
+        if ($slug !== strtolower($slug)) {
+            return redirect()->to('/gallery/'.strtolower($slug).($request->getQueryString() ? '?'.$request->getQueryString() : ''), 301);
+        }
+
         // ?photo=ID: the photo clicked on the Gallery / Portfolio page, shown first in its collection.
         $selected = null;
         if ($photoId = $request->integer('photo')) {

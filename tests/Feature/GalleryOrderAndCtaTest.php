@@ -174,6 +174,23 @@ class GalleryOrderAndCtaTest extends TestCase
         $this->assertNotSame($other->id, $this->get('/gallery/wedding?photo='.$other->id)->viewData('images')[0]['id']);
     }
 
+    public function test_category_slug_with_capital_letters_still_opens_the_collection(): void
+    {
+        $c = GalleryCategory::create(['name' => 'Engagement-Photography', 'slug' => 'Engagement-photography', 'is_published' => true]);
+        $this->assertSame('engagement-photography', $c->slug, 'saved lower-case');
+        $p = GalleryImage::create(['gallery_category_id' => $c->id, 'title' => 'Ring', 'path' => 'gallery/r.jpg', 'is_published' => true]);
+
+        $this->get('/gallery/Engagement-photography?photo='.$p->id)->assertRedirect('/gallery/engagement-photography?photo='.$p->id);
+        $res = $this->get('/gallery/engagement-photography?photo='.$p->id)->assertOk();
+        $this->assertSame($p->id, $res->viewData('images')[0]['id']);
+        $this->assertStringContainsString('href="/gallery/engagement-photography?photo='.$p->id.'"', $this->get('/gallery')->getContent());
+
+        // existing capital slugs are fixed by the migration
+        \Illuminate\Support\Facades\DB::table('gallery_categories')->where('id', $c->id)->update(['slug' => 'Engagement-photography']);
+        (require database_path('migrations/2026_12_15_000000_lowercase_gallery_category_slugs.php'))->up();
+        $this->assertSame('engagement-photography', $c->fresh()->slug);
+    }
+
     public function test_featured_photos_have_their_own_order(): void
     {
         $c = $this->photos('Weddings', 3);

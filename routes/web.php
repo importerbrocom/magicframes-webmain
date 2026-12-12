@@ -19,7 +19,8 @@ Route::get('/robots.txt', [SeoController::class, 'robots']);
 // Built-in sections (their banner/SEO/slug are still managed as Pages in the admin)
 Route::get('/portfolio', [GalleryController::class, 'portfolio'])->name('portfolio');
 Route::get('/gallery', [GalleryController::class, 'index'])->name('gallery');
-Route::get('/gallery/{slug}', [GalleryController::class, 'show'])->where('slug', $slug)->name('gallery.show');
+// Capital letters allowed: old links like /gallery/Engagement-photography?photo=160 are sent to the lower-case address.
+Route::get('/gallery/{slug}', [GalleryController::class, 'show'])->where('slug', '[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*')->name('gallery.show');
 Route::get('/services/{slug}', [ServiceController::class, 'show'])->where('slug', $slug)->name('services.show');
 Route::get('/videos', [VideoController::class, 'index'])->name('videos');
 Route::get('/blog', [BlogController::class, 'index'])->name('blog');

@@ -25,9 +25,8 @@ class GalleryCategory extends Model
     protected static function booted(): void
     {
         static::saving(function (self $category) {
-            if (blank($category->slug)) {
-                $category->slug = Str::slug($category->name);
-            }
+            // Web addresses are lower-case: "Engagement-Photography" becomes "engagement-photography".
+            $category->slug = Str::slug(blank($category->slug) ? $category->name : $category->slug);
             if ($category->isDirty('cover_path') && $category->getOriginal('cover_path')) {
                 Storage::disk('public')->delete($category->getOriginal('cover_path'));
             }
