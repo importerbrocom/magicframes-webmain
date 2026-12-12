@@ -49,6 +49,9 @@ class VideoController extends Controller
                     $like = '%'.str_replace(['%', '_'], ['\%', '\_'], $term).'%';
                     $q->where(fn ($w) => $w->where('title', 'like', $like)->orWhere('description', 'like', $like));
                 });
+            if ($shuffle && empty($validated['category'])) {
+                return VideoResource::collection(\App\Support\Shuffle::paginateSpread($query, 'video_category_id', $seed, $perPage, max(1, (int) ($validated['page'] ?? 1))))->response()->getData(true);
+            }
             $shuffle ? \App\Support\Shuffle::apply($query, $seed, 'videos') : $query->orderBy('sort_order')->orderByDesc('id');
 
             return VideoResource::collection($query->paginate($perPage))->response()->getData(true);

@@ -79,6 +79,12 @@ class GalleryController extends Controller
                     $like = '%'.str_replace(['%', '_'], ['\%', '\_'], $term).'%';
                     $q->where(fn ($w) => $w->where('title', 'like', $like)->orWhere('description', 'like', $like));
                 });
+            if ($shuffle && empty($validated['category'])) {
+                // all galleries mixed: never two photos of the same category (e.g. Engagement) side by side
+                $page = (int) ($validated['page'] ?? 1);
+
+                return GalleryImageResource::collection(\App\Support\Shuffle::paginateSpread($query, 'gallery_category_id', $seed, $perPage, max(1, $page)))->response()->getData(true);
+            }
             if ($shuffle) {
                 \App\Support\Shuffle::apply($query, $seed, 'gallery_images');
             } elseif ($featured) {

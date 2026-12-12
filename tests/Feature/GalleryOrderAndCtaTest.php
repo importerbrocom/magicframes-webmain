@@ -118,6 +118,26 @@ class GalleryOrderAndCtaTest extends TestCase
         $this->assertCount(12, $v);
     }
 
+    public function test_all_photos_mixed_with_no_two_of_one_category_side_by_side(): void
+    {
+        $this->photos('Engagement', 12);
+        $this->photos('Wedding', 8);
+        $this->photos('Haldi', 5);
+        $all = array_merge($this->order('/api/v1/gallery/images?per_page=13&seed=7'), $this->order('/api/v1/gallery/images?per_page=13&page=2&seed=7'));
+        $this->assertCount(25, $all);
+        $this->assertCount(25, array_unique($all), 'every photo once across Load more');
+        $cats = array_map(fn ($t) => explode(' ', $t)[0], $all);
+        for ($i = 1; $i < 25; $i++) {
+            $this->assertNotSame($cats[$i - 1], $cats[$i], "positions $i and ".($i + 1)." are both {$cats[$i]}");
+        }
+        $this->assertNotSame($all, array_merge($this->order('/api/v1/gallery/images?per_page=13&seed=8'), $this->order('/api/v1/gallery/images?per_page=13&page=2&seed=8')));
+
+        $html = $this->get('/services')->assertOk()->getContent();
+        $this->assertStringContainsString('href="/gallery" class="btn btn--outline"', $html);
+        $this->assertStringContainsString('href="/videos" class="btn btn--outline"', $html);
+        $this->assertLessThan(strpos($html, 'class="services section"'), strpos($html, 'Open Gallery'), 'buttons come first');
+    }
+
     public function test_featured_photos_have_their_own_order(): void
     {
         $c = $this->photos('Weddings', 3);
