@@ -115,7 +115,7 @@ class FrontendTest extends TestCase
         ]);
         $html = $this->get('/contact')->assertOk()->getContent();
         foreach (['+91 90000 11111', 'tel:+919000011111', 'hello@example.test', 'mailto:hello@example.test', '1 Example Road', 'Mon-Sat 10-6',
-            'https://wa.me/919000022222', 'google.com/maps/embed?pb=example', 'https://instagram.com/example', '<h4>Visit</h4>', '<h4>Follow</h4>'] as $needle) {
+            'https://wa.me/919000022222', 'https://instagram.com/example', '<h4>Visit</h4>', '<h4>Follow</h4>'] as $needle) {
             $this->assertStringContainsString($needle, $html);
         }
         // social icons also in the mobile menu

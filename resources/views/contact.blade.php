@@ -14,9 +14,6 @@
       </div>
       @include('partials.enquiry-form', ['reveal' => true])
     </div>
-    @if($site['contact']['map_embed_url'])
-    <div class="container">@include('partials.map')</div>
-    @endif
   </section>
   @if(filled($page['content']))
     <section class="section"><div class="container block__narrow prose">{!! rich($page['content']) !!}</div></section>

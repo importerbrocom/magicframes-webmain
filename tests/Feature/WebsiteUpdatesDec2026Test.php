@@ -131,7 +131,8 @@ class WebsiteUpdatesDec2026Test extends TestCase
 
         $contact = $this->get('/contact')->assertOk()->getContent();
         $this->assertStringContainsString('data-enquiry', $contact, 'contact form on the Contact page');
-        $this->assertStringContainsString('map-embed--small', $contact);
+        $this->assertStringNotContainsString('map-embed', $contact, 'no map on the Contact page');
+        $this->assertStringNotContainsString('Open in Google Maps</a>', $contact);
         $this->assertMatchesRegularExpression('~<h4>Studio</h4><p><a href="https://maps.app.goo.gl/AtmVDUwujdQAchSx5" target="_blank"~', $contact);
 
         // without the business link: a Google Maps search for the address
