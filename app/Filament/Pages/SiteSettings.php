@@ -66,8 +66,13 @@ class SiteSettings extends SettingsPage
                 TextInput::make('contact.email')->email()->maxLength(120),
                 TextInput::make('contact.hours')->label('Opening hours')->maxLength(120),
                 Textarea::make('contact.address')->rows(2)->maxLength(300)->columnSpanFull(),
-                TextInput::make('contact.map_embed_url')->label('Google Maps embed URL')->url()->maxLength(600)
-                    ->helperText('In Google Maps: Share → Embed a map → copy the src="…" address.')->columnSpanFull(),
+                Textarea::make('contact.map_embed_url')->label('Google Maps location')->rows(2)->maxLength(3000)
+                    ->helperText('Paste the Google Maps link of the studio (open the place in Google Maps and copy the address bar, or Share → Copy link). The "Embed a map" code also works. The map and the clickable address are made from it automatically.')
+                    ->rule(fn () => function (string $attribute, $value, \Closure $fail) {
+                        if (filled($value) && ! \App\Support\MapLink::parse($value)['embed']) {
+                            $fail('This does not look like a Google Maps link. Open the studio in Google Maps and copy the address from the browser bar.');
+                        }
+                    })->columnSpanFull(),
             ]),
             Section::make('Social media')->columns(2)->schema([
                 TextInput::make('social.instagram')->url()->maxLength(255),
@@ -139,6 +144,14 @@ class SiteSettings extends SettingsPage
             $flat[$key] = data_get($data, $key);
         }
         $flat['google.show_manual'] = ! empty($flat['google.show_manual']) ? '1' : '0';
+        // Map: any Google Maps link -> embed address; the pasted link also becomes the clickable studio address.
+        $map = \App\Support\MapLink::parse($flat['contact.map_embed_url'] ?? null);
+        $flat['contact.map_embed_url'] = $map['embed'];
+        if ($map['link']) {
+            $flat['google.maps_url'] = $map['link'];
+            data_set($this->data, 'google.maps_url', $map['link']);
+        }
+        data_set($this->data, 'contact.map_embed_url', $map['embed']);
         $old = Setting::get('seo.default_og_image');
         if ($old && $old !== ($flat['seo.default_og_image'] ?? null)) {
             \Illuminate\Support\Facades\Storage::disk('public')->delete($old);

@@ -99,6 +99,8 @@ Kerala wedding and engagement photography studio site (magicframes.co.in). Live 
 
 - Related photos: on /gallery and /portfolio (`data-related`) a photo links to `/gallery/{its category}?photo={id}` (no lightbox there). The category page shows that photo first (highlighted `is-selected`), opens it in the lightbox (arrows browse the whole collection) and excludes it from Load more (`exclude` API param). Inside a category page photos still open in the lightbox.
 
+- Site settings > Contact details > "Google Maps location" (`contact.map_embed_url`) accepts any Google Maps place link, maps.app.goo.gl share link (followed server-side), embed code or embed URL; `App\Support\MapLink` turns it into an embed (`maps.google.com/maps?q=lat,lng (Name)&output=embed`, exact !3d/!4d pin) and the pasted link becomes `google.maps_url` (clickable studio address).
+
 ## mPanel server (magicframes.co.in, live since Dec 2026)
 - No crontab in the website container. Scheduled jobs run via `GET /cron/run?key=CRON_KEY` (`Web\CronController`, same jobs as `routes/console.php`, cache-locked intervals) opened every 5 min by an external pinger (cron-job.org).
 
