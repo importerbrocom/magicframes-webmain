@@ -141,6 +141,39 @@ class GalleryOrderAndCtaTest extends TestCase
         $this->assertStringNotContainsString('Enquire now', $html);
     }
 
+    public function test_a_photo_opens_its_own_collection_starting_with_that_photo(): void
+    {
+        $wedding = $this->photos('Wedding', 30);
+        $this->photos('Engagement', 3);
+        $pick = GalleryImage::where('title', 'Wedding 17')->first();
+
+        // Gallery and Portfolio pages: every photo links to its own gallery
+        foreach (['/gallery', '/portfolio'] as $url) {
+            $html = $this->get($url)->assertOk()->getContent();
+            $this->assertStringContainsString('data-related', $html);
+            $this->assertMatchesRegularExpression('~href="/gallery/(wedding|engagement)\?photo=\d+" data-collection=~', $html, $url);
+        }
+        $this->assertSame('/gallery/wedding', collect($this->getJson('/api/v1/gallery/images?per_page=60')->json('data'))->firstWhere('id', $pick->id)['category']['slug'] ? '/gallery/wedding' : null);
+
+        // the collection page: the clicked photo first (highlighted, opened large), the rest after it, no repeats
+        $res = $this->get('/gallery/wedding?photo='.$pick->id)->assertOk();
+        $imgs = $res->viewData('images');
+        $this->assertSame($pick->id, $imgs[0]['id']);
+        $this->assertCount(25, $imgs, "the chosen photo + the first 24 others");
+        $this->assertCount(25, array_unique(array_column($imgs, 'id')));
+        $html = $res->getContent();
+        $this->assertStringContainsString('data-exclude="'.$pick->id.'" data-open-selected', $html);
+        $this->assertStringContainsString('m-item is-selected', $html);
+        $this->assertStringNotContainsString('data-collection=', $html, 'inside the collection, photos open large (lightbox)');
+        $more = collect($this->getJson("/api/v1/gallery/images?category=wedding&per_page=24&page=2&exclude={$pick->id}&seed=".\App\Support\Shuffle::seed())->json('data'))->pluck('id')->all();
+        $this->assertNotContains($pick->id, $more, 'Load more does not repeat it');
+        $this->assertCount(30, array_unique(array_merge(array_column($imgs, 'id'), $more)), 'all 30 wedding photos reachable');
+
+        // a photo from another gallery is ignored
+        $other = GalleryImage::where('title', 'Engagement 1')->first();
+        $this->assertNotSame($other->id, $this->get('/gallery/wedding?photo='.$other->id)->viewData('images')[0]['id']);
+    }
+
     public function test_featured_photos_have_their_own_order(): void
     {
         $c = $this->photos('Weddings', 3);

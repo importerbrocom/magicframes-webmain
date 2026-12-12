@@ -97,6 +97,8 @@ Kerala wedding and engagement photography studio site (magicframes.co.in). Live 
 - Every reorderable admin table bumps ContentCache after reordering (Filament reorder bypasses model events).
 - Blade compiles `@context` even inside strings: JSON-LD uses "\x40context".
 
+- Related photos: on /gallery and /portfolio (`data-related`) a photo links to `/gallery/{its category}?photo={id}` (no lightbox there). The category page shows that photo first (highlighted `is-selected`), opens it in the lightbox (arrows browse the whole collection) and excludes it from Load more (`exclude` API param). Inside a category page photos still open in the lightbox.
+
 ## mPanel server (magicframes.co.in, live since Dec 2026)
 - No crontab in the website container. Scheduled jobs run via `GET /cron/run?key=CRON_KEY` (`Web\CronController`, same jobs as `routes/console.php`, cache-locked intervals) opened every 5 min by an external pinger (cron-job.org).
 

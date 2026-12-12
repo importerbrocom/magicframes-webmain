@@ -124,21 +124,28 @@
     }));
   }
 
+  const galleryRelated = !!document.querySelector('[data-gallery][data-related]');
+
   /* ---------------------------------------------------------
      GALLERY (listing + category pages)
      --------------------------------------------------------- */
+  /** On the Gallery and Portfolio pages a photo opens its own collection (its gallery), starting with that photo. */
+  const collectionUrl = img => (galleryRelated && img.category && img.category.slug) ? `/gallery/${encodeURIComponent(img.category.slug)}?photo=${img.id}` : null;
+
   function itemHtml(img) {
+    const col = collectionUrl(img);
     const ratio = img.width && img.height ? `${img.width}/${img.height}` : '4/3';
     const alt = img.alt || (img.category && img.category.name) || 'Photograph';
-    return `<a class="m-item" href="${esc(img.large_url)}" data-lightbox data-full="${esc(img.large_url)}" data-title="${esc(img.title)}" data-caption="${esc(img.caption)}" style="aspect-ratio:${ratio}">
+    return `<a class="m-item" href="${esc(col || img.large_url)}" ${col ? `data-collection="${esc(col)}"` : ''} data-lightbox data-full="${esc(img.large_url)}" data-title="${esc(img.title)}" data-caption="${esc(img.caption)}" style="aspect-ratio:${ratio}">
       <img src="${esc(img.thumb_url)}" ${img.srcset ? `srcset="${esc(img.srcset)}" sizes="(max-width:1000px) 50vw, 34vw"` : ''} alt="${esc(alt)}" ${img.width ? `width="${img.width}" height="${img.height}"` : ''} loading="lazy" decoding="async" />
       <span class="m-item__cap">${img.title ? esc(img.title) : '<i class="fa-solid fa-magnifying-glass-plus"></i>'}</span></a>`;
   }
 
   /** Square photo tile (Portfolio page): photo only, no category text. */
   function tileHtml(img) {
+    const col = collectionUrl(img);
     const alt = img.alt || (img.category && img.category.name) || 'Photograph';
-    return `<a class="gallery__item" href="${esc(img.large_url)}" data-lightbox data-full="${esc(img.large_url)}" data-title="${esc(img.title)}" data-caption="${esc(img.caption)}">
+    return `<a class="gallery__item" href="${esc(col || img.large_url)}" ${col ? `data-collection="${esc(col)}"` : ''} data-lightbox data-full="${esc(img.large_url)}" data-title="${esc(img.title)}" data-caption="${esc(img.caption)}">
       <img src="${esc(img.thumb_url)}" ${img.srcset ? `srcset="${esc(img.srcset)}" sizes="(max-width:700px) 50vw, 34vw"` : ''} alt="${esc(alt)}" loading="lazy" decoding="async" />
       <span class="gallery__plus"><i class="fa-solid fa-plus"></i></span></a>`;
   }
@@ -162,7 +169,8 @@
       try {
         const q = new URLSearchParams({ page: p, per_page: box.dataset.perPage || 12 });
         if (category) q.set('category', category);
-        if (box.dataset.seed) q.set('seed', box.dataset.seed);   // same shuffle as the first page
+        if (box.dataset.seed) q.set('seed', box.dataset.seed);
+        if (box.dataset.exclude) q.set('exclude', box.dataset.exclude);   // already shown first   // same shuffle as the first page
         if (box.dataset.featured) q.set('featured', '1');
         const data = await getJson(`${box.dataset.endpoint}?${q}`);
         const html = data.data.map(render).join('');
@@ -197,10 +205,20 @@
     galleryBox.addEventListener('click', e => {
       const a = e.target.closest('a[data-lightbox]');
       if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
+      if (a.dataset.collection) return;   // follow the link: the photo's own collection page
       e.preventDefault();
       const list = $$('a[data-lightbox]', galleryBox);
       Lightbox.open(collect(galleryBox), list.indexOf(a), a);
     });
+
+    // Arrived from a photo on the Gallery / Portfolio page: that photo (first) opens large; browse the rest with the arrows.
+    if (galleryBox.hasAttribute('data-open-selected')) {
+      const first = $('a[data-lightbox]', galleryBox);
+      if (first) {
+        first.scrollIntoView({ block: 'center' });
+        setTimeout(() => Lightbox.open(collect(galleryBox), 0, first), 350);
+      }
+    }
 
     // masonry / grid layout switch (remembered)
     let saved = null;

@@ -33,12 +33,13 @@ class GalleryController extends Controller
 
         $shuffle = \App\Support\Shuffle::photosOn();
         $seed = \App\Support\Shuffle::seed($request->query('seed'));
-        $data = ContentCache::remember("gallery:category:{$slug}:{$perPage}:{$page}:".($shuffle ? $seed : 'fixed'), function () use ($slug, $perPage, $shuffle, $seed) {
+        $exclude = max(0, (int) $request->query('exclude', 0));
+        $data = ContentCache::remember("gallery:category:{$slug}:{$perPage}:{$page}:".($shuffle ? $seed : 'fixed').":x{$exclude}", function () use ($slug, $perPage, $shuffle, $seed, $exclude) {
             $category = GalleryCategory::published()
                 ->withCount(['publishedImages as published_images_count'])
                 ->where('slug', $slug)->firstOrFail();
 
-            $query = $category->publishedImages();
+            $query = $category->publishedImages()->when($exclude, fn ($q) => $q->whereKeyNot($exclude));
             if ($shuffle) {
                 \App\Support\Shuffle::apply($query, $seed, 'gallery_images');
             }
@@ -62,6 +63,7 @@ class GalleryController extends Controller
             'per_page' => ['nullable', 'integer', 'min:1', 'max:60'],
             'page' => ['nullable', 'integer', 'min:1'],
             'seed' => ['nullable', 'integer', 'min:1', 'max:9999999'],
+            'exclude' => ['nullable', 'integer', 'min:1'],
         ]);
 
         $perPage = $this->perPage($request);
@@ -75,6 +77,7 @@ class GalleryController extends Controller
             $query = GalleryImage::published()->with('category')
                 ->when($validated['category'] ?? null, fn ($q, $slug) => $q->whereHas('category', fn ($c) => $c->where('slug', $slug)))
                 ->when($validated['featured'] ?? null, fn ($q) => $q->where('is_featured', true))
+                ->when($validated['exclude'] ?? null, fn ($q, $id) => $q->whereKeyNot($id))
                 ->when($validated['search'] ?? null, function ($q, $term) {
                     $like = '%'.str_replace(['%', '_'], ['\%', '\_'], $term).'%';
                     $q->where(fn ($w) => $w->where('title', 'like', $like)->orWhere('description', 'like', $like));

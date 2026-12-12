@@ -13,8 +13,8 @@
           <button type="button" data-layout="grid" aria-label="Grid layout"><i class="fa-solid fa-table-cells"></i></button>
         </div>
       </div>
-      <div class="masonry" id="gallery" data-gallery data-endpoint="/api/v1/gallery/images" data-seed="{{ \App\Support\Shuffle::seed() }}" data-category="{{ $category['slug'] }}" data-page="{{ $meta['current_page'] }}" data-last="{{ $meta['last_page'] }}" data-per-page="24">
-        @foreach($images as $img)@include('partials.gallery-item')@endforeach
+      <div class="masonry" id="gallery" data-gallery data-endpoint="/api/v1/gallery/images" data-seed="{{ \App\Support\Shuffle::seed() }}" data-category="{{ $category['slug'] }}" @if($selected) data-exclude="{{ $selected }}" data-open-selected @endif data-page="{{ $meta['current_page'] }}" data-last="{{ $meta['last_page'] }}" data-per-page="24">
+        @foreach($images as $img)@include('partials.gallery-item', ['isSelected' => $selected && $img['id'] === $selected])@endforeach
       </div>
       <div class="center"><button type="button" class="btn btn--outline g-more" @if($meta['current_page'] >= $meta['last_page']) hidden @endif>Load more</button></div>
 

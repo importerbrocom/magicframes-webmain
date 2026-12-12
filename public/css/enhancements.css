@@ -654,3 +654,5 @@ a.service:hover .service__more i{transform:translateX(5px)}
 .blog-grid .post__excerpt{line-height:1.6;margin-bottom:1.2rem;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .blog-grid .post__more{margin-top:auto;align-self:flex-start}
 @media (max-width:560px){.blog-grid{gap:1.4rem}.blog-grid .post__body{padding:1.25rem 1.2rem 1.4rem}.blog-grid .post__title{font-size:1.3rem}}
+/* The photo chosen on the Gallery / Portfolio page, first in its collection */
+.m-item.is-selected{outline:2px solid var(--rose);outline-offset:3px}

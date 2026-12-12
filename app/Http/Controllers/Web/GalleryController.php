@@ -59,9 +59,20 @@ class GalleryController extends Controller
     /** /gallery/{category} — individual gallery. */
     public function show(Request $request, string $slug)
     {
-        $payload = $this->api(app(Api::class)->category($this->query(['per_page' => self::PER_PAGE, 'seed' => \App\Support\Shuffle::seed()]), $slug));
+        // ?photo=ID: the photo clicked on the Gallery / Portfolio page, shown first in its collection.
+        $selected = null;
+        if ($photoId = $request->integer('photo')) {
+            $photo = \App\Models\GalleryImage::published()->whereKey($photoId)
+                ->whereHas('category', fn ($q) => $q->where('slug', $slug))->first();
+            $selected = $photo ? (new \App\Http\Resources\GalleryImageResource($photo))->resolve() : null;
+        }
+
+        $payload = $this->api(app(Api::class)->category($this->query(['per_page' => self::PER_PAGE, 'seed' => \App\Support\Shuffle::seed(), 'exclude' => $selected['id'] ?? null]), $slug));
         $category = $payload['category'];
         abort_if($category['images_count'] < 1, 404);
+        if ($selected) {
+            array_unshift($payload['images']['data'], $selected);
+        }
 
         $all = $this->categories();
         $i = collect($all)->search(fn ($c) => $c['slug'] === $slug);
@@ -71,7 +82,7 @@ class GalleryController extends Controller
         return view('gallery-show', [
             'site' => SiteData::site(), 'category' => $category,
             'images' => $payload['images']['data'], 'meta' => $payload['images']['meta'],
-            'prev' => $prev, 'next' => $next,
+            'prev' => $prev, 'next' => $next, 'selected' => $selected['id'] ?? null,
             'seo' => [
                 'title' => $category['meta_title'].' — '.SiteData::site()['name'],
                 'description' => $category['meta_description'],
