@@ -18,7 +18,7 @@ class StoryController extends Controller
     private function card(GalleryEvent $e): array
     {
         return [
-            'title' => $e->title, 'url' => $e->url, 'location' => $e->location,
+            'title' => $e->title, 'couple' => $e->couple, 'url' => $e->url, 'location' => $e->location,
             'date' => $e->event_date?->format('M Y'), 'cover' => $e->coverUrl(),
             'count' => $e->published_images_count ?? $e->publishedImages()->count(),
         ];
@@ -32,24 +32,37 @@ class StoryController extends Controller
             ->withCount(['publishedImages as published_images_count'])->get()->map(fn ($e) => $this->card($e))->all();
     }
 
-    /** /portfolio: every function (Wedding, Engagement, Birthday…) with its weddings / events. */
+    /**
+     * /portfolio: slideshow on the left (photos of every function, each labelled with its function),
+     * function titles one below another on the right, each with its entries.
+     */
     public function index()
     {
         $page = $this->sectionPage('portfolio');
+        $slides = [];
         $functions = GalleryCategory::published()->whereHas('publishedImages')->orderBy('sort_order')->orderBy('name')->get()
-            ->map(function (GalleryCategory $c) {
+            ->map(function (GalleryCategory $c, int $n) use (&$slides) {
                 $events = $this->cards($c);
-                // a function with photos but no events yet: one card for its whole gallery
-                if (! $events) {
-                    $events = [['title' => $c->name, 'url' => '/gallery/'.$c->slug, 'location' => null, 'date' => null,
-                        'cover' => $c->cover_url, 'count' => $c->publishedImages()->count()]];
+                $name = str_replace('-', ' ', $c->name);
+                $url = $events ? '/portfolio/'.$c->slug : '/gallery/'.$c->slug;
+
+                // up to 4 slides per function: its cover, its entries' covers, then featured / first photos
+                $own = collect($c->cover_path ? [['src' => $c->cover_url, 'caption' => null, 'url' => $url]] : [])
+                    ->concat(collect($events)->filter(fn ($e) => $e['cover'])->map(fn ($e) => ['src' => $e['cover'], 'caption' => $e['title'], 'url' => $e['url']]));
+                if ($own->count() < 4) {
+                    $own = $own->concat($c->publishedImages()->reorder()->orderByDesc('is_featured')->orderBy('sort_order')->limit(4)->get()
+                        ->map(fn ($i) => ['src' => $i->large_url, 'caption' => null, 'url' => $url]));
+                }
+                foreach ($own->unique('src')->take(4) as $s) {
+                    $slides[] = $s + ['category' => $name, 'index' => $n];
                 }
 
-                return ['name' => $c->name, 'url' => '/portfolio/'.$c->slug, 'events' => $events];
+                return ['name' => $name, 'url' => $url, 'index' => $n, 'events' => $events,
+                    'count' => count($events), 'photos' => $c->publishedImages()->count()];
             })->all();
 
         return view('portfolio', [
-            'site' => SiteData::site(), 'page' => $page, 'functions' => $functions,
+            'site' => SiteData::site(), 'page' => $page, 'functions' => $functions, 'slides' => $slides,
             'seo' => $this->seoFrom($page['seo'], url('/portfolio')), 'bodyClass' => 'page-portfolio',
         ]);
     }

@@ -33,7 +33,7 @@ class GalleryImageForm
                     ->options(fn (\Filament\Schemas\Components\Utilities\Get $get) => \App\Models\GalleryEvent::where('gallery_category_id', $get('gallery_category_id'))
                         ->orderBy('sort_order')->orderByDesc('id')->pluck('title', 'id'))
                     ->default(fn () => request()->integer('event') ?: null)
-                    ->helperText('The wedding / event these photos belong to (Gallery > Portfolio events). Its page shows only its own photos.'),
+                    ->helperText('The wedding / event these photos belong to (Gallery > Portfolio entries). Its page shows only its own photos.'),
 
                 // Create: select many files at once (preview before publishing).
                 FileUpload::make('uploads')

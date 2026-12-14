@@ -20,7 +20,7 @@ class GalleryEvent extends Model
     protected array $fileColumns = ['cover_path'];
 
     protected $fillable = [
-        'gallery_category_id', 'title', 'slug', 'location', 'event_date', 'intro', 'cover_path',
+        'gallery_category_id', 'title', 'bride_name', 'groom_name', 'slug', 'location', 'event_date', 'intro', 'cover_path',
         'meta_title', 'meta_description', 'sort_order', 'is_published',
     ];
 
@@ -32,6 +32,10 @@ class GalleryEvent extends Model
     protected static function booted(): void
     {
         static::saving(function (self $e) {
+            // no title typed: "Bride & Groom"
+            if (blank($e->title)) {
+                $e->title = collect([$e->bride_name, $e->groom_name])->map(fn ($n) => trim((string) $n))->filter()->implode(' & ') ?: 'Untitled';
+            }
             $base = Str::slug($e->slug ?: $e->title) ?: 'event';
             $slug = $base;
             $i = 2;
@@ -71,6 +75,12 @@ class GalleryEvent extends Model
     public function getUrlAttribute(): string
     {
         return '/portfolio/'.$this->category->slug.'/'.$this->slug;
+    }
+
+    /** "Bride & Groom" when names are filled in. */
+    public function getCoupleAttribute(): ?string
+    {
+        return collect([$this->bride_name, $this->groom_name])->map(fn ($n) => trim((string) $n))->filter()->implode(' & ') ?: null;
     }
 
     /** The chosen cover, else the event's first photo. */

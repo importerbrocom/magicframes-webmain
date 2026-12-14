@@ -22,6 +22,7 @@ use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\ImageColumn;
@@ -44,9 +45,11 @@ class GalleryEventResource extends Resource
 
     protected static ?int $navigationSort = 0;
 
-    protected static ?string $navigationLabel = 'Portfolio events';
+    protected static ?string $navigationLabel = 'Portfolio entries';
 
-    protected static ?string $modelLabel = 'event';
+    protected static ?string $modelLabel = 'portfolio entry';
+
+    protected static ?string $pluralModelLabel = 'portfolio entries';
 
     public static function form(Schema $schema): Schema
     {
@@ -55,8 +58,13 @@ class GalleryEventResource extends Resource
                 Select::make('gallery_category_id')->label('Function (gallery category)')->relationship('category', 'name')
                     ->searchable()->preload()->required()->default(fn () => request()->integer('category') ?: null)
                     ->helperText('e.g. Wedding, Engagement, Birthday. Add more in Gallery > Categories.'),
-                TextInput::make('title')->required()->maxLength(200)->live(onBlur: true)
-                    ->placeholder('e.g. Anu & Rahul | Kochi')
+                TextInput::make('bride_name')->label("Bride's name")->maxLength(120)->placeholder('e.g. Anu')
+                    ->helperText('For a birthday or other event, use just one of the name fields or only the title.'),
+                TextInput::make('groom_name')->label("Groom's name")->maxLength(120)->placeholder('e.g. Rahul'),
+                TextInput::make('title')->maxLength(200)->live(onBlur: true)
+                    ->required(fn (Get $get) => blank($get('bride_name')) && blank($get('groom_name')))
+                    ->placeholder('e.g. A Monsoon Wedding in Kochi')
+                    ->helperText('Leave empty to use "Bride & Groom" as the title.')
                     ->afterStateUpdated(fn (string $operation, ?string $state, Set $set) => $operation === 'create' ? $set('slug', Str::slug((string) $state)) : null),
                 TextInput::make('slug')->label('Web address')->maxLength(220)->helperText('/portfolio/{function}/this-part'),
                 TextInput::make('location')->maxLength(160)->placeholder('e.g. Kochi'),
@@ -66,6 +74,13 @@ class GalleryEventResource extends Resource
                     ->acceptedFileTypes(\App\Support\Media::imageTypes())->maxSize(\App\Support\Media::imageKb())->hint(\App\Support\Media::imageHint())
                     ->helperText('Shown on the list and at the top of the event page. Without it the first photo is used.')->columnSpanFull(),
                 RichEditor::make('intro')->label('Text about this event (optional)')->fileAttachments(false)->columnSpanFull(),
+            ]),
+            Section::make('Photos')->visibleOn('create')->schema([
+                FileUpload::make('photos')->label('Photos of this entry')
+                    ->helperText('Select or drop many photos at once. Drag them into order before saving. You can add, remove and rearrange photos later on the edit page.')
+                    ->multiple()->reorderable()->appendFiles()->image()->imagePreviewHeight('120')->panelLayout('grid')
+                    ->acceptedFileTypes(\App\Support\Media::imageTypes())->maxSize(\App\Support\Media::imageKb())->maxFiles(200)
+                    ->disk('public')->directory('gallery')->visibility('public'),
             ]),
             Section::make('SEO')->collapsed()->schema([
                 TextInput::make('meta_title')->maxLength(160),
@@ -79,7 +94,7 @@ class GalleryEventResource extends Resource
         return $table
             ->columns([
                 ImageColumn::make('cover')->label('')->getStateUsing(fn (GalleryEvent $r) => $r->coverUrl())->square()->size(56),
-                TextColumn::make('title')->searchable()->weight('bold')->description(fn (GalleryEvent $r) => collect([$r->location, $r->event_date?->format('d M Y')])->filter()->implode(' · ') ?: null),
+                TextColumn::make('title')->searchable(['title', 'bride_name', 'groom_name'])->weight('bold')->description(fn (GalleryEvent $r) => collect([$r->location, $r->event_date?->format('d M Y')])->filter()->implode(' · ') ?: null),
                 TextColumn::make('category.name')->label('Function')->badge()->sortable(),
                 TextColumn::make('images_count')->counts('images')->label('Photos'),
                 ToggleColumn::make('is_published')->label('Published'),
@@ -92,6 +107,8 @@ class GalleryEventResource extends Resource
                     ->url(fn (GalleryEvent $r) => GalleryImageResource::getUrl('create', ['category' => $r->gallery_category_id, 'event' => $r->id])),
                 Action::make('view')->label('View')->icon('heroicon-o-eye')->url(fn (GalleryEvent $r) => url($r->url), shouldOpenInNewTab: true),
                 EditAction::make(),
+                \Filament\Actions\DeleteAction::make()->iconButton()->requiresConfirmation()
+                    ->modalDescription('The photos stay in their gallery; only this portfolio page is removed.'),
             ])
             ->toolbarActions([BulkActionGroup::make([DeleteBulkAction::make()->requiresConfirmation()
                 ->modalDescription('The photos stay in their gallery; only the event pages are removed.')])]);

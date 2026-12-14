@@ -60,8 +60,12 @@ class StoriesTest extends TestCase
 
         // 1. Portfolio: every function with its events
         $html = $this->get('/portfolio')->assertOk()->getContent();
-        $this->assertStringContainsString('<h2 class="pf-function__title">Wedding</h2>', $html);
-        $this->assertStringContainsString('<h2 class="pf-function__title">Engagement</h2>', $html);
+        $this->assertStringContainsString('<span class="pf-cat__name">Wedding</span>', $html);
+        $this->assertStringContainsString('<span class="pf-cat__name">Engagement</span>', $html);
+        $this->assertStringContainsString('href="/portfolio/wedding"', $html);
+        $this->assertGreaterThan(1, substr_count($html, 'class="pf-slide'), 'slideshow of the functions');
+        $this->assertStringContainsString('<span class="pf-slide__cat">Engagement</span>', $html);
+        $this->assertStringContainsString('js/portfolio-split.js', $html);
         $this->assertStringContainsString('href="/portfolio/wedding/anu-rahul-kochi"', $html);
         $this->assertStringContainsString('href="/portfolio/engagement/riya-sam"', $html);
         $this->assertStringNotContainsString('Draft one', $html);
@@ -166,5 +170,30 @@ class StoriesTest extends TestCase
         // running again (or after the client made stories) changes nothing
         (require database_path('migrations/2026_12_21_000000_create_portfolio_stories_from_current_photos.php'))->up();
         $this->assertSame(2, GalleryEvent::count());
+    }
+
+    public function test_admin_adds_an_entry_with_bride_and_groom_and_its_photos_in_one_go(): void
+    {
+        $u = User::factory()->create(['is_active' => true]);
+        $u->assignRole('super-admin');
+        $this->actingAs($u);
+
+        Livewire::test(CreateGalleryEvent::class)->fillForm([
+            'gallery_category_id' => $this->wedding->id, 'bride_name' => 'Anu', 'groom_name' => 'Rahul',
+            'photos' => [UploadedFile::fake()->image('a.jpg', 800, 1200), UploadedFile::fake()->image('b.jpg', 1200, 800), UploadedFile::fake()->image('c.jpg', 800, 1200)],
+        ])->call('create')->assertHasNoFormErrors();
+
+        $ev = GalleryEvent::firstOrFail();
+        $this->assertSame('Anu & Rahul', $ev->title);
+        $this->assertSame('anu-rahul', $ev->slug);
+        $this->assertSame(3, $ev->images()->count());
+        $this->assertSame([1, 2, 3], $ev->images()->pluck('sort_order')->all());
+        $this->assertSame(3, $this->wedding->images()->count());
+        $this->assertSame(3, substr_count($this->get('/portfolio/wedding/anu-rahul')->assertOk()->getContent(), 'class="ev-photo"'));
+        $this->assertStringContainsString('href="/portfolio/wedding/anu-rahul">Anu &amp; Rahul</a>', $this->get('/portfolio')->getContent());
+
+        // no names and no title: the title is required
+        Livewire::test(CreateGalleryEvent::class)->fillForm(['gallery_category_id' => $this->wedding->id])
+            ->call('create')->assertHasFormErrors(['title' => 'required']);
     }
 }

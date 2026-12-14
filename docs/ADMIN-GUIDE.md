@@ -126,14 +126,15 @@ How it behaves:
 - To stop: tick **Disconnect Google reviews** and save (this removes the Google reviews from your site).
 After deploying run `php artisan migrate --force`.
 
-## Portfolio: functions and events
+## Portfolio: categories and entries
 
-The Portfolio page shows each function (Wedding, Engagement, Birthday…) with its weddings / events. Clicking an event opens its own page with only that event's photos (no videos).
+The Portfolio page shows photos sliding on the left and your categories (Wedding, Engagement, Birthday…) listed on the right. Each category opens its page with all its entries, and each entry (one wedding, one engagement…) has its own photo page (no videos).
 
-1. **Gallery > Portfolio events > New**: choose the function, type the title (e.g. "Dipika & Jay"), location, date, cover photo and a short text. Save.
-2. On the event's edit page use **Upload more photos** to upload many photos at once (the event is already chosen).
-3. Or put photos you already uploaded into an event: **Gallery > Images**, tick the photos, then **Put in a portfolio event**. **Take out of its event** removes them again.
-4. Switch **Published** off to hide an event.
+1. **New category:** Gallery > Categories > New (name, cover photo, short text). Drag the rows to change the order on the Portfolio page.
+2. **New entry:** Gallery > Portfolio entries > New. Choose the category, type the bride's and groom's names (the title becomes "Bride & Groom" if you leave it empty; for a birthday just type a title), location, date, cover photo and a short text. Drop all the photos into **Photos of this entry**, drag them into order, and save.
+3. **Later:** open the entry to edit it, **Upload more photos**, drag photos into a new order, or delete photos. Use **View** to open the page on the website, and the bin icon to delete an entry (its photos stay in the gallery).
+4. Drag the rows in Portfolio entries to change their order. Switch **Published** off to hide an entry.
+5. Photos you already uploaded can be moved into an entry: Gallery > Images, tick them, **Put in a portfolio event**.
 
-Until a function has events, the Portfolio page shows one card for it that opens its normal gallery.
+There is no limit on the number of categories, entries or photos. A category without entries still shows on the Portfolio page and opens its normal gallery.
 After deploying run `php artisan migrate --force`.
