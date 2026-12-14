@@ -68,7 +68,7 @@ class MediaPagesTest extends TestCase
         $html = $this->get('/portfolio')->assertOk()->getContent();
         $this->assertSame(2, substr_count($html, 'class="pf-cat"'));
         $this->assertStringContainsString('href="/gallery/weddings"', $html, 'no events yet: the title opens the function gallery');
-        $this->assertStringContainsString('3 photos', $html);
+        $this->assertStringContainsString('3 Photos', $html);
         $this->assertStringNotContainsString('Hidden', $html);
         $this->assertStringNotContainsString('<video', $html, 'no videos on the portfolio');
     }

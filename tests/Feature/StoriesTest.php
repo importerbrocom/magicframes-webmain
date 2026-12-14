@@ -60,8 +60,9 @@ class StoriesTest extends TestCase
 
         // 1. Portfolio: every function with its events
         $html = $this->get('/portfolio')->assertOk()->getContent();
-        $this->assertStringContainsString('<span class="pf-cat__name">Wedding</span>', $html);
-        $this->assertStringContainsString('<span class="pf-cat__name">Engagement</span>', $html);
+        $this->assertStringContainsString('<span class="fn-story__title">Wedding</span>', $html);
+        $this->assertStringContainsString('<span class="fn-story__title">Engagement</span>', $html);
+        $this->assertStringContainsString('2 Stories', $html);
         $this->assertStringContainsString('href="/portfolio/wedding"', $html);
         $this->assertGreaterThan(1, substr_count($html, 'class="pf-slide'), 'slideshow of the functions');
         $this->assertStringContainsString('<span class="pf-slide__cat">Engagement</span>', $html);
@@ -80,6 +81,7 @@ class StoriesTest extends TestCase
         // split layout: cover and name left, every wedding right as photo + title
         $this->assertStringContainsString('<h1 class="ev-split__title">Wedding</h1>', $html);
         $this->assertSame(2, substr_count($html, 'class="fn-story"'));
+        $this->assertGreaterThan(1, substr_count($html, 'class="pf-slide'), 'photos slide on the left');
 
         // 3. one wedding: its title and only its own photos, no videos
         $vc = VideoCategory::create(['name' => 'Wedding', 'is_published' => true]);
@@ -190,7 +192,7 @@ class StoriesTest extends TestCase
         $this->assertSame([1, 2, 3], $ev->images()->pluck('sort_order')->all());
         $this->assertSame(3, $this->wedding->images()->count());
         $this->assertSame(3, substr_count($this->get('/portfolio/wedding/anu-rahul')->assertOk()->getContent(), 'class="story-photo"'));
-        $this->assertStringContainsString('href="/portfolio/wedding/anu-rahul">Anu &amp; Rahul</a>', $this->get('/portfolio')->getContent());
+        $this->assertStringContainsString('1 Story', $this->get('/portfolio')->getContent());
 
         // no names and no title: the title is required
         Livewire::test(CreateGalleryEvent::class)->fillForm(['gallery_category_id' => $this->wedding->id])

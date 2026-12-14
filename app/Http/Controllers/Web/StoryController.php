@@ -57,7 +57,10 @@ class StoryController extends Controller
                     $slides[] = $s + ['category' => $name, 'index' => $n];
                 }
 
-                return ['name' => $name, 'url' => $url, 'index' => $n, 'events' => $events,
+                // one photo for the category card: its cover, else its first story's cover, else its first photo
+                $cover = $c->cover_path ? $c->cover_url : (collect($events)->firstWhere('cover')['cover'] ?? $own->first()['src'] ?? null);
+
+                return ['name' => $name, 'url' => $url, 'index' => $n, 'events' => $events, 'cover' => $cover,
                     'count' => count($events), 'photos' => $c->publishedImages()->count()];
             })->all();
 
@@ -79,8 +82,15 @@ class StoryController extends Controller
         }
         $site = SiteData::site();
 
+        // left slideshow: category cover, every story's cover, then featured / first photos of the category (up to 10)
+        $slides = collect($cat->cover_path ? [$cat->cover_url] : [])
+            ->concat(collect($events)->pluck('cover')->filter())
+            ->concat($cat->publishedImages()->where(fn ($q) => $q->whereNull('gallery_event_id')->orWhereHas('event', fn ($e) => $e->where('is_published', true)))
+                ->reorder()->orderByDesc('is_featured')->orderBy('sort_order')->limit(10)->get()->map(fn ($i) => $i->large_url))
+            ->unique()->take(10)->values()->all();
+
         return view('stories-category', [
-            'site' => $site, 'category' => $cat, 'events' => $events,
+            'site' => $site, 'category' => $cat, 'events' => $events, 'slides' => $slides,
             'cover' => $cat->cover_path ? $cat->cover_url : ($events[0]['cover'] ?? null),
             'seo' => ['title' => $cat->name.' — '.$site['name'], 'description' => $cat->description, 'canonical' => url('/portfolio/'.$cat->slug), 'og_image' => $events[0]['cover'] ?? null],
             'bodyClass' => 'page-portfolio',

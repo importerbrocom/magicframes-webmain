@@ -20,27 +20,20 @@
       </div>
     </div>
 
-    <div class="pf-split__list">
-      <span class="pf-split__label">{{ $page['banner']['label'] ?? 'Our Work' }}</span>
-      <h1 class="pf-split__heading">{{ $page['banner']['title'] ?? 'Portfolio' }}</h1>
-      @if(filled($page['content']))<div class="prose pf-split__intro">{!! rich($page['content']) !!}</div>@endif
-
-      <ol class="pf-cats">
+    {{-- right: one card per category — photo, title, number of stories --}}
+    <div class="pf-split__list pf-split__list--cards">
+      <h1 class="sr-only">{{ $page['banner']['title'] ?? 'Portfolio' }}</h1>
+      <ul class="pf-cats pf-cats--cards">
         @foreach($functions as $f)
-          <li class="pf-cat" data-index="{{ $f['index'] }}" data-reveal="up">
-            <a class="pf-cat__link" href="{{ $f['url'] }}">
-              <span class="pf-cat__num">{{ str_pad($loop->iteration, 2, '0', STR_PAD_LEFT) }}</span>
-              <span class="pf-cat__name">{{ $f['name'] }}</span>
-              <span class="pf-cat__count">{{ $f['count'] ? $f['count'].' '.\Illuminate\Support\Str::plural('story', $f['count']) : $f['photos'].' '.\Illuminate\Support\Str::plural('photo', $f['photos']) }}</span>
+          <li class="pf-cat" data-index="{{ $f['index'] }}">
+            <a class="fn-story" href="{{ $f['url'] }}">
+              <span class="fn-story__media">@if($f['cover'])<img src="{{ img_url($f['cover'], 1280) }}" alt="{{ $f['name'] }}" loading="{{ $loop->index < 4 ? 'eager' : 'lazy' }}" decoding="async" />@endif</span>
+              <span class="fn-story__title">{{ $f['name'] }}</span>
+              <span class="fn-story__meta">@if($f['count']){{ $f['count'] }} {{ \Illuminate\Support\Str::plural('Story', $f['count']) }}@else{{ $f['photos'] }} {{ \Illuminate\Support\Str::plural('Photo', $f['photos']) }}@endif</span>
             </a>
-            @if($f['events'])
-              <ul class="pf-cat__entries">
-                @foreach($f['events'] as $e)<li><a href="{{ $e['url'] }}">{{ $e['title'] }}</a></li>@endforeach
-              </ul>
-            @endif
           </li>
         @endforeach
-      </ol>
+      </ul>
     </div>
   </section>
   @else
