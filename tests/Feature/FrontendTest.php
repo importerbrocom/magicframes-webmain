@@ -74,7 +74,7 @@ class FrontendTest extends TestCase
         $this->assertStringContainsString('data-suffix="+"', $html);
         $this->assertStringContainsString('Real Client', $html);
         $this->assertStringContainsString('Wonderful experience.', $html);
-        $this->assertStringContainsString('href="/gallery/weddings"', $html);
+        $this->assertMatchesRegularExpression('~href="/gallery/weddings(\?photo=\d+)?"~', $html);
         $this->assertStringContainsString('srcset=', $html);
         $this->assertStringContainsString('Highlights Film', $html);
         $this->assertStringContainsString('/videos?play=highlights-film', $html);

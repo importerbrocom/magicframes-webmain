@@ -218,10 +218,8 @@ class SiteData
                 'videos' => VideoResource::collection(
                     Video::published()->with('category')->where('is_featured', true)->orderBy('sort_order')->orderByDesc('id')->limit($limit)->get()
                 )->resolve($request),
-                'recent' => GalleryCategoryResource::collection(
-                    GalleryCategory::published()->withCount(['publishedImages as published_images_count'])
-                        ->whereHas('publishedImages')->latest('updated_at')->limit($limit)->get()
-                )->resolve($request),
+                // "Discover Our Stories": the Portfolio photos (featured, in their order) as a gapless photo grid
+                'recent' => self::portfolioItems($limit, $request),
                 'testimonials' => TestimonialResource::collection(Testimonial::forWebsite()->limit($limit)->get())->resolve($request),
                 default => null,
             };

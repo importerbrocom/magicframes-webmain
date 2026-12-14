@@ -13,6 +13,7 @@
       @if($igName)<a class="ig-feed__name" @if($igUrl) href="{{ $igUrl }}" target="_blank" rel="noopener noreferrer" @endif>{{ $igName }}</a>
       @else<span class="ig-feed__name">{{ $s['title'] ?: 'On Instagram' }}</span>@endif
     </div>
+  </div>
     @if($igPosts)
       <div class="ig-feed__grid">
         @foreach($igPosts as $i => $post)
@@ -26,6 +27,7 @@
         @endforeach
       </div>
     @endif
+  <div class="container">
     <div class="ig-feed__actions">
       @if($igUrl)<a class="ig-feed__btn" href="{{ $igUrl }}" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-instagram" aria-hidden="true"></i> {{ $s['button_label'] ?: 'Follow On Instagram' }}</a>@endif
     </div>

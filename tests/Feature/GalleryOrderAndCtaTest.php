@@ -191,6 +191,21 @@ class GalleryOrderAndCtaTest extends TestCase
         $this->assertSame('engagement-photography', $c->fresh()->slug);
     }
 
+    public function test_discover_our_stories_shows_the_portfolio_photos_as_a_photo_grid(): void
+    {
+        $this->photos('Wedding', 8);
+        GalleryImage::whereIn('title', ['Wedding 2', 'Wedding 5'])->get()->each->update(['is_featured' => true]);
+        HomeSection::where('key', 'recent')->update(['is_visible' => true, 'label' => 'The Gallery', 'title' => 'Discover Our Stories', 'items_limit' => 6]);
+        $html = $this->get('/')->assertOk()->getContent();
+        preg_match('~<section class="section recent recent--photos".*?</section>~s', $html, $m);
+        $this->assertNotEmpty($m, 'block rendered');
+        $this->assertStringContainsString('Discover Our Stories', $m[0]);
+        $this->assertStringNotContainsString('pf-card', $m[0], 'no category cards');
+        $this->assertSame(2, substr_count($m[0], 'class="gallery__item"'), 'the featured (Portfolio) photos');
+        $id = GalleryImage::where('title', 'Wedding 2')->value('id');
+        $this->assertStringContainsString('href="/gallery/wedding?photo='.$id.'"', $m[0]);
+    }
+
     public function test_featured_photos_have_their_own_order(): void
     {
         $c = $this->photos('Weddings', 3);

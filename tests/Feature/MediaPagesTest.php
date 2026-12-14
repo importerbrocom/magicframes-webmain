@@ -391,10 +391,10 @@ class MediaPagesTest extends TestCase
             preg_match_all('~href="(/[^"#]*)"~', $res->getContent(), $m);
             foreach ($m[1] as $href) {
                 $href = html_entity_decode($href);
-                if (preg_match('~^/(storage|css|js|images|admin|api)~', $href) || str_contains($href, '?')) {
+                if (preg_match('~^/(storage|css|js|images|admin|api)~', $href)) {
                     continue;
                 }
-                $queue[] = $href;
+                $queue[] = strtok($href, '?');
             }
         }
         $this->assertSame([], $broken, 'broken links: '.implode(', ', $broken));

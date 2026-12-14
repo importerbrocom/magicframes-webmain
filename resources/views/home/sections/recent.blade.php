@@ -1,22 +1,18 @@
-<section class="section recent" id="recent" style="background:var(--cream-2)">
+{{-- "Discover Our Stories": the Portfolio photos in a gapless 3-column grid; a photo opens its own collection --}}
+<section class="section recent recent--photos" id="recent" style="background:var(--cream-2)">
   <div class="container">
     <div class="section-head center">
       @if($s['label'])<span class="section-label">{{ $s['label'] }}</span>@endif
       <h2 class="section-title">{{ $s['title'] ?: 'Recent Projects' }}</h2>
     </div>
-    <div class="pf-grid">
-      @foreach($s['items'] as $i => $cat)
-        <a class="pf-card" href="/gallery/{{ $cat['slug'] }}" data-reveal="up" style="--d:{{ ($i % 3) * 0.1 }}s">
-          <div class="pf-card__media">
-            @if($cat['cover_url'])<img src="{{ img_url($cat['cover_url'], 1400) }}" alt="{{ $cat['name'] }}" loading="lazy" />@endif
-            <span class="pf-card__view"><i class="fa-solid fa-arrow-right"></i></span>
-          </div>
-          <div class="pf-card__body">
-            <h3 class="pf-card__title">{{ $cat['name'] }}</h3>
-            <span class="pf-card__count">{{ $cat['images_count'] }} {{ \Illuminate\Support\Str::plural('Photo', $cat['images_count']) }}</span>
-          </div>
-        </a>
-      @endforeach
-    </div>
+  </div>
+  <div class="gallery__grid">
+    @foreach($s['items'] as $i => $img)
+      @php $slug = $img['category']['slug'] ?? null; $href = $slug ? '/gallery/'.$slug.(!empty($img['id']) ? '?photo='.$img['id'] : '') : '/portfolio'; @endphp
+      <a class="gallery__item" data-reveal="up" style="--d:{{ ($i % 3) * 0.08 }}s" href="{{ $href }}" aria-label="{{ $img['title'] ?: ($img['category']['name'] ?? 'Photograph') }}">
+        <img src="{{ $img['thumb_url'] }}" @if(!empty($img['srcset'])) srcset="{{ $img['srcset'] }}" sizes="(max-width:700px) 50vw, 33vw" @endif alt="{{ $img['alt'] ?: ($img['category']['name'] ?? 'Photograph') }}" loading="lazy" decoding="async" />
+        <span class="gallery__plus"><i class="fa-solid fa-plus"></i></span>
+      </a>
+    @endforeach
   </div>
 </section>
