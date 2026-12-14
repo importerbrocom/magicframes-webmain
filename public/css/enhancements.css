@@ -764,3 +764,8 @@ a.ig-feed__name:hover{color:var(--rose-dark)}
 .recent--photos{padding-bottom:0}
 .recent--photos .section-head{margin-bottom:2.5rem}
 @media (max-width:560px){.ig-feed__grid{gap:0}}
+/* 3-bar menu: all links the same size as Blog / Testimonials; small social icons */
+.mobile-menu>ul>li>a{font-size:clamp(1.15rem,2.6vh,1.4rem);padding:.25rem 1rem}
+.mobile-menu>ul{gap:.1rem}
+.mobile-menu .mobile-menu__social a{font-size:1rem!important;width:38px;height:38px;display:inline-flex;align-items:center;justify-content:center;color:var(--ink)}
+.mobile-menu__social{gap:.6rem}

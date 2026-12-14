@@ -113,4 +113,19 @@ class NavPagesDec2026Test extends TestCase
         $order = HomeSection::orderBy('sort_order')->pluck('key')->all();
         $this->assertSame(['social', 'cta'], array_slice($order, -2));
     }
+
+    public function test_footer_explore_has_films_the_journey_and_contact(): void
+    {
+        \App\Models\NavigationMenu::where('location', 'footer')->where('label', 'Films')->update(['label' => 'Videos', 'url' => '/videos']);
+        \App\Models\NavigationMenu::where('location', 'footer')->whereIn('label', ['The Journey', 'Contact'])->delete();
+        (require database_path('migrations/2026_12_18_000000_footer_films_contact_journey.php'))->up();
+        $labels = collect($this->getJson('/api/v1/site')->json('data.menus.footer'))->pluck('label')->all();
+        foreach (['Films', 'The Journey', 'Contact'] as $l) {
+            $this->assertContains($l, $labels);
+        }
+        $this->assertNotContains('Videos', $labels);
+        preg_match('~<footer.*?</footer>~s', $this->get('/')->getContent(), $m);
+        $this->assertStringContainsString('href="/films"', $m[0]);
+        $this->assertStringContainsString('href="/learn-more"', $m[0]);
+    }
 }
