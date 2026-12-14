@@ -10,7 +10,7 @@ return [
     'max_video_kb' => (int) env('MEDIA_MAX_VIDEO_KB', 2097152),         // 2 GB
 
     // Image types accepted everywhere in the admin (AVIF included; all current browsers show it).
-    'image_mimes' => ['image/jpeg', 'image/png', 'image/webp', 'image/avif'],
+    'image_mimes' => ['image/jpeg', 'image/png', 'image/webp', 'image/avif', 'image/jxl'],   // JPEG XL is converted to JPEG on upload (App\Support\JpegXl)
     'video_mimes' => ['video/mp4', 'video/webm', 'video/quicktime', 'video/x-m4v'],
 
     // Upper bound (MB) PHP may use while resizing one image. Bigger images keep the original only.

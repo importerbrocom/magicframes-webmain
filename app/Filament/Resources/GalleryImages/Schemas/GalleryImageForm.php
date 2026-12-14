@@ -12,7 +12,7 @@ use Filament\Schemas\Schema;
 
 class GalleryImageForm
 {
-    public const MIMES = ['image/jpeg', 'image/png', 'image/webp', 'image/avif'];
+    public const MIMES = ['image/jpeg', 'image/png', 'image/webp', 'image/avif', 'image/jxl'];
 
     public static function configure(Schema $schema): Schema
     {
@@ -31,7 +31,7 @@ class GalleryImageForm
                 // Create: select many files at once (preview before publishing).
                 FileUpload::make('uploads')
                     ->label('Images')
-                    ->helperText('Select or drop many images at once (JPG, PNG, WebP or AVIF; up to 200 per upload, large files are fine). Drag the pictures to put them in order before saving: that is the order on the website. You can rearrange again later in the Images list.')
+                    ->helperText('Select or drop many images at once (JPG, PNG, WebP, AVIF or JPEG XL; up to 200 per upload, large files are fine). Drag the pictures to put them in order before saving: that is the order on the website. You can rearrange again later in the Images list.')
                     ->multiple()->reorderable()->appendFiles()
                     ->image()->imagePreviewHeight('140')->panelLayout('grid')
                     ->acceptedFileTypes(self::MIMES)->maxSize(\App\Support\Media::imageKb())->hint(\App\Support\Media::imageHint())->maxFiles(200)

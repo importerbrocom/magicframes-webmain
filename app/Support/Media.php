@@ -36,6 +36,6 @@ final class Media
 
     public static function imageHint(): string
     {
-        return self::hint(self::imageKb()).' · JPG, PNG, WebP or AVIF';
+        return self::hint(self::imageKb()).' · JPG, PNG, WebP, AVIF or JPEG XL';
     }
 }

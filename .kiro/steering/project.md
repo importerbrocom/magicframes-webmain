@@ -103,6 +103,8 @@ Kerala wedding and engagement photography studio site (magicframes.co.in). Live 
 
 - Gallery category edit page has a "Photos" relation manager (`GalleryCategories/RelationManagers/ImagesRelationManager`): grid of all photos (all on one page, count in the tab badge + heading), drag reorder (`sort_order`), view / edit / delete one, bulk delete / feature / hide / show, Upload more.
 
+- JPEG XL: `image/jxl` accepted on every image upload; a global `FileUpload::configureUsing` (AppServiceProvider) converts .jxl to JPEG q95 right after upload via `App\Support\JpegXl` (Imagick with JXL, or djxl/magick/vips CLI); without a converter the .jxl is kept as uploaded.
+
 ## mPanel server (magicframes.co.in, live since Dec 2026)
 - No crontab in the website container. Scheduled jobs run via `GET /cron/run?key=CRON_KEY` (`Web\CronController`, same jobs as `routes/console.php`, cache-locked intervals) opened every 5 min by an external pinger (cron-job.org).
 

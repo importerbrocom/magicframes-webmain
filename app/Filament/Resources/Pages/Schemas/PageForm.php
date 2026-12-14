@@ -23,7 +23,7 @@ use Illuminate\Support\Str;
 
 class PageForm
 {
-    private const IMG = ['image/jpeg', 'image/png', 'image/webp', 'image/avif'];
+    private const IMG = ['image/jpeg', 'image/png', 'image/webp', 'image/avif', 'image/jxl'];
 
     public static function configure(Schema $schema): Schema
     {
