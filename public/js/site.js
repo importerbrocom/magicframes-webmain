@@ -185,17 +185,6 @@
     update();
   });
 
-  /* ---------- Instagram grid: "Load More" shows the next posts (already on the page) ---------- */
-  $$('[data-ig-more]').forEach(btn => {
-    const grid = btn.closest('.ig-feed').querySelector('[data-ig-grid]');
-    const step = +grid.dataset.step || 12;
-    btn.addEventListener('click', () => {
-      const hidden = $$('.ig-feed__tile[hidden]', grid);
-      hidden.slice(0, step).forEach(t => t.removeAttribute('hidden'));
-      if (hidden.length <= step) btn.remove();
-    });
-  });
-
   /* ---------- Section title word reveal ---------- */
   if (!reduceMotion && 'IntersectionObserver' in window) {
     const titles = $$('.section-title, .quote__title').filter(t => !t.closest('.hero') && !t.querySelector('*'));

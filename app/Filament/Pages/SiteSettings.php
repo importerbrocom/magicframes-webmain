@@ -31,7 +31,7 @@ class SiteSettings extends SettingsPage
     public const KEYS = [
         'site.name', 'site.tagline', 'site.effects', 'gallery.shuffle', 'videos.shuffle', 'footer.about', 'footer.copyright',
         'contact.phone', 'contact.whatsapp', 'contact.email', 'contact.address', 'contact.hours', 'contact.map_embed_url',
-        'instagram.limit', 'instagram.account_id', 'google.maps_url', 'google.min_stars', 'google.show_manual', 'social.instagram', 'social.facebook', 'social.youtube', 'social.pinterest',
+        'instagram.account_id', 'google.maps_url', 'google.min_stars', 'google.show_manual', 'social.instagram', 'social.facebook', 'social.youtube', 'social.pinterest',
         'seo.default_description', 'seo.default_og_image',
     ];
 
@@ -91,9 +91,7 @@ class SiteSettings extends SettingsPage
                     ->maxLength(30)->rule('nullable')->rule('regex:/^\d{5,30}$/')->placeholder('e.g. 17841405012112577')
                     ->helperText('The long number shown under your Instagram account name in the Meta app (Generate access tokens). Leave empty for normal Instagram Login tokens.')
                     ->columnSpanFull(),
-                Select::make('instagram.limit')->label('Posts shown at first (3 per row)')->native(false)->selectablePlaceholder(false)
-                    ->options(['6' => '6 (2 rows)', '9' => '9 (3 rows)', '12' => '12 (4 rows)', '15' => '15 (5 rows)', '18' => '18 (6 rows)'])
-                    ->helperText('"Load More" shows the next ones (up to '.InstagramFeed::FETCH.' latest posts).'),
+                \Filament\Schemas\Components\Text::make('The home page shows the 12 latest posts (4 rows of 3).'),
                 Toggle::make('instagram_disconnect')->label('Disconnect Instagram (remove the saved token and the feed)')->inline(false),
             ]),
             Section::make('Google reviews (testimonials slider on the home page)')->columns(2)->collapsed(fn () => ! app(GoogleReviews::class)->connected())->schema([
@@ -127,7 +125,6 @@ class SiteSettings extends SettingsPage
         foreach (self::KEYS as $key) {
             data_set($out, $key, $values[$key] ?? null);
         }
-        data_set($out, 'instagram.limit', (string) InstagramFeed::normalLimit($values['instagram.limit'] ?? 12));
         data_set($out, 'google.min_stars', $values['google.min_stars'] ?? '4');
         data_set($out, 'google.show_manual', ($values['google.show_manual'] ?? '0') === '1');
         data_set($out, 'site.effects', ($values['site.effects'] ?? null) === '0' ? '0' : '1');

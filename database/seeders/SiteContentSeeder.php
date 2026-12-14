@@ -57,7 +57,7 @@ class SiteContentSeeder extends Seeder
         if (NavigationMenu::count() === 0) {
             $nav = [
                 'header_left' => [['About', '/about'], ['Portfolio', '/portfolio'], ['Films', '/films']],
-                'header_right' => [['Discover', '#'], ['Shop', '/shop'], ['Contact', '/contact']],
+                'header_right' => [['The Journey', '#'], ['Shop', '/shop'], ['Contact', '/contact']],
                 'mobile_only' => [['Services', '/services']],
                 'footer' => [['Our Story', '/about'], ['Services', '/services'], ['Portfolio', '/portfolio'], ['Blog', '/blog'], ['Videos', '/videos']],
             ];
@@ -66,7 +66,7 @@ class SiteContentSeeder extends Seeder
                     NavigationMenu::create(['location' => $location, 'label' => $label, 'url' => $url, 'sort_order' => $i]);
                 }
             }
-            $discover = NavigationMenu::where('location', 'header_right')->where('label', 'Discover')->first();
+            $discover = NavigationMenu::where('location', 'header_right')->where('label', 'The Journey')->first();
             foreach ([['Blog', '/blog'], ['Testimonials', '/testimonials'], ['Learn More', '/learn-more']] as $i => [$label, $url]) {
                 NavigationMenu::create(['location' => 'header_right', 'parent_id' => $discover->id, 'label' => $label, 'url' => $url, 'sort_order' => $i]);
             }

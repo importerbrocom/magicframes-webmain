@@ -32,11 +32,11 @@ class NavPagesDec2026Test extends TestCase
         $header = $m[0];
         $this->assertStringNotContainsString('class="nav__link">Home</a>', $header);
         $this->assertStringContainsString('href="/films" class="nav__link">Films</a>', $header);
-        $this->assertMatchesRegularExpression('~<li class="nav__drop"><button type="button" class="nav__link nav__drop-btn" aria-expanded="false" aria-haspopup="true">Discover~', $header);
+        $this->assertMatchesRegularExpression('~<li class="nav__drop"><button type="button" class="nav__link nav__drop-btn" aria-expanded="false" aria-haspopup="true">The Journey~', $header);
         foreach (['/blog">Blog', '/testimonials">Testimonials', '/learn-more">Learn More'] as $sub) {
             $this->assertStringContainsString('href="'.$sub, str_replace(' class="nav__sub-link"', '', $header));
         }
-        $this->assertStringContainsString('mobile-menu__label">Discover', $html, 'grouped in the phone menu');
+        $this->assertStringContainsString('mobile-menu__label">The Journey', $html, 'grouped in the phone menu');
         $this->get('/blog')->assertOk()->assertSee('nav__drop-btn active', false);
     }
 
@@ -51,10 +51,11 @@ class NavPagesDec2026Test extends TestCase
         \Illuminate\Support\Facades\Schema::table('navigation_menus', fn ($t) => $t->dropConstrainedForeignId('parent_id'));
         \Illuminate\Support\Facades\Schema::table('testimonials', fn ($t) => $t->dropColumn('feature_photo_path'));
         $m->up();
+        (require database_path('migrations/2026_12_17_000000_rename_discover_menu_to_the_journey.php'))->up();
 
         $menus = $this->getJson('/api/v1/site')->json('data.menus');
         $this->assertSame(['About', 'Portfolio', 'Films'], collect($menus['left'])->pluck('label')->all());
-        $this->assertSame(['Discover', 'Services', 'Contact'], collect($menus['right'])->pluck('label')->all());
+        $this->assertSame(['The Journey', 'Services', 'Contact'], collect($menus['right'])->pluck('label')->all());
         $this->assertSame(['Blog', 'Testimonials', 'Learn More'], collect($menus['right'][0]['children'])->pluck('label')->all());
         $this->assertFalse(NavigationMenu::where('label', 'Home')->value('is_visible'), 'Home only hidden');
     }

@@ -132,7 +132,10 @@ class InstagramFeed
 
     /** @return list<array{image:string,permalink:string,caption:string,video:bool}> */
     /** How many posts are fetched (and kept on the server) for the grid and its "Load More". */
-    public const FETCH = 36;
+    public const FETCH = 24;
+
+    /** Posts on the home page: 4 rows of 3. */
+    public const SHOWN = 12;
 
     public function posts(): array
     {

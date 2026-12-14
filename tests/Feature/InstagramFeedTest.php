@@ -67,20 +67,13 @@ class InstagramFeedTest extends TestCase
         Http::assertSent(fn ($r) => str_contains($r->url(), '/me/media') && str_contains($r->url(), 'limit='.InstagramFeed::FETCH) && str_contains($r->url(), 'username'));
 
         $html = $this->get('/')->assertOk()->getContent();
-        $this->assertSame(20, substr_count($html, 'class="ig-feed__tile"'));
-        $this->assertSame(8, preg_match_all('~class="ig-feed__tile"[^>]*?\shidden[\s>]~', $html), '12 shown, 8 behind Load More');
-        $this->assertStringContainsString('class="ig-feed__name"', $html);
+        $this->assertSame(12, substr_count($html, 'class="ig-feed__tile"'), '4 rows of 3 only');
+        $this->assertSame(0, preg_match_all('~class="ig-feed__tile"[^>]*?\shidden[\s>]~', $html), 'nothing hidden behind a button');
         $this->assertStringContainsString('>magicframes.co.in</a>', $html);
-        $this->assertStringContainsString('data-ig-more>Load More</button>', $html);
+        $this->assertStringNotContainsString('Load More', $html);
         $this->assertStringContainsString('Follow On Instagram', $html);
         $this->assertStringContainsString('fa-regular fa-clone', $html, 'album badge');
         $this->assertStringContainsString('fa-solid fa-play', $html, 'video badge');
-        $this->assertStringNotContainsString('data-carousel', $html, 'old carousel gone');
-
-        Setting::setMany(['instagram.limit' => '24']);   // older setting: becomes 18 (the most shown at first)
-        $html = $this->get('/')->getContent();
-        $this->assertSame(2, preg_match_all('~class="ig-feed__tile"[^>]*?\shidden[\s>]~', $html));
-
     }
 
     public function test_unified_login_system_user_token_reads_graph_facebook_with_account_id(): void

@@ -153,7 +153,9 @@ class SiteData
             'menus' => [
                 'left' => $items('header_left'),
                 'right' => $items('header_right'),
-                'mobile' => array_merge($items('header_left'), $items('header_right'), $items('mobile_only')),
+                // 3-bar menu: header links + "mobile only" links, each address once
+                'mobile' => collect(array_merge($items('header_left'), $items('header_right'), $items('mobile_only')))
+                    ->unique(fn ($m) => $m['children'] ? 'group:'.$m['label'] : rtrim($m['url'], '/'))->values()->all(),
                 'footer' => $items('footer'),
             ],
             'footer' => [

@@ -677,10 +677,17 @@ a.service:hover .service__more i{transform:translateX(5px)}
 .nav__sub-link{display:block;padding:.6rem 1.3rem;font-size:.74rem;letter-spacing:1.4px;text-transform:uppercase;color:var(--ink);white-space:nowrap;transition:color .2s,background .2s}
 .nav__sub-link:hover,.nav__sub-link:focus-visible,.nav__sub-link.active{color:var(--rose-dark);background:rgba(201,154,134,.08)}
 .header--transparent:not(.scrolled) .nav__drop-btn{color:#fff}
-.mobile-menu__group{display:flex;flex-direction:column;align-items:center;gap:.6rem}
-.mobile-menu__label{font-size:.72rem;letter-spacing:3px;text-transform:uppercase;color:var(--rose-dark)}
-.mobile-menu__group ul{gap:.6rem!important}
-.mobile-menu__group a{font-size:1.5rem!important}
+/* 3-bar menu page: fits the screen (scrolls if needed), even spacing, "The Journey" links grouped */
+.mobile-menu{overflow-y:auto;justify-content:flex-start;padding:clamp(4.5rem,10vh,6.5rem) 1.5rem calc(2.5rem + env(safe-area-inset-bottom))}
+.mobile-menu>ul{margin-block:auto;gap:clamp(.15rem,.9vh,.5rem);flex-direction:column!important;flex-wrap:nowrap!important;width:min(420px,100%)}
+.mobile-menu>ul>li>a{display:block;padding:clamp(.3rem,1vh,.55rem) 1rem;font-size:clamp(1.45rem,3.4vh,1.95rem);line-height:1.2}
+.mobile-menu a.active{color:var(--rose-dark)}
+.mobile-menu__group{display:flex;flex-direction:column;align-items:center;gap:.3rem;margin:clamp(.4rem,1.4vh,.9rem) auto;padding:clamp(.6rem,1.6vh,1rem) 0;
+  border-top:1px solid var(--line);border-bottom:1px solid var(--line);width:min(300px,100%)}
+.mobile-menu__label{font-size:.7rem;letter-spacing:3px;text-transform:uppercase;color:var(--rose-dark);margin-bottom:.15rem}
+.mobile-menu__group ul{gap:.1rem!important;flex-direction:column!important}
+.mobile-menu__group a{display:block;padding:.25rem 1rem;font-size:clamp(1.15rem,2.6vh,1.4rem)!important;line-height:1.25}
+.mobile-menu__social{margin-top:clamp(1rem,3vh,1.8rem);flex:none}
 
 /* ---------- Home: Instagram grid ---------- */
 .ig-feed{padding-top:4.5rem}
