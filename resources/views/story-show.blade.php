@@ -1,31 +1,37 @@
 @extends('layouts.app')
 @section('content')
-  {{-- one wedding / event: cover with its name on the left (stays in view), all of its photos in two columns on the right. Photos only, no videos. --}}
-  <article class="ev-split">
-    <aside class="ev-split__side">
-      <div class="ev-split__sticky">
-        <figure class="ev-split__cover">
-          <img src="{{ img_url($cover, 1920) }}" alt="{{ $event->title }}" />
-          <figcaption class="ev-split__cap">
-            <span class="ev-split__label">{{ str_replace('-', ' ', $category->name) }}</span>
-            <h1 class="ev-split__title">{{ $event->title }}</h1>
-            @if($event->location || $event->event_date)<span class="ev-split__meta">{{ collect([$event->location, $event->event_date?->format('d M Y')])->filter()->implode(' · ') }}</span>@endif
-          </figcaption>
-        </figure>
-        @if(filled($event->intro))<div class="prose ev-split__intro">{!! rich($event->intro) !!}</div>@endif
-        <a class="ev-split__back" href="/portfolio/{{ $category->slug }}">← All {{ str_replace('-', ' ', $category->name) }} stories</a>
-      </div>
-    </aside>
+  @php $name = str_replace('-', ' ', $category->name); @endphp
+  {{-- one wedding / event (editorial layout): label, big title, large photo, text, the event's own photos in rows, Read More. Photos only, no videos. --}}
+  <article class="story-page">
+    <div class="container story-page__wrap">
+      <nav class="story-page__crumbs" aria-label="Breadcrumb"><a href="/portfolio">Portfolio</a><span>/</span><a href="/portfolio/{{ $category->slug }}">{{ $name }}</a></nav>
+      <span class="story-page__label">{{ $name }}</span>
+      <h1 class="story-page__title">{{ $event->title }}</h1>
+      @if($event->location || $event->event_date)<p class="story-page__meta">{{ collect([$event->location, $event->event_date?->format('d M Y')])->filter()->implode(' · ') }}</p>@endif
+      @if($cover)<figure class="story-page__cover"><img src="{{ img_url($cover, 2560) }}" alt="{{ $event->title }}" /></figure>@endif
+      @if(filled($event->intro))<div class="prose story-page__intro">{!! rich($event->intro) !!}</div>@endif
 
-    <div class="ev-split__photos" id="gallery" data-gallery data-page="1" data-last="1">
-      @foreach($photos as $img)
-        <a class="ev-photo" href="{{ $img['large_url'] }}" data-lightbox data-full="{{ $img['large_url'] }}" data-title="{{ $img['title'] }}" data-caption="{{ $img['caption'] }}"
-           @if($img['width'] && $img['height']) style="aspect-ratio:{{ $img['width'] }}/{{ $img['height'] }}" @endif>
-          <img src="{{ $img['thumb_url'] }}" @if($img['srcset']) srcset="{{ $img['srcset'] }}" sizes="(max-width:760px) 50vw, 25vw" @endif
-               alt="{{ $img['alt'] ?: ($img['title'] ?: 'Photograph') }}" loading="lazy" decoding="async" @if($img['width']) width="{{ $img['width'] }}" height="{{ $img['height'] }}" @endif />
-        </a>
-      @endforeach
+      @include('partials.story-rows', ['photos' => $photos])
+
+      <p class="fn-page__explore"><a href="/portfolio/{{ $category->slug }}">Explore Our {{ $name }} Stories</a></p>
     </div>
+
+    @if($more)
+    <section class="section story-more fn-page">
+      <div class="container story-page__wrap">
+        <h2 class="story-more__title">Read More</h2>
+        <div class="st-list st-list--three">
+          @foreach($more as $e)
+            <a class="st-card st-card--box" href="{{ $e['url'] }}">
+              <span class="st-card__media">@if($e['cover'])<img src="{{ img_url($e['cover'], 1280) }}" alt="{{ $e['title'] }}" loading="lazy" decoding="async" />@endif</span>
+              <span class="st-card__title">{{ $e['title'] }}</span>
+              <span class="st-card__btn">Read More</span>
+            </a>
+          @endforeach
+        </div>
+      </div>
+    </section>
+    @endif
   </article>
 @endsection
 @push('scripts')<script src="{{ asset('js/media.js') }}?v={{ filemtime(public_path('js/media.js')) }}" defer></script>@endpush

@@ -79,11 +79,8 @@ class StoryController extends Controller
         }
         $site = SiteData::site();
 
-        // photo rows on the function page: featured photos first, then the newest
-        $photos = GalleryImageResource::collection($cat->publishedImages()->where(fn ($q) => $q->whereNull('gallery_event_id')->orWhereHas('event', fn ($e) => $e->where('is_published', true)))->reorder()->orderByDesc('is_featured')->orderBy('sort_order')->orderByDesc('id')->limit(15)->get())->resolve();
-
         return view('stories-category', [
-            'site' => $site, 'category' => $cat, 'events' => $events, 'photos' => $photos,
+            'site' => $site, 'category' => $cat, 'events' => $events,
             'cover' => $cat->cover_path ? $cat->cover_url : ($events[0]['cover'] ?? null),
             'seo' => ['title' => $cat->name.' — '.$site['name'], 'description' => $cat->description, 'canonical' => url('/portfolio/'.$cat->slug), 'og_image' => $events[0]['cover'] ?? null],
             'bodyClass' => 'page-portfolio',
@@ -101,7 +98,7 @@ class StoryController extends Controller
 
         return view('story-show', [
             'site' => $site, 'category' => $cat, 'event' => $ev, 'photos' => $photos,
-            'cover' => $ev->coverUrl(),
+            'cover' => $ev->coverUrl(), 'more' => $this->cards($cat, $ev->id, 3),
             'seo' => [
                 'title' => ($ev->meta_title ?: $ev->title).' — '.$site['name'],
                 'description' => $ev->meta_description ?: Str::limit(trim(strip_tags((string) $ev->intro)), 160) ?: $cat->name.' story by '.$site['name'],

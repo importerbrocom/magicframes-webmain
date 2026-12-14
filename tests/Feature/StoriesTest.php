@@ -77,19 +77,19 @@ class StoriesTest extends TestCase
         foreach (['Riya & Sam', 'Empty one', 'Draft one'] as $no) {
             $this->assertStringNotContainsString(e($no), $html, $no);
         }
-        // editorial layout: label, big title, photo rows, then the weddings as Read More cards
-        $this->assertStringContainsString('<h1 class="story-page__title">Wedding</h1>', $html);
-        $this->assertGreaterThan(0, substr_count($html, 'class="story-photo"'));
-        $this->assertSame(2, substr_count($html, 'class="st-card st-card--box"'));
-        $this->assertStringContainsString('Read More', $html);
+        // split layout: cover and name left, every wedding right as photo + title
+        $this->assertStringContainsString('<h1 class="ev-split__title">Wedding</h1>', $html);
+        $this->assertSame(2, substr_count($html, 'class="fn-story"'));
 
         // 3. one wedding: its title and only its own photos, no videos
         $vc = VideoCategory::create(['name' => 'Wedding', 'is_published' => true]);
         Video::create(['video_category_id' => $vc->id, 'title' => 'Some film', 'video_url' => 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', 'is_published' => true]);
         $html = $this->get('/portfolio/wedding/anu-rahul-kochi')->assertOk()->getContent();
-        $this->assertStringContainsString('<h1 class="ev-split__title">Anu &amp; Rahul | Kochi</h1>', $html);
+        $this->assertStringContainsString('<h1 class="story-page__title">Anu &amp; Rahul | Kochi</h1>', $html);
         $this->assertStringContainsString('A monsoon wedding.', $html);
-        $this->assertSame(5, substr_count($html, 'class="ev-photo"'));
+        $this->assertSame(5, substr_count($html, 'class="story-photo"'));
+        $this->assertStringContainsString('Read More', $html);
+        $this->assertStringContainsString('href="/portfolio/wedding/meera-arjun"', $html);
         for ($i = 1; $i <= 5; $i++) {
             $this->assertStringContainsString('Anu &amp; Rahul | Kochi photo '.$i, $html);
         }
@@ -126,7 +126,7 @@ class StoriesTest extends TestCase
         Livewire::test(ListGalleryImages::class)->selectTableRecords([$old->id])
             ->callAction(TestAction::make('story')->table()->bulk(), ['gallery_event_id' => $ev->id]);
         $this->assertSame($ev->id, $old->fresh()->gallery_event_id);
-        $this->assertSame(3, substr_count($this->get('/portfolio/engagement/akhila-arjun')->assertOk()->getContent(), 'class="ev-photo"'));
+        $this->assertSame(3, substr_count($this->get('/portfolio/engagement/akhila-arjun')->assertOk()->getContent(), 'class="story-photo"'));
 
         // moving a photo to another category takes it out of the story
         $old->fresh()->update(['gallery_category_id' => $this->wedding->id]);
@@ -163,7 +163,7 @@ class StoriesTest extends TestCase
         $this->assertSame('Written by the client', $own->fresh()->description, 'texts written by the client stay');
 
         $html = $this->get('/portfolio/engagement-photography')->assertOk()->getContent();
-        $this->assertStringContainsString('<h1 class="story-page__title">Engagement Photography</h1>', $html);
+        $this->assertStringContainsString('<h1 class="ev-split__title">Engagement Photography</h1>', $html);
         $this->assertStringContainsString('href="/portfolio/engagement-photography/nupur-pratham"', $html);
         $this->get('/portfolio/engagement-photography/nupur-pratham')->assertOk()->assertSee('Among Ancient Temple Pillars');
 
@@ -189,7 +189,7 @@ class StoriesTest extends TestCase
         $this->assertSame(3, $ev->images()->count());
         $this->assertSame([1, 2, 3], $ev->images()->pluck('sort_order')->all());
         $this->assertSame(3, $this->wedding->images()->count());
-        $this->assertSame(3, substr_count($this->get('/portfolio/wedding/anu-rahul')->assertOk()->getContent(), 'class="ev-photo"'));
+        $this->assertSame(3, substr_count($this->get('/portfolio/wedding/anu-rahul')->assertOk()->getContent(), 'class="story-photo"'));
         $this->assertStringContainsString('href="/portfolio/wedding/anu-rahul">Anu &amp; Rahul</a>', $this->get('/portfolio')->getContent());
 
         // no names and no title: the title is required
