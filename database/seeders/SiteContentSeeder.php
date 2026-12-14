@@ -38,6 +38,8 @@ class SiteContentSeeder extends Seeder
             ['blog', 'Blog', 'blog', true, 'Stories & Ideas', 'Journal', null],
             ['contact', 'Contact Us', 'contact', true, 'Say Hello', 'Contact', 'Get in touch with Magic Frames to plan your celebration.'],
             ['shop', 'Shop', 'shop', true, 'Shop', 'Shop', null],
+            ['testimonials', 'Testimonials', 'testimonials', true, 'Kind Words', 'Testimonials', null],
+            ['learn-more', 'Learn More', 'learn_more', true, 'Discover', 'Learn More', null],
             // Legal pages stay unpublished until the studio supplies real text.
             ['privacy-policy', 'Privacy Policy', 'default', false, 'Legal', 'Privacy Policy', null],
             ['terms-and-conditions', 'Terms and Conditions', 'default', false, 'Legal', 'Terms and Conditions', null],
@@ -54,8 +56,8 @@ class SiteContentSeeder extends Seeder
 
         if (NavigationMenu::count() === 0) {
             $nav = [
-                'header_left' => [['Home', '/'], ['About', '/about'], ['Portfolio', '/portfolio']],
-                'header_right' => [['Blog', '/blog'], ['Shop', '/shop'], ['Contact', '/contact']],
+                'header_left' => [['About', '/about'], ['Portfolio', '/portfolio'], ['Films', '/films']],
+                'header_right' => [['Discover', '#'], ['Shop', '/shop'], ['Contact', '/contact']],
                 'mobile_only' => [['Services', '/services']],
                 'footer' => [['Our Story', '/about'], ['Services', '/services'], ['Portfolio', '/portfolio'], ['Blog', '/blog'], ['Videos', '/videos']],
             ];
@@ -63,6 +65,10 @@ class SiteContentSeeder extends Seeder
                 foreach ($items as $i => [$label, $url]) {
                     NavigationMenu::create(['location' => $location, 'label' => $label, 'url' => $url, 'sort_order' => $i]);
                 }
+            }
+            $discover = NavigationMenu::where('location', 'header_right')->where('label', 'Discover')->first();
+            foreach ([['Blog', '/blog'], ['Testimonials', '/testimonials'], ['Learn More', '/learn-more']] as $i => [$label, $url]) {
+                NavigationMenu::create(['location' => 'header_right', 'parent_id' => $discover->id, 'label' => $label, 'url' => $url, 'sort_order' => $i]);
             }
         }
 

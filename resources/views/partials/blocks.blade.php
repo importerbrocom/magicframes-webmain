@@ -41,25 +41,42 @@
       @break
     @case('team')
       @if($b['members'])
+      {{-- Photo and description side by side; they swap sides for every other person --}}
       <section class="section block block--team"><div class="container">
-        <div class="section-head center" data-reveal="up">
-          <span class="section-label">{{ $b['label'] ?: 'The people behind the lens' }}</span>
-          <h2 class="section-title">{{ $b['heading'] ?: 'Our Team' }}</h2>
-          @if(filled($b['body']))<div class="prose section-lead">{!! rich($b['body']) !!}</div>@endif
+        <div class="team__head" data-reveal="up">
+          <span class="team__eyebrow">{{ $b['label'] ?: 'Our Team' }}</span>
+          <h2 class="team__title">{{ $b['heading'] ?: 'The people behind the lens' }}</h2>
+          @if(filled($b['body']))<div class="prose team__intro">{!! rich($b['body']) !!}</div>@endif
         </div>
-        <div class="team__grid">
+        <div class="team__rows">
           @foreach($b['members'] as $i => $m)
-            <article class="team__card" data-reveal="up" style="--d:{{ ($i % 4) * 0.1 }}s">
-              <div class="team__photo">
-                @if($m['photo_url'])<img src="{{ img_url($m['photo_url'], 640) }}" alt="{{ $m['name'] }}" loading="lazy" decoding="async" />
+            <article class="team__row{{ $i % 2 ? ' team__row--flip' : '' }}" data-reveal="up">
+              <div class="team__media">
+                @if($m['photo_url'])<img src="{{ img_url($m['photo_url'], 1280) }}" alt="{{ $m['name'] }}" loading="lazy" decoding="async" />
                 @else<span class="team__initials" aria-hidden="true">{{ collect(preg_split('/\s+/', trim($m['name'])))->filter()->take(2)->map(fn ($w) => mb_strtoupper(mb_substr($w, 0, 1)))->implode('') }}</span>@endif
               </div>
-              <h3 class="team__name">{{ $m['name'] }}</h3>
-              @if($m['position'])<p class="team__role">{{ $m['position'] }}</p>@endif
+              <div class="team__text">
+                <h3 class="team__name">{{ $m['name'] }}</h3>
+                @if($m['position'])<p class="team__role">{{ $m['position'] }}</p>@endif
+                @if(filled($m['bio'] ?? null))<div class="team__bio">{!! paragraphs($m['bio']) !!}</div>@endif
+              </div>
             </article>
           @endforeach
         </div>
       </div></section>
+      @endif
+      @break
+    @case('band')
+      @if($b['image_url'])
+      <section class="lm-band">
+        <img class="lm-band__img" src="{{ img_url($b['image_url'], 2560) }}" alt="{{ $b['image_alt'] }}" loading="lazy" decoding="async" />
+        <div class="lm-band__shade" aria-hidden="true"></div>
+        <div class="container lm-band__text" data-reveal="up">
+          @if($b['heading'])<h2 class="lm-band__title">{{ $b['heading'] }}</h2>@endif
+          @if(filled($b['body']))<div class="lm-band__body">{!! rich($b['body']) !!}</div>@endif
+          @if($b['button_label'] && $b['button_url'])<a href="{{ $b['button_url'] }}" class="lm-band__link">{{ $b['button_label'] }} <i class="fa-solid fa-arrow-right-long" aria-hidden="true"></i></a>@endif
+        </div>
+      </section>
       @endif
       @break
   @endswitch

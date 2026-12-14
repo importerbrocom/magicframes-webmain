@@ -36,6 +36,9 @@ if (! function_exists('paragraphs')) {
 if (! function_exists('nav_active')) {
     function nav_active(string $url): bool
     {
+        if ($url === '#' || $url === '') {
+            return false;
+        }
         $path = '/'.ltrim((string) parse_url($url, PHP_URL_PATH), '/');
         $current = '/'.ltrim(request()->path(), '/');
 

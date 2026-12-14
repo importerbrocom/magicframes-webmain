@@ -113,7 +113,7 @@ class SiteContentTest extends TestCase
         $api = fn () => $this->getJson('/api/v1/site')->json('data');
 
         $this->assertSame('/contact', $api()['header']['cta']['url']);
-        $this->assertSame(['Home', 'About', 'Portfolio'], collect($api()['menus']['left'])->pluck('label')->all());
+        $this->assertSame(['About', 'Portfolio', 'Films'], collect($api()['menus']['left'])->pluck('label')->all());
 
         Livewire::test(HeaderSettings::class)
             ->fillForm([
@@ -359,7 +359,7 @@ class SiteContentTest extends TestCase
             $this->assertSame($first, $second);
             $this->assertStringNotContainsString('__PHP_Incomplete_Class', json_encode($second));
         }
-        $this->assertSame('Home', $this->getJson('/api/v1/site')->json('data.menus.left.0.label'));
+        $this->assertSame('About', $this->getJson('/api/v1/site')->json('data.menus.left.0.label'));
     }
 
     public function test_admin_can_switch_motion_effects_off_and_on(): void

@@ -62,12 +62,12 @@ class PageForm
                             Toggle::make('is_visible')->label('Visible')->default(true)->inline(false),
                             TextInput::make('label')->maxLength(60)->label('Small script label')->visible(fn (Get $g) => in_array($g('type'), ['text', 'image_text', 'cta', 'video', 'team'], true)),
                             TextInput::make('heading')->maxLength(160)->visible(fn (Get $g) => $g('type') !== 'image'),
-                            RichEditor::make('body')->columnSpanFull()->visible(fn (Get $g) => in_array($g('type'), ['text', 'image_text', 'cta', 'video', 'team'], true)),
+                            RichEditor::make('body')->columnSpanFull()->visible(fn (Get $g) => in_array($g('type'), ['text', 'image_text', 'cta', 'video', 'team', 'band'], true)),
                             FileUpload::make('image_path')->label('Image')->image()->disk('public')->directory('pages')->visibility('public')
                                 ->acceptedFileTypes(self::IMG)->maxSize(\App\Support\Media::imageKb())->hint(\App\Support\Media::imageHint())
-                                ->visible(fn (Get $g) => in_array($g('type'), ['image_text', 'image', 'cta'], true))
-                                ->required(fn (Get $g) => in_array($g('type'), ['image_text', 'image'], true)),
-                            TextInput::make('image_alt')->maxLength(200)->label('Image description (alt text)')->visible(fn (Get $g) => in_array($g('type'), ['image_text', 'image'], true)),
+                                ->visible(fn (Get $g) => in_array($g('type'), ['image_text', 'image', 'cta', 'band'], true))
+                                ->required(fn (Get $g) => in_array($g('type'), ['image_text', 'image', 'band'], true)),
+                            TextInput::make('image_alt')->maxLength(200)->label('Image description (alt text)')->visible(fn (Get $g) => in_array($g('type'), ['image_text', 'image', 'band'], true)),
                             Toggle::make('image_right')->label('Image on the right')->inline(false)->visible(fn (Get $g) => $g('type') === 'image_text'),
                             TextInput::make('video_url')->url()->label('YouTube or Vimeo URL')->maxLength(255)
                                 ->visible(fn (Get $g) => $g('type') === 'video')->required(fn (Get $g) => $g('type') === 'video')
@@ -83,13 +83,15 @@ class PageForm
                                 ->schema([
                                     TextInput::make('name')->label('Name')->required()->maxLength(80),
                                     TextInput::make('position')->label('Position')->maxLength(80)->placeholder('e.g. Lead photographer'),
-                                    FileUpload::make('photo')->label('Photo (optional)')->image()->avatar()->disk('public')->directory('pages/team')->visibility('public')
+                                    FileUpload::make('photo')->label('Photo (optional)')->image()->disk('public')->directory('pages/team')->visibility('public')
                                         ->acceptedFileTypes(self::IMG)->maxSize(\App\Support\Media::imageKb())->hint(\App\Support\Media::imageHint())
-                                        ->helperText('Square photos look best. Without a photo the initials are shown.'),
+                                        ->helperText('Landscape photos look best (shown wide, next to the description). Without a photo the initials are shown.'),
+                                    Textarea::make('bio')->label('About this person')->rows(4)->maxLength(2000)
+                                        ->helperText('Shown next to the photo; photo and text swap sides for every other person.'),
                                 ])
                                 ->helperText('Add as many people as you like; drag to change the order.'),
-                            TextInput::make('button_label')->maxLength(40)->visible(fn (Get $g) => in_array($g('type'), ['text', 'image_text', 'cta'], true)),
-                            TextInput::make('button_url')->maxLength(255)->placeholder('/contact')->visible(fn (Get $g) => in_array($g('type'), ['text', 'image_text', 'cta'], true)),
+                            TextInput::make('button_label')->maxLength(40)->visible(fn (Get $g) => in_array($g('type'), ['text', 'image_text', 'cta', 'band'], true)),
+                            TextInput::make('button_url')->maxLength(255)->placeholder('/contact')->visible(fn (Get $g) => in_array($g('type'), ['text', 'image_text', 'cta', 'band'], true)),
                         ])->columns(2),
                 ]),
                 Tab::make('SEO')->schema([

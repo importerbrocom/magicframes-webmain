@@ -120,9 +120,17 @@ class SiteData
     {
         $header = Header::current();
         $menus = NavigationMenu::visible()->with('page')->get()->groupBy('location');
+        $shown = fn ($m) => ! $m->page_id || ($m->page && $m->page->is_published);
+        $one = fn ($m) => ['label' => $m->label, 'url' => $m->href, 'new_tab' => $m->open_in_new_tab];
+        // top-level items; a dropdown carries its visible sub-items in 'children'
         $items = fn (string $loc) => ($menus[$loc] ?? collect())
-            ->filter(fn ($m) => ! $m->page_id || ($m->page && $m->page->is_published))
-            ->map(fn ($m) => ['label' => $m->label, 'url' => $m->href, 'new_tab' => $m->open_in_new_tab])->values()->all();
+            ->filter(fn ($m) => ! $m->parent_id && $shown($m))
+            ->map(function ($m) use ($menus, $loc, $shown, $one) {
+                $kids = ($menus[$loc] ?? collect())->where('parent_id', $m->id)->filter($shown)->map($one)->values()->all();
+
+                return $one($m) + ['children' => $kids];
+            })
+            ->filter(fn ($m) => $m['children'] || $m['url'] !== '#')->values()->all();
 
         $social = collect(['instagram', 'facebook', 'youtube', 'pinterest'])
             ->mapWithKeys(fn ($k) => [$k => Setting::get("social.$k")])->filter()->all();

@@ -25,7 +25,7 @@ class VideoController extends Controller
             'site' => SiteData::site(), 'page' => $page, 'categories' => $categories, 'active' => $active,
             'videos' => $videos['data'], 'meta' => $videos['meta'],
             'play' => preg_match('/^[a-z0-9-]+$/', (string) $request->query('play')) ? $request->query('play') : null,
-            'seo' => $this->seoFrom($page['seo'], url('/videos')), 'bodyClass' => 'page-videos',
+            'seo' => $this->seoFrom($page['seo'], url('/'.($request->is('films') ? 'films' : 'videos'))), 'bodyClass' => 'page-videos',
         ]);
     }
 }

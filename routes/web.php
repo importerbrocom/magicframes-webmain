@@ -23,6 +23,8 @@ Route::get('/gallery', [GalleryController::class, 'index'])->name('gallery');
 Route::get('/gallery/{slug}', [GalleryController::class, 'show'])->where('slug', '[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*')->name('gallery.show');
 Route::get('/services/{slug}', [ServiceController::class, 'show'])->where('slug', $slug)->name('services.show');
 Route::get('/videos', [VideoController::class, 'index'])->name('videos');
+// "Films" in the menu: the same videos page
+Route::get('/films', [VideoController::class, 'index'])->name('films');
 Route::get('/blog', [BlogController::class, 'index'])->name('blog');
 Route::get('/blog/{slug}', [BlogController::class, 'show'])->where('slug', $slug)->name('blog.show');
 

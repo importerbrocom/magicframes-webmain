@@ -297,7 +297,7 @@
 
   const videoBox = $('[data-videos]');
   if (videoBox) {
-    paged(videoBox, videoHtml, '/videos');
+    paged(videoBox, videoHtml, location.pathname.startsWith('/films') ? '/films' : '/videos');
     videoBox.addEventListener('click', e => {
       const a = e.target.closest('a[data-video]');
       if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;

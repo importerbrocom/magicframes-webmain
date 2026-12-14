@@ -15,6 +15,7 @@ class TestimonialResource extends JsonResource
             'client_name' => $this->client_name,
             'client_role' => $this->client_role,
             'photo_url' => $this->photo_url,
+            'feature_photo_url' => $this->feature_photo_url,
             'rating' => $this->rating,
             'body' => $this->body,
             'source' => $this->source ?? 'manual',

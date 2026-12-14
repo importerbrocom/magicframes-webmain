@@ -31,6 +31,10 @@ Sign in at **`/admin`**. Everything visitors see is controlled from here; change
 | Change the order of photos | Gallery → Images: filter a category, then drag the rows or tick photos → *Move to first position*. Featured photos: Gallery → **Featured photos** (drag, or *Move to first*) |
 | Shuffle photos / videos | Website → Site settings → *Order of photos and videos*: shuffle automatically (changes every hour) or keep your own order |
 | See and manage all photos of a gallery | Gallery → Categories → *Edit* the category → **Photos** (below the form; the number shows how many): every photo as a grid. Drag to reorder (*Reorder records*), click the pencil to edit one photo, the bin to delete one, or tick several → *Bulk actions* → delete / feature / hide. *Upload more photos* adds new ones. |
+| Change the dropdown menu | Header & Menus → Menu items: set *Show inside the dropdown of* (e.g. Discover) on a link to put it in that dropdown |
+| Team on the About page | Website → Pages → About → Content blocks → Our team: name, position, photo (landscape looks best) and *About this person* |
+| Learn More page | Website → Pages → Learn More → Content blocks: each "Full-width photo with text" block is one band (photo, heading, text, optional link) |
+| Photo on the Testimonials page | Website → Testimonials → open one → *Photo for the Testimonials page* |
 | Answer an enquiry | Enquiries → open → set status (New → Contacted → In Progress → Completed), add notes; *Export CSV* for a spreadsheet |
 | Add a team member | Administration → Users (roles: *super-admin* everything, *editor* all content, *enquiry-handler* enquiries only) |
 

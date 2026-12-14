@@ -105,6 +105,11 @@ Kerala wedding and engagement photography studio site (magicframes.co.in). Live 
 
 - JPEG XL: `image/jxl` accepted on every image upload; a global `FileUpload::configureUsing` (AppServiceProvider) converts .jxl to JPEG q95 right after upload via `App\Support\JpegXl` (Imagick with JXL, or djxl/magick/vips CLI); without a converter the .jxl is kept as uploaded.
 
+- Header (Dec 2026): ~25% lower (90px desktop, logo 82px). Menu items can be dropdowns (`navigation_menus.parent_id`; parent link "#"), rendered `.nav__drop` (hover/click, `main.js`) and grouped in the phone menu. Live menu: About, Portfolio, Films | Discover (Blog, Testimonials, Learn More), Services, Contact; Home only hidden.
+- /films = the videos page (same as /videos). New system pages: /testimonials (template `testimonials`: all `Testimonial::forWebsite()`, words left + optional `feature_photo_path` right) and /learn-more (template `learn_more`: page blocks of type `band` = full-width photo with text; first filled from the services by migration 2026_12_16).
+- Team block: photo + name/role/bio side by side, alternating (`team__row--flip`); member field `bio`.
+- Home Instagram block = 3-column grid (account name from IG `username` or the profile link, album/video badges, Load More reveals the next `instagram.limit` posts, 6..18; fetch `InstagramFeed::FETCH` = 36); sits last before the cta band.
+
 ## mPanel server (magicframes.co.in, live since Dec 2026)
 - No crontab in the website container. Scheduled jobs run via `GET /cron/run?key=CRON_KEY` (`Web\CronController`, same jobs as `routes/console.php`, cache-locked intervals) opened every 5 min by an external pinger (cron-job.org).
 

@@ -27,6 +27,8 @@ class Page extends Model
         'blog' => 'Blog',
         'contact' => 'Contact',
         'shop' => 'Shop',
+        'testimonials' => 'Testimonials (all client reviews)',
+        'learn_more' => 'Learn More (full-width photo bands)',
     ];
 
     protected $fillable = [

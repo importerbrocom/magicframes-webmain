@@ -1,7 +1,12 @@
 @if($h['visible'])
 @php
     $styleClass = match ($h['background_style']) { 'cream' => 'header--cream', 'transparent_on_top' => 'header--transparent', default => '' };
-    $link = fn ($m) => '<li><a href="'.e($m['url']).'" class="nav__link'.(nav_active($m['url']) ? ' active' : '').'"'.($m['new_tab'] ? ' target="_blank" rel="noopener"' : '').'>'.e($m['label']).'</a></li>';
+    $a = fn ($m, $cls) => '<a href="'.e($m['url']).'" class="'.$cls.(nav_active($m['url']) ? ' active' : '').'"'.($m['new_tab'] ? ' target="_blank" rel="noopener"' : '').'>'.e($m['label']).'</a>';
+    // a menu item with sub-items is a dropdown (hover or click to open)
+    $link = fn ($m) => empty($m['children'])
+        ? '<li>'.$a($m, 'nav__link').'</li>'
+        : '<li class="nav__drop"><button type="button" class="nav__link nav__drop-btn'.(collect($m['children'])->contains(fn ($c) => nav_active($c['url'])) ? ' active' : '').'" aria-expanded="false" aria-haspopup="true">'.e($m['label']).' <i class="fa-solid fa-chevron-down" aria-hidden="true"></i></button>'
+            .'<ul class="nav__sub">'.collect($m['children'])->map(fn ($c) => '<li>'.$a($c, 'nav__sub-link').'</li>')->implode('').'</ul></li>';
 @endphp
 <header class="header {{ $styleClass }} {{ $h['sticky'] ? '' : 'header--static' }}" id="header" data-style="{{ $h['background_style'] }}">
   <div class="header__inner">

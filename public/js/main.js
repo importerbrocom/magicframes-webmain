@@ -39,6 +39,16 @@
   const closeMenu = () => { mobileMenu.classList.remove('open'); document.body.classList.remove('menu-open'); burger && burger.setAttribute('aria-expanded', 'false'); };
   document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMenu(); });
   burger && burger.addEventListener('click', openMenu);
+
+  /* ---------- Header dropdowns: hover on desktop, click / tap and keyboard everywhere ---------- */
+  const drops = $$('.nav__drop');
+  const closeDrops = except => drops.forEach(d => { if (d !== except) { d.classList.remove('open'); $('.nav__drop-btn', d).setAttribute('aria-expanded', 'false'); } });
+  drops.forEach(d => {
+    const btn = $('.nav__drop-btn', d);
+    btn.addEventListener('click', e => { e.preventDefault(); const open = !d.classList.contains('open'); closeDrops(d); d.classList.toggle('open', open); btn.setAttribute('aria-expanded', String(open)); });
+  });
+  document.addEventListener('click', e => { if (!e.target.closest('.nav__drop')) closeDrops(null); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDrops(null); });
   mobileClose && mobileClose.addEventListener('click', closeMenu);
   $$('#mobileMenu a').forEach(a => a.addEventListener('click', closeMenu));
 

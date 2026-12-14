@@ -33,14 +33,16 @@ class TeamBlockTest extends TestCase
         $about->sections()->create(['type' => 'image_text', 'label' => 'Our Approach', 'heading' => 'Approach block', 'image_path' => 'pages/a.jpg', 'sort_order' => 1]);
         Storage::disk('public')->put('pages/team/anu.jpg', 'x');
         $about->sections()->create(['type' => 'team', 'heading' => 'Our Team', 'sort_order' => 2, 'items' => [
-            ['name' => 'Anu Thomas', 'position' => 'Lead photographer', 'photo' => 'pages/team/anu.jpg'],
+            ['name' => 'Anu Thomas', 'position' => 'Lead photographer', 'photo' => 'pages/team/anu.jpg', 'bio' => 'Anu has photographed weddings for ten years.'],
             ['name' => 'Rahul Nair', 'position' => 'Cinematographer'],
             ['name' => 'Meera', 'position' => null],
         ]]);
         $about->sections()->create(['type' => 'cta', 'heading' => 'Lets plan', 'sort_order' => 3]);
 
         $html = $this->get('/about')->assertOk()->getContent();
-        $this->assertSame(3, substr_count($html, 'class="team__card"'));
+        $this->assertSame(3, preg_match_all('~<article class="team__row~', $html));
+        $this->assertSame(1, substr_count($html, 'team__row team__row--flip'), 'second person: photo on the right');
+        $this->assertStringContainsString('Anu has photographed weddings for ten years.', $html);
         foreach (['Anu Thomas', 'Lead photographer', 'Rahul Nair', 'Cinematographer', 'Meera', '>RN<'] as $t) {
             $this->assertStringContainsString($t, $html, $t);
         }

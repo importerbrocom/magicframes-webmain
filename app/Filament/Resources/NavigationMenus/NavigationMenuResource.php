@@ -37,6 +37,11 @@ class NavigationMenuResource extends Resource
         return $schema->columns(2)->components([
             Select::make('location')->options(NavigationMenu::LOCATIONS)->required()->default('header_left')->native(false),
             TextInput::make('label')->required()->maxLength(40)->label('Menu label'),
+            Select::make('parent_id')->label('Show inside the dropdown of')->native(false)->placeholder('— no, a main menu item —')
+                ->options(fn (?NavigationMenu $record) => NavigationMenu::whereNull('parent_id')->whereIn('location', ['header_left', 'header_right'])
+                    ->when($record, fn ($q) => $q->whereKeyNot($record->id))->orderBy('location')->orderBy('sort_order')->pluck('label', 'id'))
+                ->helperText('Header only. Pick a main item (e.g. Discover) to put this link in its dropdown. A main item with links inside becomes a dropdown; give it the link "#".')
+                ->columnSpanFull(),
             Select::make('page_id')->label('Link to a page')->relationship('page', 'title')->searchable()->preload()
                 ->helperText('Pick a page, or leave empty and type a custom link below.'),
             TextInput::make('url')->label('Custom link')->maxLength(255)->placeholder('/gallery or https://…')
@@ -57,7 +62,7 @@ class NavigationMenuResource extends Resource
         return $table
             ->columns([
                 TextColumn::make('location')->badge()->formatStateUsing(fn ($state) => NavigationMenu::LOCATIONS[$state] ?? $state)->sortable(),
-                TextColumn::make('label')->searchable(),
+                TextColumn::make('label')->searchable()->description(fn (NavigationMenu $r) => $r->parent_id ? 'in the dropdown: '.$r->parent?->label : null),
                 TextColumn::make('href')->label('Links to')->getStateUsing(fn (NavigationMenu $r) => $r->href)->color('gray'),
                 ToggleColumn::make('is_visible')->label('Visible'),
             ])

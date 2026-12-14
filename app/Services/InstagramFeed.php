@@ -60,7 +60,7 @@ class InstagramFeed
     {
         $errors = [];
         $v = self::GRAPH_VERSION;
-        $q = ['fields' => $fields, 'limit' => 24, 'access_token' => $token];
+        $q = ['fields' => $fields, 'limit' => self::FETCH, 'access_token' => $token];
         $ids = array_values(array_unique(array_filter([$this->accountId(), $this->discoverAccountId($token, $timeout)])));
 
         $urls = [];
@@ -126,10 +126,14 @@ class InstagramFeed
 
     public function limit(): int
     {
-        return max(4, min(24, (int) Setting::get('instagram.limit', '12')));
+        // posts shown at first (3 per row); "Load More" shows the next ones in the same steps
+        return self::normalLimit(Setting::get('instagram.limit', '12'));
     }
 
     /** @return list<array{image:string,permalink:string,caption:string,video:bool}> */
+    /** How many posts are fetched (and kept on the server) for the grid and its "Load More". */
+    public const FETCH = 36;
+
     public function posts(): array
     {
         if (! $this->token()) {
@@ -143,7 +147,23 @@ class InstagramFeed
             $data = $this->read();
         }
 
-        return array_slice($data['posts'] ?? [], 0, $this->limit());
+        return array_values($data['posts'] ?? []);
+    }
+
+    /** Account name shown above the grid: from Instagram, else from the profile link in Site settings. */
+    public function username(): ?string
+    {
+        $name = $this->read()['username'] ?? null;
+        if (! $name && preg_match('~instagram\.com/([A-Za-z0-9._]{1,40})~i', (string) Setting::get('social.instagram'), $m)) {
+            $name = $m[1];
+        }
+
+        return $name;
+    }
+
+    public static function normalLimit(mixed $value): int
+    {
+        return (int) max(6, min(18, 3 * round(((int) $value ?: 12) / 3)));
     }
 
     /** @return array{ok:bool,message:string,count:int} */
@@ -158,7 +178,7 @@ class InstagramFeed
         $this->write($data);
 
         try {
-            $fields = 'id,caption,media_type,media_url,thumbnail_url,permalink,timestamp';
+            $fields = 'id,caption,media_type,media_url,thumbnail_url,permalink,timestamp,username';
             if ($this->isFacebookToken($token)) {
                 // Meta Unified login / system-user token (never expires). Meta answers differently depending on
                 // the token and account setup, so try the known ways in turn and use the first that works.
@@ -169,7 +189,7 @@ class InstagramFeed
             } else {
                 $this->maybeRefreshToken($token, $timeout);
                 $res = Http::timeout($timeout)->acceptJson()->get(self::API.'/me/media', [
-                    'fields' => $fields, 'limit' => 24, 'access_token' => $this->token(),
+                    'fields' => $fields, 'limit' => self::FETCH, 'access_token' => $this->token(),
                 ]);
             }
             if (! $res->successful()) {
@@ -180,6 +200,7 @@ class InstagramFeed
 
             $posts = [];
             $keep = [];
+            $username = null;
             foreach ((array) $res->json('data', []) as $m) {
                 $type = $m['media_type'] ?? '';
                 $src = $type === 'VIDEO' ? ($m['thumbnail_url'] ?? null) : ($m['media_url'] ?? null);
@@ -203,7 +224,9 @@ class InstagramFeed
                     'permalink' => $permalink,
                     'caption' => mb_substr(trim(preg_replace('/\s+/', ' ', (string) ($m['caption'] ?? ''))), 0, 140),
                     'video' => $type === 'VIDEO',
+                    'album' => $type === 'CAROUSEL_ALBUM',
                 ];
+                $username ??= isset($m['username']) && preg_match('/^[A-Za-z0-9._]{1,40}$/', (string) $m['username']) ? $m['username'] : null;
             }
 
             foreach (Storage::disk('public')->files('instagram') as $file) {   // drop pictures of posts no longer in the feed
@@ -211,7 +234,7 @@ class InstagramFeed
                     Storage::disk('public')->delete($file);
                 }
             }
-            $this->write(['fetched_at' => time(), 'attempted_at' => time(), 'error' => null, 'posts' => $posts]);
+            $this->write(['fetched_at' => time(), 'attempted_at' => time(), 'error' => null, 'username' => $username, 'posts' => $posts]);
 
             return ['ok' => true, 'message' => count($posts).' latest posts loaded from Instagram.', 'count' => count($posts)];
         } catch (Throwable $e) {

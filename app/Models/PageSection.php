@@ -17,7 +17,8 @@ class PageSection extends Model
         'image' => 'Full-width image',
         'video' => 'Video (YouTube / Vimeo)',
         'cta' => 'Call to action',
-        'team' => 'Our team (members with name and position)',
+        'team' => 'Our team (photo and description, alternating sides)',
+        'band' => 'Full-width photo with text on it (Learn More style)',
     ];
 
     protected $fillable = [

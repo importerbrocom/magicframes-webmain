@@ -47,13 +47,14 @@ class InstagramFeedTest extends TestCase
         $r = $feed->sync();
         $this->assertTrue($r['ok'], $r['message']);
         $this->assertSame(2, $r['count']);
-        $this->assertSame(2, substr_count($this->get('/')->assertOk()->getContent(), 'class="ig-tile"'));
+        $this->assertSame(2, substr_count($this->get('/')->assertOk()->getContent(), 'class="ig-feed__tile"'));
     }
 
-    public function test_instagram_block_swipes_4_posts_at_a_time(): void
+    public function test_instagram_grid_with_account_name_load_more_and_follow(): void
     {
-        $data = collect(range(1, 10))->map(fn ($i) => ['id' => (string) (100 + $i), 'media_type' => 'IMAGE',
-            'media_url' => "https://scontent.cdninstagram.com/$i.jpg", 'permalink' => "https://www.instagram.com/p/P$i/"])->all();
+        $data = collect(range(1, 20))->map(fn ($i) => ['id' => (string) (100 + $i), 'media_type' => $i === 2 ? 'CAROUSEL_ALBUM' : ($i === 3 ? 'VIDEO' : 'IMAGE'),
+            'media_url' => "https://scontent.cdninstagram.com/$i.jpg", 'thumbnail_url' => "https://scontent.cdninstagram.com/t$i.jpg",
+            'permalink' => "https://www.instagram.com/p/P$i/", 'username' => 'magicframes.co.in'])->all();
         Http::fake([
             'graph.instagram.com/refresh_access_token*' => Http::response(['access_token' => 'IGAAnew']),
             'graph.instagram.com/me/media*' => Http::response(['data' => $data]),
@@ -63,21 +64,23 @@ class InstagramFeedTest extends TestCase
         $feed = app(InstagramFeed::class);
         $feed->saveToken('IGAAtoken');
         $this->assertTrue($feed->sync()['ok']);
-        Http::assertSent(fn ($r) => str_contains($r->url(), '/me/media') && str_contains($r->url(), 'limit=24'));
+        Http::assertSent(fn ($r) => str_contains($r->url(), '/me/media') && str_contains($r->url(), 'limit='.InstagramFeed::FETCH) && str_contains($r->url(), 'username'));
 
         $html = $this->get('/')->assertOk()->getContent();
-        $this->assertSame(10, substr_count($html, 'class="ig-tile"'));
-        foreach (['data-carousel-track', 'data-carousel-next', 'data-carousel-prev'] as $t) {
-            $this->assertStringContainsString($t, $html, $t);
-        }
-        foreach (['data-carousel-current', 'swipe__bar', 'swipe__hint', 'swipe__page'] as $t) {
-            $this->assertStringNotContainsString($t, $html, 'no counter, line or pages: '.$t);
-        }
+        $this->assertSame(20, substr_count($html, 'class="ig-feed__tile"'));
+        $this->assertSame(8, preg_match_all('~class="ig-feed__tile"[^>]*?\shidden[\s>]~', $html), '12 shown, 8 behind Load More');
+        $this->assertStringContainsString('class="ig-feed__name"', $html);
+        $this->assertStringContainsString('>magicframes.co.in</a>', $html);
+        $this->assertStringContainsString('data-ig-more>Load More</button>', $html);
+        $this->assertStringContainsString('Follow On Instagram', $html);
+        $this->assertStringContainsString('fa-regular fa-clone', $html, 'album badge');
+        $this->assertStringContainsString('fa-solid fa-play', $html, 'video badge');
+        $this->assertStringNotContainsString('data-carousel', $html, 'old carousel gone');
 
-        Setting::setMany(['instagram.limit' => '4']);
+        Setting::setMany(['instagram.limit' => '24']);   // older setting: becomes 18 (the most shown at first)
         $html = $this->get('/')->getContent();
-        $this->assertSame(4, substr_count($html, 'class="ig-tile"'));
-        $this->assertStringContainsString('data-carousel-next', $html, 'arrows are hidden by the script when everything fits');
+        $this->assertSame(2, preg_match_all('~class="ig-feed__tile"[^>]*?\shidden[\s>]~', $html));
+
     }
 
     public function test_unified_login_system_user_token_reads_graph_facebook_with_account_id(): void
@@ -95,7 +98,7 @@ class InstagramFeedTest extends TestCase
         $this->assertTrue($r['ok'], $r['message']);
         $this->assertSame(2, $r['count']);
         Http::assertNotSent(fn ($req) => str_contains($req->url(), 'refresh_access_token'));
-        $this->assertSame(2, substr_count($this->get('/')->assertOk()->getContent(), 'class="ig-tile"'));
+        $this->assertSame(2, substr_count($this->get('/')->assertOk()->getContent(), 'class="ig-feed__tile"'));
     }
 
     public function test_errors_keep_last_good_posts(): void
@@ -113,7 +116,7 @@ class InstagramFeedTest extends TestCase
         $r = $feed->sync();
         $this->assertFalse($r['ok']);
         $this->assertStringStartsWith('Invalid token', $r['message']);
-        $this->assertSame(2, substr_count($this->get('/')->getContent(), 'class="ig-tile"'));
+        $this->assertSame(2, substr_count($this->get('/')->getContent(), 'class="ig-feed__tile"'));
     }
 
     public function test_falls_back_to_instagram_api_when_facebook_graph_refuses(): void

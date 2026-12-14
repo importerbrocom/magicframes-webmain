@@ -13,14 +13,14 @@ class Testimonial extends Model
 {
     use CleansUpFiles;
 
-    protected array $fileColumns = ['photo_path'];
+    protected array $fileColumns = ['photo_path', 'feature_photo_path'];
 
     public const SOURCE_MANUAL = 'manual';
 
     public const SOURCE_GOOGLE = 'google';
 
     protected $fillable = [
-        'source', 'external_id', 'client_name', 'client_role', 'photo_path', 'rating', 'body', 'sort_order', 'is_published',
+        'source', 'external_id', 'client_name', 'client_role', 'photo_path', 'feature_photo_path', 'rating', 'body', 'sort_order', 'is_published',
         'author_url', 'author_photo_url', 'review_url', 'reviewed_at', 'last_seen_at',
     ];
 
@@ -52,6 +52,12 @@ class Testimonial extends Model
     public function isGoogle(): bool
     {
         return $this->source === self::SOURCE_GOOGLE;
+    }
+
+    /** Large photo next to the words on the Testimonials page (any testimonial, Google ones too). */
+    public function getFeaturePhotoUrlAttribute(): ?string
+    {
+        return $this->publicUrl($this->feature_photo_path);
     }
 
     public function getPhotoUrlAttribute(): ?string
