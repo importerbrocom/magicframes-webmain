@@ -899,14 +899,15 @@ a.ig-feed__name:hover{color:var(--rose-dark)}
 .vcard:hover .vcard__media:has(.vcard__video) .vcard__play{opacity:.85}
 /* home: Services list — every name stretched to the same width (fit-lines.js), a compact block like the client's reference */
 .svc-list__heading{font-size:.74rem;letter-spacing:4px;text-transform:uppercase;font-weight:500;color:var(--rose-dark);margin:0 0 1.4rem}
-.svc-list__items{list-style:none;margin:0 auto;padding:0;width:min(460px,100%)}
+.svc-list__items{list-style:none;margin:0 auto;padding:0;width:min(560px,100%)}
 .svc-list__items li{line-height:1}
 .svc-list__link{display:inline-block;white-space:nowrap;font-family:var(--serif);font-weight:400;color:var(--ink);font-size:clamp(1.6rem,4.4vw,2.9rem);line-height:1.18;letter-spacing:-.01em;transition:color .4s}
-.svc-list__link--lead{font-size:clamp(2.4rem,7vw,4.4rem)}
+.svc-list__link--lead{font-size:clamp(2.4rem,7vw,4.4rem);font-weight:600;letter-spacing:-.015em;line-height:1.1;margin-bottom:.12em}
+.svc-list__items li:not(:first-child) .svc-list__link{line-height:1.22}
 .svc-list__items.is-fit .svc-list__link{font-size:var(--fs)}
 .svc-list__link:hover,.svc-list__link:focus-visible{color:var(--rose-dark)}
 .svc-list__more{display:inline-block;margin-top:clamp(1.4rem,3.5vw,2.2rem);padding:.7rem 2rem;border:1px solid var(--ink);border-radius:50%;font-size:.68rem;letter-spacing:1.5px;text-transform:uppercase;color:var(--ink);transition:.35s}
 .svc-list__more:hover{background:var(--ink);color:#fff}
-@media (max-width:560px){.svc-list__items{width:min(320px,100%)}}
+@media (max-width:560px){.svc-list__items{width:min(340px,100%)}}
 .lm-band[id]{scroll-margin-top:90px}
 @media (max-width:1100px){.lm-band[id]{scroll-margin-top:64px}}
