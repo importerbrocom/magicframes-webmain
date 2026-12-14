@@ -125,3 +125,15 @@ How it behaves:
 - Hand-written testimonials stay in the list but are hidden while Google reviews are connected, unless you switch on "Also show testimonials added by hand".
 - To stop: tick **Disconnect Google reviews** and save (this removes the Google reviews from your site).
 After deploying run `php artisan migrate --force`.
+
+## Portfolio: functions and events
+
+The Portfolio page shows each function (Wedding, Engagement, Birthday…) with its weddings / events. Clicking an event opens its own page with only that event's photos (no videos).
+
+1. **Gallery > Portfolio events > New**: choose the function, type the title (e.g. "Dipika & Jay"), location, date, cover photo and a short text. Save.
+2. On the event's edit page use **Upload more photos** to upload many photos at once (the event is already chosen).
+3. Or put photos you already uploaded into an event: **Gallery > Images**, tick the photos, then **Put in a portfolio event**. **Take out of its event** removes them again.
+4. Switch **Published** off to hide an event.
+
+Until a function has events, the Portfolio page shows one card for it that opens its normal gallery.
+After deploying run `php artisan migrate --force`.

@@ -46,6 +46,11 @@ class GalleryCategory extends Model
         return $this->hasMany(GalleryImage::class)->orderBy('sort_order')->orderBy('id');
     }
 
+    public function events(): HasMany
+    {
+        return $this->hasMany(GalleryEvent::class)->orderBy('sort_order')->orderByDesc('event_date')->orderByDesc('id');
+    }
+
     public function publishedImages(): HasMany
     {
         return $this->images()->where('is_published', true);

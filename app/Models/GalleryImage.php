@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\Storage;
 class GalleryImage extends Model
 {
     protected $fillable = [
-        'gallery_category_id', 'title', 'description', 'alt_text', 'path', 'variants', 'width', 'height',
+        'gallery_category_id', 'gallery_event_id', 'title', 'description', 'alt_text', 'path', 'variants', 'width', 'height',
         'sort_order', 'is_featured', 'featured_sort', 'is_published',
     ];
 
@@ -44,6 +44,17 @@ class GalleryImage extends Model
             }
         });
 
+        // A photo in an event always sits in that event's function (category).
+        static::saving(function (self $image) {
+            if ($image->gallery_event_id && $image->isDirty('gallery_event_id') && ($ev = GalleryEvent::find($image->gallery_event_id))) {
+                $image->gallery_category_id = $ev->gallery_category_id;
+            }
+            // moved to another category by hand: it leaves a story of the old one
+            elseif ($image->gallery_event_id && $image->isDirty('gallery_category_id') && GalleryEvent::whereKey($image->gallery_event_id)->value('gallery_category_id') != $image->gallery_category_id) {
+                $image->gallery_event_id = null;
+            }
+        });
+
         // A photo that becomes Featured goes to the end of the Featured photos order.
         static::saving(function (self $image) {
             if ($image->is_featured && $image->isDirty('is_featured') && ! $image->featured_sort) {
@@ -54,6 +65,12 @@ class GalleryImage extends Model
         static::deleting(function (self $image) {
             app(ImageProcessor::class)->delete($image->path, $image->variants);
         });
+    }
+
+    /** The wedding / event this photo belongs to (optional). */
+    public function event(): BelongsTo
+    {
+        return $this->belongsTo(GalleryEvent::class, 'gallery_event_id');
     }
 
     public function category(): BelongsTo

@@ -1,0 +1,97 @@
+<?php
+
+namespace App\Http\Controllers\Web;
+
+use App\Http\Controllers\Controller;
+use App\Http\Controllers\Web\Concerns\BuildsPages;
+use App\Http\Resources\GalleryImageResource;
+use App\Models\GalleryCategory;
+use App\Models\GalleryEvent;
+use App\Services\SiteData;
+use Illuminate\Support\Str;
+
+/** Portfolio: Function (category) -> Event (one wedding…) -> that event's photos. Photos only, no videos. */
+class StoryController extends Controller
+{
+    use BuildsPages;
+
+    private function card(GalleryEvent $e): array
+    {
+        return [
+            'title' => $e->title, 'url' => $e->url, 'location' => $e->location,
+            'date' => $e->event_date?->format('M Y'), 'cover' => $e->coverUrl(),
+            'count' => $e->published_images_count ?? $e->publishedImages()->count(),
+        ];
+    }
+
+    /** Events of a function that have photos, as cards. */
+    private function cards(GalleryCategory $cat, ?int $except = null, ?int $limit = null): array
+    {
+        return $cat->events()->with('category')->where('is_published', true)->whereHas('publishedImages')
+            ->when($except, fn ($q) => $q->whereKeyNot($except))->when($limit, fn ($q) => $q->limit($limit))
+            ->withCount(['publishedImages as published_images_count'])->get()->map(fn ($e) => $this->card($e))->all();
+    }
+
+    /** /portfolio: every function (Wedding, Engagement, Birthday…) with its weddings / events. */
+    public function index()
+    {
+        $page = $this->sectionPage('portfolio');
+        $functions = GalleryCategory::published()->whereHas('publishedImages')->orderBy('sort_order')->orderBy('name')->get()
+            ->map(function (GalleryCategory $c) {
+                $events = $this->cards($c);
+                // a function with photos but no events yet: one card for its whole gallery
+                if (! $events) {
+                    $events = [['title' => $c->name, 'url' => '/gallery/'.$c->slug, 'location' => null, 'date' => null,
+                        'cover' => $c->cover_url, 'count' => $c->publishedImages()->count()]];
+                }
+
+                return ['name' => $c->name, 'url' => '/portfolio/'.$c->slug, 'events' => $events];
+            })->all();
+
+        return view('portfolio', [
+            'site' => SiteData::site(), 'page' => $page, 'functions' => $functions,
+            'seo' => $this->seoFrom($page['seo'], url('/portfolio')), 'bodyClass' => 'page-portfolio',
+        ]);
+    }
+
+    /** /portfolio/{function}: the weddings / events of one function (same layout as the Portfolio page). */
+    public function category(string $category)
+    {
+        $cat = GalleryCategory::published()->where('slug', strtolower($category))->firstOrFail();
+        $events = $this->cards($cat);
+        if (! $events) {
+            abort_unless($cat->publishedImages()->exists(), 404);
+
+            return redirect('/gallery/'.$cat->slug);
+        }
+        $site = SiteData::site();
+
+        return view('stories-category', [
+            'site' => $site, 'category' => $cat, 'events' => $events,
+            'seo' => ['title' => $cat->name.' — '.$site['name'], 'description' => $cat->description, 'canonical' => url('/portfolio/'.$cat->slug), 'og_image' => $events[0]['cover'] ?? null],
+            'bodyClass' => 'page-portfolio',
+        ]);
+    }
+
+    /** /portfolio/{function}/{event}: title, the event's own photos in full, more stories. */
+    public function show(string $category, string $event)
+    {
+        $cat = GalleryCategory::published()->where('slug', strtolower($category))->firstOrFail();
+        $ev = $cat->events()->with('category')->where('is_published', true)->where('slug', strtolower($event))->firstOrFail();
+        $photos = GalleryImageResource::collection($ev->publishedImages()->get())->resolve();
+        abort_if(! $photos, 404);
+        $more = $this->cards($cat, $ev->id, 3);
+        $site = SiteData::site();
+
+        return view('story-show', [
+            'site' => $site, 'category' => $cat, 'event' => $ev, 'photos' => $photos, 'more' => $more,
+            'cover' => $ev->cover_path ? $ev->coverUrl() : null,
+            'seo' => [
+                'title' => ($ev->meta_title ?: $ev->title).' — '.$site['name'],
+                'description' => $ev->meta_description ?: Str::limit(trim(strip_tags((string) $ev->intro)), 160) ?: $cat->name.' story by '.$site['name'],
+                'og_image' => $ev->coverUrl(), 'canonical' => url($ev->url),
+            ],
+            'bodyClass' => 'page-story',
+        ]);
+    }
+}

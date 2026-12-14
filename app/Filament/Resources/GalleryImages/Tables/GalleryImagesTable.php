@@ -25,6 +25,7 @@ class GalleryImagesTable
                 ImageColumn::make('thumb')->label('')->getStateUsing(fn (GalleryImage $r) => $r->thumb_url)->square()->size(64),
                 TextColumn::make('title')->searchable()->placeholder('—')->limit(40),
                 TextColumn::make('category.name')->label('Category')->sortable()->badge(),
+                TextColumn::make('event.title')->label('Event')->placeholder('—')->limit(30)->toggleable(),
                 ToggleColumn::make('is_featured')->label('Featured'),
                 ToggleColumn::make('is_published')->label('Published'),
                 TextColumn::make('created_at')->dateTime()->sortable()->toggleable(isToggledHiddenByDefault: true),
@@ -34,6 +35,7 @@ class GalleryImagesTable
             ->description('Drag the rows to change the order of photos inside a gallery (pick a category in the filter first). Featured photos have their own order under Featured photos.')
             ->filters([
                 SelectFilter::make('gallery_category_id')->label('Category')->relationship('category', 'name')->preload(),
+                SelectFilter::make('gallery_event_id')->label('Portfolio event')->relationship('event', 'title')->preload(),
                 TernaryFilter::make('is_featured')->label('Featured'),
                 TernaryFilter::make('is_published')->label('Published'),
             ])
@@ -58,6 +60,14 @@ class GalleryImagesTable
                         })->deselectRecordsAfterCompletion(),
                     BulkAction::make('feature')->label('Mark featured')->icon('heroicon-o-star')
                         ->action(fn (Collection $records) => $records->each->update(['is_featured' => true]))->deselectRecordsAfterCompletion(),
+                    BulkAction::make('story')->label('Put in a portfolio event')->icon('heroicon-o-book-open')
+                        ->schema([\Filament\Forms\Components\Select::make('gallery_event_id')->label('Portfolio event')->searchable()->required()
+                            ->options(fn () => \App\Models\GalleryEvent::with('category')->orderBy('gallery_category_id')->orderBy('sort_order')->get()
+                                ->mapWithKeys(fn ($e) => [$e->id => $e->category->name.' › '.$e->title]))])
+                        ->action(fn (Collection $records, array $data) => $records->each->update(['gallery_event_id' => $data['gallery_event_id']]))
+                        ->deselectRecordsAfterCompletion(),
+                    BulkAction::make('unstory')->label('Take out of its event')->icon('heroicon-o-x-mark')
+                        ->action(fn (Collection $records) => $records->each->update(['gallery_event_id' => null]))->deselectRecordsAfterCompletion(),
                     BulkAction::make('move')->label('Move to category')->icon('heroicon-o-arrow-right-circle')
                         ->schema([\Filament\Forms\Components\Select::make('gallery_category_id')->label('Category')
                             ->options(\App\Models\GalleryCategory::orderBy('name')->pluck('name', 'id'))->required()])

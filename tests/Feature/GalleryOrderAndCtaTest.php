@@ -148,7 +148,7 @@ class GalleryOrderAndCtaTest extends TestCase
         $pick = GalleryImage::where('title', 'Wedding 17')->first();
 
         // Gallery and Portfolio pages: every photo links to its own gallery
-        foreach (['/gallery', '/portfolio'] as $url) {
+        foreach (['/gallery'] as $url) {
             $html = $this->get($url)->assertOk()->getContent();
             $this->assertStringContainsString('data-related', $html);
             $this->assertMatchesRegularExpression('~href="/gallery/(wedding|engagement)\?photo=\d+" data-collection=~', $html, $url);
@@ -218,7 +218,6 @@ class GalleryOrderAndCtaTest extends TestCase
             ->assertCanNotSeeTableRecords(GalleryImage::where('is_featured', false)->get())
             ->callAction(TestAction::make('top')->table($three));
         $this->assertSame(['Weddings 3', 'Weddings 1'], $this->order('/api/v1/gallery/images?featured=1'));
-        $this->assertSame('Weddings 3', collect($this->get('/portfolio')->viewData('images'))->first()['title']);
     }
 
     public function test_bulk_upload_can_feature_the_first_photo_and_set_the_cover(): void

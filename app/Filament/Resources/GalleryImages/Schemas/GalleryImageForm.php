@@ -26,7 +26,14 @@ class GalleryImageForm
                     ->createOptionForm([
                         TextInput::make('name')->required()->maxLength(120),
                     ])
-                    ->createOptionUsing(fn (array $data) => \App\Models\GalleryCategory::create($data)->getKey()),
+                    ->createOptionUsing(fn (array $data) => \App\Models\GalleryCategory::create($data)->getKey())
+                    ->live(),
+                Select::make('gallery_event_id')->label('Portfolio event (optional)')->native(false)->searchable()
+                    ->placeholder('— not part of an event —')
+                    ->options(fn (\Filament\Schemas\Components\Utilities\Get $get) => \App\Models\GalleryEvent::where('gallery_category_id', $get('gallery_category_id'))
+                        ->orderBy('sort_order')->orderByDesc('id')->pluck('title', 'id'))
+                    ->default(fn () => request()->integer('event') ?: null)
+                    ->helperText('The wedding / event these photos belong to (Gallery > Portfolio events). Its page shows only its own photos.'),
 
                 // Create: select many files at once (preview before publishing).
                 FileUpload::make('uploads')

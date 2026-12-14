@@ -70,7 +70,7 @@ class ImagesRelationManager extends RelationManager
                     ImageColumn::make('thumb')->label('')->getStateUsing(fn (GalleryImage $r) => $r->thumb_url)
                         ->height(170)->width('100%')->extraImgAttributes(['style' => 'object-fit:cover;width:100%;border-radius:6px']),
                     // Position in the gallery (1 = shown first on the website); updates after dragging.
-                    TextColumn::make('position')->getStateUsing(fn (GalleryImage $r) => 'Position '.(GalleryImage::where('gallery_category_id', $r->gallery_category_id)
+                    TextColumn::make('position')->getStateUsing(fn (GalleryImage $r) => 'Position '.($this->getOwnerRecord()->images()
                         ->where(fn ($q) => $q->where('sort_order', '<', $r->sort_order)->orWhere(fn ($q) => $q->where('sort_order', $r->sort_order)->where('id', '<', $r->id)))->count() + 1))
                         ->size('sm')->color('gray'),
                     TextColumn::make('title')->placeholder('No title')->limit(30)->size('sm'),
@@ -85,7 +85,9 @@ class ImagesRelationManager extends RelationManager
             ->paginated([25, 50, 100, 'all'])->defaultPaginationPageOption('all')
             ->headerActions([
                 Action::make('upload')->label('Upload more photos')->icon('heroicon-o-arrow-up-tray')
-                    ->url(fn () => GalleryImageResource::getUrl('create', ['category' => $this->getOwnerRecord()->getKey()])),
+                    ->url(fn () => ($o = $this->getOwnerRecord()) instanceof \App\Models\GalleryEvent
+                        ? GalleryImageResource::getUrl('create', ['category' => $o->gallery_category_id, 'event' => $o->getKey()])
+                        : GalleryImageResource::getUrl('create', ['category' => $o->getKey()])),
             ])
             ->recordActions([
                 Action::make('preview')->label('View')->icon('heroicon-o-eye')->iconButton()

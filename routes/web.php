@@ -17,7 +17,10 @@ Route::get('/cron/run', [\App\Http\Controllers\Web\CronController::class, 'run']
 Route::get('/robots.txt', [SeoController::class, 'robots']);
 
 // Built-in sections (their banner/SEO/slug are still managed as Pages in the admin)
-Route::get('/portfolio', [GalleryController::class, 'portfolio'])->name('portfolio');
+// Portfolio: every function with its weddings / events -> one event's own photo page
+Route::get('/portfolio', [\App\Http\Controllers\Web\StoryController::class, 'index'])->name('portfolio');
+Route::get('/portfolio/{category}', [\App\Http\Controllers\Web\StoryController::class, 'category'])->where('category', '[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*')->name('portfolio.category');
+Route::get('/portfolio/{category}/{event}', [\App\Http\Controllers\Web\StoryController::class, 'show'])->where(['category' => '[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*', 'event' => '[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*'])->name('portfolio.show');
 Route::get('/gallery', [GalleryController::class, 'index'])->name('gallery');
 // Capital letters allowed: old links like /gallery/Engagement-photography?photo=160 are sent to the lower-case address.
 Route::get('/gallery/{slug}', [GalleryController::class, 'show'])->where('slug', '[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*')->name('gallery.show');
