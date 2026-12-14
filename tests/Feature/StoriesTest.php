@@ -58,53 +58,52 @@ class StoriesTest extends TestCase
         $this->event($this->wedding, 'Draft one', 2, ['is_published' => false]);
         GalleryImage::create(['gallery_category_id' => $this->wedding->id, 'title' => 'Loose wedding photo', 'path' => 'gallery/loose.jpg', 'is_published' => true]);
 
-        // 1. Portfolio: every function with its events
+        // 1. Portfolio: only stories (cover + title), no categories
         $html = $this->get('/portfolio')->assertOk()->getContent();
-        $this->assertStringContainsString('<span class="fn-story__title">Wedding</span>', $html);
-        $this->assertStringContainsString('<span class="fn-story__title">Engagement</span>', $html);
-        $this->assertStringContainsString('2 Stories', $html);
-        $this->assertStringContainsString('href="/portfolio/wedding"', $html);
-        $this->assertGreaterThan(1, substr_count($html, 'class="pf-slide'), 'slideshow of the functions');
-        $this->assertStringContainsString('<span class="pf-slide__cat">Engagement</span>', $html);
-        $this->assertStringContainsString('js/portfolio-split.js', $html);
-        $this->assertStringContainsString('href="/portfolio/wedding/anu-rahul-kochi"', $html);
-        $this->assertStringContainsString('href="/portfolio/engagement/riya-sam"', $html);
-        $this->assertStringNotContainsString('Draft one', $html);
-
-        // 2. the weddings
-        $html = $this->get('/portfolio/wedding')->assertOk()->getContent();
-        $this->assertStringContainsString('href="/portfolio/wedding/anu-rahul-kochi"', $html);
-        $this->assertStringContainsString('href="/portfolio/wedding/meera-arjun"', $html);
-        foreach (['Riya & Sam', 'Empty one', 'Draft one'] as $no) {
-            $this->assertStringNotContainsString(e($no), $html, $no);
+        $this->assertSame(3, substr_count($html, 'class="story-card"'), 'stories with photos only');
+        foreach (['/portfolio/anu-rahul-kochi', '/portfolio/meera-arjun', '/portfolio/riya-sam'] as $u) {
+            $this->assertStringContainsString('href="'.$u.'"', $html);
         }
-        // split layout: cover and name left, every wedding right as photo + title
-        $this->assertStringContainsString('<h1 class="ev-split__title">Wedding</h1>', $html);
-        $this->assertSame(2, substr_count($html, 'class="fn-story"'));
-        $this->assertGreaterThan(1, substr_count($html, 'class="pf-slide'), 'photos slide on the left');
+        $this->assertStringContainsString('<span class="story-card__title">Anu &amp; Rahul | Kochi</span>', $html);
+        foreach (['Draft one', 'Empty one', 'href="/portfolio/wedding"', 'href="/gallery/', 'pf-slide', 'pf-cat'] as $no) {
+            $this->assertStringNotContainsString($no, $html, $no);
+        }
 
-        // 3. one wedding: its title and only its own photos, no videos
+        // 2. no category pages: old addresses redirect
+        $this->get('/portfolio/wedding')->assertRedirect('/portfolio');
+        $this->get('/portfolio/wedding/anu-rahul-kochi')->assertRedirect('/portfolio/anu-rahul-kochi');
+
+        // 3. one story: full-screen cover, title, only its own photos, no videos
         $vc = VideoCategory::create(['name' => 'Wedding', 'is_published' => true]);
         Video::create(['video_category_id' => $vc->id, 'title' => 'Some film', 'video_url' => 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', 'is_published' => true]);
-        $html = $this->get('/portfolio/wedding/anu-rahul-kochi')->assertOk()->getContent();
-        $this->assertStringContainsString('<h1 class="story-page__title">Anu &amp; Rahul | Kochi</h1>', $html);
+        $html = $this->get('/portfolio/anu-rahul-kochi')->assertOk()->getContent();
+        $this->assertStringContainsString('<header class="story-hero">', $html);
+        $this->assertStringContainsString('class="story-hero__img"', $html);
+        $this->assertStringContainsString('<h1 class="story-hero__title">Anu &amp; Rahul | Kochi</h1>', $html);
         $this->assertStringContainsString('A monsoon wedding.', $html);
         $this->assertSame(5, substr_count($html, 'class="story-photo"'));
-        $this->assertStringContainsString('Read More', $html);
-        $this->assertStringContainsString('href="/portfolio/wedding/meera-arjun"', $html);
         for ($i = 1; $i <= 5; $i++) {
             $this->assertStringContainsString('Anu &amp; Rahul | Kochi photo '.$i, $html);
         }
         foreach (['Meera &amp; Arjun photo', 'Riya &amp; Sam photo', 'Loose wedding photo', 'Some film', 'data-video'] as $no) {
             $this->assertStringNotContainsString($no, $html, $no);
         }
-        $this->assertStringContainsString('href="/portfolio/wedding"', $html, 'back to all weddings');
+        $this->assertStringContainsString('More Stories', $html);
+        $this->assertStringContainsString('href="/portfolio/meera-arjun"', $html);
 
-        $this->get('/portfolio/engagement/anu-rahul-kochi')->assertNotFound();
-        $this->get('/portfolio/wedding/empty-one')->assertNotFound();
-        $this->get('/portfolio/wedding/draft-one')->assertNotFound();
-        $this->get('/sitemap.xml')->assertOk()->assertSee('/portfolio/wedding/anu-rahul-kochi');
+        $this->get('/portfolio/empty-one')->assertNotFound();
+        $this->get('/portfolio/draft-one')->assertNotFound();
+        $this->get('/portfolio/nothing-here')->assertNotFound();
+        $this->get('/sitemap.xml')->assertOk()->assertSee('/portfolio/anu-rahul-kochi');
+    }
 
+    public function test_story_addresses_are_unique_across_categories(): void
+    {
+        $a = $this->event($this->wedding, 'Anu & Rahul', 1);
+        $b = $this->event($this->engagement, 'Anu & Rahul', 1);
+        $this->assertSame('anu-rahul', $a->slug);
+        $this->assertSame('anu-rahul-2', $b->slug);
+        $this->get('/portfolio/anu-rahul-2')->assertOk()->assertSee('Anu &amp; Rahul', false);
     }
 
     public function test_admin_creates_a_story_uploads_into_it_and_moves_existing_photos(): void
@@ -128,20 +127,20 @@ class StoriesTest extends TestCase
         Livewire::test(ListGalleryImages::class)->selectTableRecords([$old->id])
             ->callAction(TestAction::make('story')->table()->bulk(), ['gallery_event_id' => $ev->id]);
         $this->assertSame($ev->id, $old->fresh()->gallery_event_id);
-        $this->assertSame(3, substr_count($this->get('/portfolio/engagement/akhila-arjun')->assertOk()->getContent(), 'class="story-photo"'));
+        $this->assertSame(3, substr_count($this->get('/portfolio/akhila-arjun')->assertOk()->getContent(), 'class="story-photo"'));
 
         // moving a photo to another category takes it out of the story
         $old->fresh()->update(['gallery_category_id' => $this->wedding->id]);
         $this->assertNull($old->fresh()->gallery_event_id);
     }
 
-    public function test_a_function_without_events_still_shows_its_gallery(): void
+    public function test_categories_without_stories_are_not_on_the_portfolio(): void
     {
         GalleryImage::create(['gallery_category_id' => $this->engagement->id, 'title' => 'E1', 'path' => 'gallery/e1.jpg', 'is_published' => true]);
         $html = $this->get('/portfolio')->assertOk()->getContent();
-        $this->assertStringContainsString('href="/gallery/engagement"', $html);
-        $this->get('/portfolio/engagement')->assertRedirect('/gallery/engagement');
-        $this->get('/portfolio/wedding')->assertNotFound();
+        $this->assertStringNotContainsString('Engagement', $html);
+        $this->assertStringContainsString('Our stories will appear here soon.', $html);
+        $this->get('/portfolio/engagement')->assertRedirect('/portfolio');
     }
 
     public function test_first_stories_are_built_from_the_photos_already_on_the_site(): void
@@ -164,10 +163,9 @@ class StoriesTest extends TestCase
         $this->assertStringStartsWith('The ring, the families', $eng->fresh()->description);
         $this->assertSame('Written by the client', $own->fresh()->description, 'texts written by the client stay');
 
-        $html = $this->get('/portfolio/engagement-photography')->assertOk()->getContent();
-        $this->assertStringContainsString('<h1 class="ev-split__title">Engagement Photography</h1>', $html);
-        $this->assertStringContainsString('href="/portfolio/engagement-photography/nupur-pratham"', $html);
-        $this->get('/portfolio/engagement-photography/nupur-pratham')->assertOk()->assertSee('Among Ancient Temple Pillars');
+        $html = $this->get('/portfolio')->assertOk()->getContent();
+        $this->assertStringContainsString('href="/portfolio/nupur-pratham"', $html);
+        $this->get('/portfolio/nupur-pratham')->assertOk()->assertSee('Among Ancient Temple Pillars');
 
         // running again (or after the client made stories) changes nothing
         (require database_path('migrations/2026_12_21_000000_create_portfolio_stories_from_current_photos.php'))->up();
@@ -191,8 +189,8 @@ class StoriesTest extends TestCase
         $this->assertSame(3, $ev->images()->count());
         $this->assertSame([1, 2, 3], $ev->images()->pluck('sort_order')->all());
         $this->assertSame(3, $this->wedding->images()->count());
-        $this->assertSame(3, substr_count($this->get('/portfolio/wedding/anu-rahul')->assertOk()->getContent(), 'class="story-photo"'));
-        $this->assertStringContainsString('1 Story', $this->get('/portfolio')->getContent());
+        $this->assertSame(3, substr_count($this->get('/portfolio/anu-rahul')->assertOk()->getContent(), 'class="story-photo"'));
+        $this->assertStringContainsString('href="/portfolio/anu-rahul"', $this->get('/portfolio')->getContent());
 
         // no names and no title: the title is required
         Livewire::test(CreateGalleryEvent::class)->fillForm(['gallery_category_id' => $this->wedding->id])

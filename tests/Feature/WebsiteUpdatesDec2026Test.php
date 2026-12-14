@@ -72,7 +72,7 @@ class WebsiteUpdatesDec2026Test extends TestCase
         if ($canDecode) {
             $this->assertNotEmpty($img->variants, 'AVIF is resized to WebP variants like other photos');
         }
-        $this->get('/portfolio')->assertOk()->assertSee('.avif', false);
+        $this->get('/gallery')->assertOk()->assertSee('.avif', false);
     }
 
     public function test_blog_cover_image_and_videos_in_the_article(): void

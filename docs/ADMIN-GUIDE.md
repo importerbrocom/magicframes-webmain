@@ -126,15 +126,15 @@ How it behaves:
 - To stop: tick **Disconnect Google reviews** and save (this removes the Google reviews from your site).
 After deploying run `php artisan migrate --force`.
 
-## Portfolio: categories and entries
+## Portfolio: stories
 
-The Portfolio page shows photos sliding on the left and your categories (Wedding, Engagement, Birthday…) listed on the right. Each category opens its page with all its entries, and each entry (one wedding, one engagement…) has its own photo page (no videos).
+The Portfolio page shows only your stories (each wedding, engagement, birthday… is one story) as big cover photos with their titles. Clicking a story opens its own page: the cover photo fills the whole screen, then your text and all the story's photos.
 
-1. **New category:** Gallery > Categories > New (name, cover photo, short text). Drag the rows to change the order on the Portfolio page.
-2. **New entry:** Gallery > Portfolio entries > New. Choose the category, type the bride's and groom's names (the title becomes "Bride & Groom" if you leave it empty; for a birthday just type a title), location, date, cover photo and a short text. Drop all the photos into **Photos of this entry**, drag them into order, and save.
-3. **Later:** open the entry to edit it, **Upload more photos**, drag photos into a new order, or delete photos. Use **View** to open the page on the website, and the bin icon to delete an entry (its photos stay in the gallery).
-4. Drag the rows in Portfolio entries to change their order. Switch **Published** off to hide an entry.
-5. Photos you already uploaded can be moved into an entry: Gallery > Images, tick them, **Put in a portfolio event**.
+1. **New story:** Gallery > Portfolio stories > New. Fill in **Story title**, **Story date**, **Groom name**, **Bride name** and the **Story cover image** (a wide photo looks best full screen). Leave the title empty to use "Bride & Groom".
+2. Drop all the photos into **Photos of this story**, drag them into order, and save.
+3. **More details** (optional): the Gallery category (only used on the Gallery page), location, web address and a text about the story.
+4. **Later:** open the story to edit any field, **Upload more photos**, drag photos into a new order or delete them. **View** opens the page on the website; the bin icon deletes the story (its photos stay in the gallery).
+5. Drag the rows in Portfolio stories to change the order on the Portfolio page. Switch **Published** off to hide a story.
 
-There is no limit on the number of categories, entries or photos. A category without entries still shows on the Portfolio page and opens its normal gallery.
+There is no limit on the number of stories or photos.
 After deploying run `php artisan migrate --force`.

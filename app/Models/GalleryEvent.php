@@ -39,7 +39,8 @@ class GalleryEvent extends Model
             $base = Str::slug($e->slug ?: $e->title) ?: 'event';
             $slug = $base;
             $i = 2;
-            while (static::where('gallery_category_id', $e->gallery_category_id)->where('slug', $slug)->whereKeyNot($e->id ?? 0)->exists()) {
+            // unique across all stories: each story has its own address /portfolio/{slug}
+            while (static::where('slug', $slug)->whereKeyNot($e->id ?? 0)->exists()) {
                 $slug = $base.'-'.$i++;
             }
             $e->slug = $slug;
@@ -74,7 +75,7 @@ class GalleryEvent extends Model
 
     public function getUrlAttribute(): string
     {
-        return '/portfolio/'.$this->category->slug.'/'.$this->slug;
+        return '/portfolio/'.$this->slug;
     }
 
     /** "Bride & Groom" when names are filled in. */

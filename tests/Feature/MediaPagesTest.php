@@ -56,23 +56,6 @@ class MediaPagesTest extends TestCase
 
     /* ---------------- portfolio & galleries ---------------- */
 
-    public function test_portfolio_lists_each_function_with_a_card_until_events_exist(): void
-    {
-        $this->get('/portfolio')->assertOk()->assertSee('Our photographs will appear here soon.');
-
-        $this->cat('Weddings', 3);
-        $this->cat('Portraits', 2);
-        $hidden = GalleryCategory::create(['name' => 'Hidden', 'is_published' => false]);
-        GalleryImage::create(['gallery_category_id' => $hidden->id, 'title' => 'Hidden shot', 'path' => UploadedFile::fake()->image('h.jpg', 900, 600)->store('gallery', 'public')]);
-
-        $html = $this->get('/portfolio')->assertOk()->getContent();
-        $this->assertSame(2, substr_count($html, 'class="pf-cat"'));
-        $this->assertStringContainsString('href="/gallery/weddings"', $html, 'no events yet: the title opens the function gallery');
-        $this->assertStringContainsString('3 Photos', $html);
-        $this->assertStringNotContainsString('Hidden', $html);
-        $this->assertStringNotContainsString('<video', $html, 'no videos on the portfolio');
-    }
-
     public function test_gallery_page_renders_lightbox_ready_masonry_with_filters(): void
     {
         $a = $this->cat('Weddings', 2);
