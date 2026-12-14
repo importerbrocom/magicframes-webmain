@@ -69,7 +69,10 @@ class ImagesRelationManager extends RelationManager
                 Stack::make([
                     ImageColumn::make('thumb')->label('')->getStateUsing(fn (GalleryImage $r) => $r->thumb_url)
                         ->height(170)->width('100%')->extraImgAttributes(['style' => 'object-fit:cover;width:100%;border-radius:6px']),
-                    TextColumn::make('position')->rowIndex()->formatStateUsing(fn ($state) => 'No. '.$state)->size('sm')->color('gray'),
+                    // Position in the gallery (1 = shown first on the website); updates after dragging.
+                    TextColumn::make('position')->getStateUsing(fn (GalleryImage $r) => 'Position '.(GalleryImage::where('gallery_category_id', $r->gallery_category_id)
+                        ->where(fn ($q) => $q->where('sort_order', '<', $r->sort_order)->orWhere(fn ($q) => $q->where('sort_order', $r->sort_order)->where('id', '<', $r->id)))->count() + 1))
+                        ->size('sm')->color('gray'),
                     TextColumn::make('title')->placeholder('No title')->limit(30)->size('sm'),
                     TextColumn::make('flags')->badge()->getStateUsing(fn (GalleryImage $r) => array_values(array_filter([
                         $r->is_featured ? 'Featured' : null, $r->is_published ? null : 'Hidden',

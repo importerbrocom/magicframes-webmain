@@ -55,6 +55,7 @@ class CategoryPhotosManagerTest extends TestCase
             ->assertCanNotSeeTableRecords(GalleryImage::where('title', 'Not here')->get())
             ->assertSee('Photos in this gallery (36)');
         $this->assertSame(36, $m->instance()->getTableRecords()->count(), 'all on one page, none hidden');
+        $m->assertSee('Position 1')->assertSee('Position 2')->assertSee('Position 36');
     }
 
     public function test_delete_one_reorder_and_bulk_delete(): void
