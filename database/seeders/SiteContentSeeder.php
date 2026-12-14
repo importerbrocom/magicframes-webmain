@@ -59,7 +59,7 @@ class SiteContentSeeder extends Seeder
                 'header_left' => [['About', '/about'], ['Portfolio', '/portfolio'], ['Films', '/films']],
                 'header_right' => [['The Journey', '#'], ['Shop', '/shop'], ['Contact', '/contact']],
                 'mobile_only' => [['Services', '/services']],
-                'footer' => [['Our Story', '/about'], ['Services', '/services'], ['Portfolio', '/portfolio'], ['Blog', '/blog'], ['Films', '/films']],
+                'footer' => [['Our Story', '/about'], ['Services', '/services'], ['Portfolio', '/portfolio'], ['Films', '/films']],
             ];
             foreach ($nav as $location => $items) {
                 foreach ($items as $i => [$label, $url]) {
@@ -72,10 +72,18 @@ class SiteContentSeeder extends Seeder
             }
         }
 
+        $fj = NavigationMenu::where('location', 'footer')->where('label', 'The Journey')->first();
+        if (! $fj) {
+            $fj = NavigationMenu::create(['location' => 'footer', 'label' => 'The Journey', 'url' => '#', 'sort_order' => 6]);
+            foreach ([['Blog', '/blog'], ['Testimonials', '/testimonials'], ['Learn More', '/learn-more']] as $i => [$label, $url]) {
+                NavigationMenu::create(['location' => 'footer', 'parent_id' => $fj->id, 'label' => $label, 'url' => $url, 'sort_order' => $i]);
+            }
+        }
+
         // Footer links that must exist on every install (idempotent; page-linked items vanish by themselves while their page is unpublished)
         foreach ([
             ['Gallery', null, '/gallery', 5],
-            ['The Journey', null, '/learn-more', 6],
+            ['The Journey', null, '#', 6],
             ['Contact', null, '/contact', 7],
             ['Privacy Policy', 'privacy-policy', null, 20],
             ['Terms & Conditions', 'terms-and-conditions', null, 21],

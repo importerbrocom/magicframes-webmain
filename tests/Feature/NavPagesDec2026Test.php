@@ -127,5 +127,13 @@ class NavPagesDec2026Test extends TestCase
         preg_match('~<footer.*?</footer>~s', $this->get('/')->getContent(), $m);
         $this->assertStringContainsString('href="/films"', $m[0]);
         $this->assertStringContainsString('href="/learn-more"', $m[0]);
+
+        (require database_path('migrations/2026_12_19_000000_footer_the_journey_group.php'))->up();
+        $footer = $this->getJson('/api/v1/site')->json('data.menus.footer');
+        $this->assertNotContains('Blog', collect($footer)->pluck('label')->all(), 'Blog no longer on its own');
+        $j = collect($footer)->firstWhere('label', 'The Journey');
+        $this->assertSame(['Blog', 'Testimonials', 'Learn More'], collect($j['children'])->pluck('label')->all());
+        preg_match('~<footer.*?</footer>~s', $this->get('/')->getContent(), $m);
+        $this->assertMatchesRegularExpression('~<li class="footer__group"><span>The Journey</span>\s*<ul class="footer__sub"><li><a href="/blog"~', $m[0]);
     }
 }

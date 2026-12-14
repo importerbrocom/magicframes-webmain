@@ -38,9 +38,9 @@ class NavigationMenuResource extends Resource
             Select::make('location')->options(NavigationMenu::LOCATIONS)->required()->default('header_left')->native(false),
             TextInput::make('label')->required()->maxLength(40)->label('Menu label'),
             Select::make('parent_id')->label('Show inside the dropdown of')->native(false)->placeholder('— no, a main menu item —')
-                ->options(fn (?NavigationMenu $record) => NavigationMenu::whereNull('parent_id')->whereIn('location', ['header_left', 'header_right'])
+                ->options(fn (?NavigationMenu $record) => NavigationMenu::whereNull('parent_id')->whereIn('location', ['header_left', 'header_right', 'footer'])
                     ->when($record, fn ($q) => $q->whereKeyNot($record->id))->orderBy('location')->orderBy('sort_order')->pluck('label', 'id'))
-                ->helperText('Header only. Pick a main item (e.g. The Journey) to put this link in its dropdown. A main item with links inside becomes a dropdown; give it the link "#".')
+                ->helperText('Header or footer. Pick a main item (e.g. The Journey) to put this link in its dropdown. A main item with links inside becomes a dropdown; give it the link "#".')
                 ->columnSpanFull(),
             Select::make('page_id')->label('Link to a page')->relationship('page', 'title')->searchable()->preload()
                 ->helperText('Pick a page, or leave empty and type a custom link below.'),

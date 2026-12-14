@@ -11,7 +11,16 @@
     @if($site['menus']['footer'])
     <div class="footer__col">
       <h4>Explore</h4>
-      <ul>@foreach($site['menus']['footer'] as $m)<li><a href="{{ $m['url'] }}" @if($m['new_tab']) target="_blank" rel="noopener" @endif>{{ $m['label'] }}</a></li>@endforeach</ul>
+      <ul>@foreach($site['menus']['footer'] as $m)
+        @if(!empty($m['children']))
+          {{-- a footer item with sub-links: its name, then the links indented below --}}
+          <li class="footer__group">@if($m['url'] !== '#')<a href="{{ $m['url'] }}">{{ $m['label'] }}</a>@else<span>{{ $m['label'] }}</span>@endif
+            <ul class="footer__sub">@foreach($m['children'] as $c2)<li><a href="{{ $c2['url'] }}" @if($c2['new_tab']) target="_blank" rel="noopener" @endif>{{ $c2['label'] }}</a></li>@endforeach</ul>
+          </li>
+        @else
+          <li><a href="{{ $m['url'] }}" @if($m['new_tab']) target="_blank" rel="noopener" @endif>{{ $m['label'] }}</a></li>
+        @endif
+      @endforeach</ul>
     </div>
     @endif
     @if($hasContact)
