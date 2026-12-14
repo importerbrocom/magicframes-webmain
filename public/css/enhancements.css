@@ -811,3 +811,30 @@ a.ig-feed__name:hover{color:var(--rose-dark)}
 .pf-function__head{display:flex;align-items:baseline;justify-content:space-between;gap:1rem;margin-bottom:1.4rem;border-bottom:1px solid var(--line);padding-bottom:.8rem}
 .pf-function__title{font-family:var(--serif);font-weight:500;font-size:clamp(1.6rem,3vw,2.2rem)}
 .pf-function__all{font-size:.72rem;letter-spacing:2px;text-transform:uppercase;color:var(--rose-dark)}
+/* function page (image 1 layout) */
+.fn-page__lead{font-family:var(--serif);font-style:italic;font-weight:500;text-align:center;font-size:clamp(1.2rem,2.2vw,1.55rem);margin:2.4rem auto 0;max-width:34ch;color:var(--ink)}
+.fn-page__text{margin-top:1rem}
+.fn-page .story-gallery__row--pair .story-photo{flex-basis:0}
+.fn-page__explore{font-family:var(--serif);font-style:italic;text-align:center;font-size:clamp(1.5rem,3vw,2.2rem);margin:clamp(2.5rem,5vw,4rem) auto 0;color:var(--ink)}
+.fn-page .story-more__title{border-bottom:1px solid var(--line);padding-bottom:.7rem}
+.st-card--box{background:#fff;text-align:center;padding-bottom:1.4rem;box-shadow:0 1px 0 var(--line)}
+.st-card--box .st-card__title{padding:0 1rem}
+.st-card__btn{display:inline-block;margin-top:1rem;padding:.55rem 1.3rem;border:1px solid var(--ink);font-size:.66rem;letter-spacing:2px;text-transform:uppercase;transition:.3s}
+.st-card--box:hover .st-card__btn{background:var(--ink);color:#fff}
+/* one wedding page (image 2 layout): cover left (sticky), photos in two columns right */
+.ev-split{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:calc(90px + 8px) 8px 8px;align-items:start}
+.ev-split__sticky{position:sticky;top:calc(90px + 8px)}
+.ev-split__cover{position:relative;margin:0;overflow:hidden;background:var(--cream-2,#efe8df)}
+.ev-split__cover img{display:block;width:100%;height:auto;max-height:calc(100vh - 120px);object-fit:cover}
+.ev-split__cap{position:absolute;left:0;right:0;bottom:0;padding:clamp(1rem,3vw,2rem);color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.55))}
+.ev-split__label{display:block;font-size:.68rem;letter-spacing:3px;text-transform:uppercase;opacity:.9}
+.ev-split__title{font-family:var(--serif);font-weight:500;font-size:clamp(1.6rem,3.2vw,2.6rem);line-height:1.12;margin:.35rem 0 0;color:#fff}
+.ev-split__meta{display:block;margin-top:.4rem;font-size:.72rem;letter-spacing:1.5px;text-transform:uppercase;opacity:.9}
+.ev-split__intro{margin:1.2rem .4rem 0;font-size:.95rem}
+.ev-split__back{display:inline-block;margin:1rem .4rem 0;font-size:.7rem;letter-spacing:2px;text-transform:uppercase;color:var(--rose-dark)}
+.ev-split__photos{columns:2;column-gap:8px}
+.ev-photo{display:block;break-inside:avoid;margin-bottom:8px;background:var(--cream-2,#efe8df);cursor:zoom-in;overflow:hidden}
+.ev-photo img{display:block;width:100%;height:100%;object-fit:cover;transition:opacity .3s}
+.ev-photo:hover img{opacity:.9}
+@media (max-width:1100px){.ev-split{padding-top:calc(64px + 8px)}.ev-split__sticky{top:calc(64px + 8px)}}
+@media (max-width:760px){.ev-split{grid-template-columns:1fr;padding-top:calc(60px + 4px)}.ev-split__sticky{position:static}.ev-split__photos{columns:2;column-gap:4px}.ev-photo{margin-bottom:4px}}

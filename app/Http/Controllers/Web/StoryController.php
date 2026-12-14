@@ -66,8 +66,12 @@ class StoryController extends Controller
         }
         $site = SiteData::site();
 
+        // photo rows on the function page: featured photos first, then the newest
+        $photos = GalleryImageResource::collection($cat->publishedImages()->where(fn ($q) => $q->whereNull('gallery_event_id')->orWhereHas('event', fn ($e) => $e->where('is_published', true)))->reorder()->orderByDesc('is_featured')->orderBy('sort_order')->orderByDesc('id')->limit(15)->get())->resolve();
+
         return view('stories-category', [
-            'site' => $site, 'category' => $cat, 'events' => $events,
+            'site' => $site, 'category' => $cat, 'events' => $events, 'photos' => $photos,
+            'cover' => $cat->cover_path ? $cat->cover_url : ($events[0]['cover'] ?? null),
             'seo' => ['title' => $cat->name.' — '.$site['name'], 'description' => $cat->description, 'canonical' => url('/portfolio/'.$cat->slug), 'og_image' => $events[0]['cover'] ?? null],
             'bodyClass' => 'page-portfolio',
         ]);
@@ -80,12 +84,11 @@ class StoryController extends Controller
         $ev = $cat->events()->with('category')->where('is_published', true)->where('slug', strtolower($event))->firstOrFail();
         $photos = GalleryImageResource::collection($ev->publishedImages()->get())->resolve();
         abort_if(! $photos, 404);
-        $more = $this->cards($cat, $ev->id, 3);
         $site = SiteData::site();
 
         return view('story-show', [
-            'site' => $site, 'category' => $cat, 'event' => $ev, 'photos' => $photos, 'more' => $more,
-            'cover' => $ev->cover_path ? $ev->coverUrl() : null,
+            'site' => $site, 'category' => $cat, 'event' => $ev, 'photos' => $photos,
+            'cover' => $ev->coverUrl(),
             'seo' => [
                 'title' => ($ev->meta_title ?: $ev->title).' — '.$site['name'],
                 'description' => $ev->meta_description ?: Str::limit(trim(strip_tags((string) $ev->intro)), 160) ?: $cat->name.' story by '.$site['name'],

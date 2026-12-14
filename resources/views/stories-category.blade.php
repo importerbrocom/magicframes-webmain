@@ -1,13 +1,47 @@
 @extends('layouts.app')
 @section('content')
-  @include('partials.banner', [
-    'banner' => ['label' => 'Portfolio', 'title' => $category->name, 'image_url' => $category->cover_path ? $category->cover_url : ($events[0]['cover'] ?? null), 'crumb' => $category->name],
-    'crumbs' => [['Portfolio', '/portfolio']],
-  ])
-  <section class="section">
-    <div class="container">
-      @if($category->description)<p class="section-lead center" style="max-width:720px;margin:0 auto 3rem">{{ $category->description }}</p>@endif
-      @include('partials.event-cards', ['events' => $events])
+  {{-- function page (Wedding, Engagement…): editorial layout — label, big title, large photo, text, photo rows, then every wedding / event as a card --}}
+  <article class="story-page fn-page">
+    <div class="container story-page__wrap">
+      <nav class="story-page__crumbs" aria-label="Breadcrumb"><a href="/portfolio">Portfolio</a><span>/</span><span>{{ $category->name }}</span></nav>
+      <span class="story-page__label">Portfolio</span>
+      <h1 class="story-page__title">{{ $category->meta_title ?: $category->name }}</h1>
+      @if($cover)<figure class="story-page__cover"><img src="{{ img_url($cover, 2560) }}" alt="{{ $category->name }}" /></figure>@endif
+      @if(filled($category->description))
+        <h2 class="fn-page__lead">{{ $category->name }} Stories by {{ $site['name'] }}</h2>
+        <div class="prose story-page__intro fn-page__text">{!! nl2br(e($category->description)) !!}</div>
+      @endif
+
+      @if($photos)
+      <div class="story-gallery" id="gallery" data-gallery data-page="1" data-last="1">
+        @php $sizes = [2, 3, 1]; $i = 0; $rows = []; $list = collect($photos)->values(); $pos = 0;
+          while ($pos < $list->count()) { $n = $sizes[$i++ % 3]; $rows[] = $list->slice($pos, $n)->values(); $pos += $n; } @endphp
+        @foreach($rows as $row)
+          <div class="story-gallery__row {{ $row->count() > 1 ? 'story-gallery__row--pair' : '' }}">
+            @foreach($row as $img)@include('partials.story-photo', ['img' => $img, 'wide' => $row->count() === 1])@endforeach
+          </div>
+        @endforeach
+      </div>
+      @endif
+
+      <p class="fn-page__explore">Explore Our {{ $category->name }} Stories</p>
     </div>
-  </section>
+
+    <section class="section story-more">
+      <div class="container">
+        <h2 class="story-more__title">Read More</h2>
+        <div class="st-list st-list--three">
+          @foreach($events as $e)
+            <a class="st-card st-card--box" href="{{ $e['url'] }}">
+              <span class="st-card__media">@if($e['cover'])<img src="{{ img_url($e['cover'], 1280) }}" alt="{{ $e['title'] }}" loading="lazy" decoding="async" />@endif</span>
+              <span class="st-card__title">{{ $e['title'] }}</span>
+              @if($e['location'] || $e['date'])<span class="st-card__meta">{{ collect([$e['location'], $e['date']])->filter()->implode(' · ') }}</span>@endif
+              <span class="st-card__btn">Read More</span>
+            </a>
+          @endforeach
+        </div>
+      </div>
+    </section>
+  </article>
 @endsection
+@push('scripts')<script src="{{ asset('js/media.js') }}?v={{ filemtime(public_path('js/media.js')) }}" defer></script>@endpush
