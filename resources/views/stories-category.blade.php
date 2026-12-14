@@ -5,17 +5,25 @@
     <div class="container story-page__wrap">
       <nav class="story-page__crumbs" aria-label="Breadcrumb"><a href="/portfolio">Portfolio</a><span>/</span><span>{{ $category->name }}</span></nav>
       <span class="story-page__label">Portfolio</span>
-      <h1 class="story-page__title">{{ $category->meta_title ?: $category->name }}</h1>
+      <h1 class="story-page__title">{{ str_replace('-', ' ', $category->name) }}</h1>
       @if($cover)<figure class="story-page__cover"><img src="{{ img_url($cover, 2560) }}" alt="{{ $category->name }}" /></figure>@endif
       @if(filled($category->description))
-        <h2 class="fn-page__lead">{{ $category->name }} Stories by {{ $site['name'] }}</h2>
+        <h2 class="fn-page__lead">{{ str_replace('-', ' ', $category->name) }} Stories by {{ $site['name'] }}</h2>
         <div class="prose story-page__intro fn-page__text">{!! nl2br(e($category->description)) !!}</div>
       @endif
 
       @if($photos)
       <div class="story-gallery" id="gallery" data-gallery data-page="1" data-last="1">
-        @php $sizes = [2, 3, 1]; $i = 0; $rows = []; $list = collect($photos)->values(); $pos = 0;
-          while ($pos < $list->count()) { $n = $sizes[$i++ % 3]; $rows[] = $list->slice($pos, $n)->values(); $pos += $n; } @endphp
+        @php
+          // landscape photos stand alone in a wide row; portrait photos sit side by side, 2 then 3 per row
+          $rows = []; $buf = []; $want = 2;
+          foreach ($photos as $p) {
+            if (($p['width'] ?? 0) > ($p['height'] ?? 0)) { $rows[] = collect([$p]); continue; }
+            $buf[] = $p;
+            if (count($buf) === $want) { $rows[] = collect($buf); $buf = []; $want = $want === 2 ? 3 : 2; }
+          }
+          if ($buf) { $rows[] = collect($buf); }
+        @endphp
         @foreach($rows as $row)
           <div class="story-gallery__row {{ $row->count() > 1 ? 'story-gallery__row--pair' : '' }}">
             @foreach($row as $img)@include('partials.story-photo', ['img' => $img, 'wide' => $row->count() === 1])@endforeach
@@ -24,7 +32,7 @@
       </div>
       @endif
 
-      <p class="fn-page__explore">Explore Our {{ $category->name }} Stories</p>
+      <p class="fn-page__explore">Explore Our {{ str_replace('-', ' ', $category->name) }} Stories</p>
     </div>
 
     <section class="section story-more">

@@ -137,4 +137,34 @@ class StoriesTest extends TestCase
         $this->get('/portfolio/engagement')->assertRedirect('/gallery/engagement');
         $this->get('/portfolio/wedding')->assertNotFound();
     }
+
+    public function test_first_stories_are_built_from_the_photos_already_on_the_site(): void
+    {
+        $eng = GalleryCategory::create(['name' => 'Engagement-Photography', 'slug' => 'engagement-photography', 'is_published' => true, 'description' => 'Sample gallery: bridal portraits and jewellery.']);
+        $own = GalleryCategory::create(['name' => 'Candid', 'slug' => 'candid-photography', 'is_published' => true, 'description' => 'Written by the client']);
+        Storage::disk('public')->put('gallery/n5XDbLfdY5mrGzoHRtTYE9GGwK11wrsdXOhppDca.jpg', 'x');
+        foreach (['1CsGH8yNDAjRqXC6Ua0Ij8DpeCCDgqODqV7iLp6s', 'n5XDbLfdY5mrGzoHRtTYE9GGwK11wrsdXOhppDca', 'JjZBQjTvdW1SWzwmGDjfMhWIUJlGPFzRYwqatmmW', 'tKPj4TM9a5vyMGUm500p5y7mgfXMtgTViqjLaP1a', 'b8ZPe0rjvBV7uA16EdaPy01E00sJAoJZJtF9KNrp', 'jyuzaeE8x2uqauyCCaw4kkmFigQbqsTfHFp9lKZ1', 'someOtherPhoto'] as $n) {
+            GalleryImage::create(['gallery_category_id' => $eng->id, 'path' => "gallery/$n.jpg", 'width' => 800, 'height' => 1200, 'is_published' => true]);
+        }
+
+        (require database_path('migrations/2026_12_21_000000_create_portfolio_stories_from_current_photos.php'))->up();
+
+        $this->assertSame(2, GalleryEvent::count());
+        $np = GalleryEvent::where('slug', 'nupur-pratham')->firstOrFail();
+        $this->assertSame(3, $np->images()->count());
+        $this->assertSame('gallery/events/n5XDbLfdY5mrGzoHRtTYE9GGwK11wrsdXOhppDca.jpg', $np->cover_path);
+        $this->assertSame(3, GalleryEvent::where('slug', 'kerala-temple-pond-engagement')->firstOrFail()->images()->count());
+        $this->assertNull(GalleryImage::where('path', 'gallery/someOtherPhoto.jpg')->value('gallery_event_id'));
+        $this->assertStringStartsWith('The ring, the families', $eng->fresh()->description);
+        $this->assertSame('Written by the client', $own->fresh()->description, 'texts written by the client stay');
+
+        $html = $this->get('/portfolio/engagement-photography')->assertOk()->getContent();
+        $this->assertStringContainsString('<h1 class="story-page__title">Engagement Photography</h1>', $html);
+        $this->assertStringContainsString('href="/portfolio/engagement-photography/nupur-pratham"', $html);
+        $this->get('/portfolio/engagement-photography/nupur-pratham')->assertOk()->assertSee('Among Ancient Temple Pillars');
+
+        // running again (or after the client made stories) changes nothing
+        (require database_path('migrations/2026_12_21_000000_create_portfolio_stories_from_current_photos.php'))->up();
+        $this->assertSame(2, GalleryEvent::count());
+    }
 }

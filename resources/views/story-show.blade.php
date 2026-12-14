@@ -7,13 +7,13 @@
         <figure class="ev-split__cover">
           <img src="{{ img_url($cover, 1920) }}" alt="{{ $event->title }}" />
           <figcaption class="ev-split__cap">
-            <span class="ev-split__label">{{ $category->name }}</span>
+            <span class="ev-split__label">{{ str_replace('-', ' ', $category->name) }}</span>
             <h1 class="ev-split__title">{{ $event->title }}</h1>
             @if($event->location || $event->event_date)<span class="ev-split__meta">{{ collect([$event->location, $event->event_date?->format('d M Y')])->filter()->implode(' · ') }}</span>@endif
           </figcaption>
         </figure>
         @if(filled($event->intro))<div class="prose ev-split__intro">{!! rich($event->intro) !!}</div>@endif
-        <a class="ev-split__back" href="/portfolio/{{ $category->slug }}">← All {{ $category->name }} stories</a>
+        <a class="ev-split__back" href="/portfolio/{{ $category->slug }}">← All {{ str_replace('-', ' ', $category->name) }} stories</a>
       </div>
     </aside>
 
