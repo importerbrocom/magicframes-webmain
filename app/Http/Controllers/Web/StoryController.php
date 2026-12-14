@@ -31,9 +31,23 @@ class StoryController extends Controller
     public function index()
     {
         $page = $this->sectionPage('portfolio');
+        $stories = $this->cards();
+
+        // left slideshow: each story's cover, then up to 2 more of its photos (at most 24 slides)
+        $slides = [];
+        $events = GalleryEvent::published()->whereHas('publishedImages')
+            ->orderBy('sort_order')->orderByDesc('event_date')->orderByDesc('id')->get();
+        foreach ($events as $n => $e) {
+            $srcs = collect([$e->coverUrl()])->concat($e->publishedImages()->limit(3)->get()->map(fn ($i) => $i->large_url))
+                ->filter()->unique()->take(3);
+            foreach ($srcs as $src) {
+                $slides[] = ['src' => $src, 'title' => $e->title, 'url' => $e->url, 'index' => $n];
+            }
+        }
+        $slides = array_slice($slides, 0, 24);
 
         return view('portfolio', [
-            'site' => SiteData::site(), 'page' => $page, 'stories' => $this->cards(),
+            'site' => SiteData::site(), 'page' => $page, 'stories' => $stories, 'slides' => $slides,
             'seo' => $this->seoFrom($page['seo'], url('/portfolio')), 'bodyClass' => 'page-portfolio',
         ]);
     }

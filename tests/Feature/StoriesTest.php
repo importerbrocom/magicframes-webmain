@@ -65,7 +65,9 @@ class StoriesTest extends TestCase
             $this->assertStringContainsString('href="'.$u.'"', $html);
         }
         $this->assertStringContainsString('<span class="story-card__title">Anu &amp; Rahul | Kochi</span>', $html);
-        foreach (['Draft one', 'Empty one', 'href="/portfolio/wedding"', 'href="/gallery/', 'pf-slide', 'pf-cat'] as $no) {
+        $this->assertGreaterThan(2, substr_count($html, 'class="pf-slide'), 'photo slideshow on the left');
+        $this->assertStringContainsString('js/portfolio-split.js', $html);
+        foreach (['Draft one', 'Empty one', 'href="/portfolio/wedding"', 'href="/gallery/', 'Our Work', 'stories__head'] as $no) {
             $this->assertStringNotContainsString($no, $html, $no);
         }
 

@@ -128,7 +128,7 @@ After deploying run `php artisan migrate --force`.
 
 ## Portfolio: stories
 
-The Portfolio page shows only your stories (each wedding, engagement, birthday… is one story) as big cover photos with their titles. Clicking a story opens its own page: the cover photo fills the whole screen, then your text and all the story's photos.
+The Portfolio page shows a photo slideshow on the left and all your stories (each wedding, engagement, birthday… is one story) on the right as tall cover photos with their titles. Clicking a story opens its own page: the cover photo fills the whole screen, then your text and all the story's photos.
 
 1. **New story:** Gallery > Portfolio stories > New. Fill in **Story title**, **Story date**, **Groom name**, **Bride name** and the **Story cover image** (a wide photo looks best full screen). Leave the title empty to use "Bride & Groom".
 2. Drop all the photos into **Photos of this story**, drag them into order, and save.

@@ -949,3 +949,10 @@ a.ig-feed__name:hover{color:var(--rose-dark)}
 @media (max-width:1100px){#story-start{scroll-margin-top:64px}}
 @media (max-width:560px){.story-full__photos .story-gallery,.story-full__photos .story-gallery__row{gap:4px}}
 @media (prefers-reduced-motion:reduce){.story-hero__down{animation:none}}
+/* Portfolio (latest): slideshow left, stories right as portrait photos, two per row */
+.pf-stories{list-style:none;padding:0}
+.pf-stories .story-card__media{aspect-ratio:2/3}
+.pf-stories .story-card__title{font-size:clamp(1rem,1.4vw,1.25rem)}
+.pf-stories .story-card__text{padding:clamp(.9rem,1.8vw,1.4rem)}
+.pf-stories .pf-cat.is-current .story-card__media img{opacity:.9}
+@media (max-width:760px){.pf-stories{gap:4px}}
