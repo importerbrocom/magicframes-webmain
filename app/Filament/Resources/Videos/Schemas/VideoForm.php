@@ -27,9 +27,9 @@ class VideoForm
             ]),
             Section::make('Video source')->columns(1)->schema([
                 Radio::make('source_type')->label('Source')->required()->live()->inline()
-                    ->options(['youtube' => 'YouTube / Vimeo link', 'upload' => 'Upload a video file'])
-                    ->afterStateHydrated(fn ($component, $state) => $component->state($state === 'vimeo' ? 'youtube' : ($state ?: 'youtube')))
-                    ->default('youtube'),
+                    ->options(['upload' => 'Upload a video file', 'youtube' => 'YouTube / Vimeo link'])
+                    ->afterStateHydrated(fn ($component, $state) => $component->state($state === 'vimeo' ? 'youtube' : ($state ?: 'upload')))
+                    ->default('upload'),
                 TextInput::make('video_url')->label('YouTube or Vimeo URL')->url()->maxLength(255)
                     ->placeholder('https://www.youtube.com/watch?v=… or https://vimeo.com/…')
                     ->visible(fn (Get $get) => $get('source_type') !== 'upload')
@@ -40,14 +40,21 @@ class VideoForm
                         }
                     }),
                 FileUpload::make('video_path')->label('Video file')
-                    ->helperText('MP4, WebM or MOV. Max '.number_format(config('media.max_video_kb') / 1024).' MB. Large files are only loaded when a visitor presses play.')
+                    ->helperText(new \Illuminate\Support\HtmlString(
+                        'The video itself is shown on the Films page (no cover image needed).<br>'
+                        .'<strong>Formats:</strong> MP4 (.mp4, best: H.264 video + AAC sound, plays on every phone and browser), WebM (.webm), MOV (.mov) and M4V (.m4v).<br>'
+                        .'<strong>Tip:</strong> iPhone videos saved as HEVC/H.265 .mov may not play in Chrome or Firefox on Windows; export as MP4 (H.264) to be safe.<br>'
+                        .'<strong>Recommended:</strong> 1920×1080 (Full HD) or 3840×2160 (4K), 16:9, 24–30 fps, about 8–20 Mbit/s. '
+                        .'<strong>Max size:</strong> '.number_format(\App\Support\Media::videoKb() / 1024).' MB per file. Large files only load when a visitor presses play.'))
+                    ->columnSpanFull()
                     ->acceptedFileTypes(\App\Support\Media::videoTypes())
                     ->maxSize(\App\Support\Media::videoKb())->hint(\App\Support\Media::hint(\App\Support\Media::videoKb()))
                     ->disk('public')->directory('videos')->visibility('public')
                     ->visible(fn (Get $get) => $get('source_type') === 'upload')
                     ->required(fn (Get $get) => $get('source_type') === 'upload'),
-                FileUpload::make('thumbnail_path')->label('Thumbnail')
-                    ->helperText('Recommended for uploaded videos. For YouTube links it is fetched automatically if left empty.')
+                FileUpload::make('thumbnail_path')->label('Thumbnail (optional)')
+                    ->helperText('Not needed: YouTube and Vimeo pictures are fetched automatically.')
+                    ->visible(fn (Get $get) => $get('source_type') !== 'upload')
                     ->image()->imagePreviewHeight('160')
                     ->acceptedFileTypes(\App\Support\Media::imageTypes())->maxSize(\App\Support\Media::imageKb())->hint(\App\Support\Media::imageHint())
                     ->disk('public')->directory('videos/thumbnails')->visibility('public'),

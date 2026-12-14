@@ -68,7 +68,7 @@
       @break
     @case('band')
       @if($b['image_url'])
-      <section class="lm-band">
+      <section class="lm-band" @if($b['heading']) id="{{ \Illuminate\Support\Str::slug($b['heading']) }}" @endif>
         <img class="lm-band__img" src="{{ img_url($b['image_url'], 2560) }}" alt="{{ $b['image_alt'] }}" loading="lazy" decoding="async" />
         <div class="lm-band__shade" aria-hidden="true"></div>
         <div class="container lm-band__text" data-reveal="up">

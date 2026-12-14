@@ -182,8 +182,11 @@ class MediaPagesTest extends TestCase
         $this->assertStringContainsString('data-embed="https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?rel=0&amp;modestbranding=1"', $html);
         $this->assertStringContainsString('Aarav &quot;&amp;&quot; Mira', $html, 'titles are escaped in attributes');
         $this->assertStringNotContainsString('<iframe', $html, 'no embeds loaded with the page');
-        $this->assertStringNotContainsString('<video', $html, 'no video files loaded with the page');
-        $this->assertStringContainsString('/storage/videos/', $html); // only as a data-file attribute
+        // an uploaded film shows the video itself, but only its first frame is fetched (no full download)
+        $this->assertSame(1, substr_count($html, '<video class="vcard__video"'));
+        $this->assertStringContainsString('preload="metadata"', $html);
+        $this->assertStringNotContainsString('preload="auto"', $html);
+        $this->assertStringContainsString('/storage/videos/', $html);
         $this->assertStringContainsString('hqdefault.jpg', $html, 'YouTube thumbnail');
         $this->assertStringContainsString('data-filter="highlights"', $html);
         $this->assertStringContainsString('Two days, one film.', $html);

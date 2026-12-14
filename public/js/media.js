@@ -152,7 +152,7 @@
 
   function videoHtml(v) {
     return `<a class="vcard" href="/videos?play=${esc(v.slug)}" data-video data-slug="${esc(v.slug)}" data-title="${esc(v.title)}" data-desc="${esc(v.description)}" data-embed="${esc(v.embed_url)}" data-file="${esc(v.file_url)}" data-poster="${esc(v.thumbnail_url)}">
-      <span class="vcard__media">${v.thumbnail_url ? `<img src="${esc(v.thumbnail_url)}" alt="" loading="lazy" decoding="async" />` : ''}<span class="vcard__play"><i class="fa-solid fa-play"></i></span></span>
+      <span class="vcard__media">${v.file_url ? `<video class="vcard__video" src="${esc(v.file_url)}#t=0.5" muted playsinline loop preload="metadata" aria-hidden="true" tabindex="-1"></video>` : (v.thumbnail_url ? `<img src="${esc(v.thumbnail_url)}" alt="" loading="lazy" decoding="async" />` : '')}<span class="vcard__play"><i class="fa-solid fa-play"></i></span></span>
       <span class="vcard__title">${esc(v.title)}</span>
       ${v.category ? `<span class="vcard__cat">${esc(v.category.name)}</span>` : ''}
       ${v.description ? `<span class="vcard__desc">${esc(v.description.length > 110 ? v.description.slice(0, 107) + '…' : v.description)}</span>` : ''}</a>`;

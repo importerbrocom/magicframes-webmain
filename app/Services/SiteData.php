@@ -221,11 +221,14 @@ class SiteData
                 // "Discover Our Stories": the Portfolio photos (featured, in their order) as a gapless photo grid
                 'recent' => self::portfolioItems($limit, $request),
                 'testimonials' => TestimonialResource::collection(Testimonial::forWebsite()->limit($limit)->get())->resolve($request),
+                // the Learn More page's sections with a heading, each linking to its own place on that page
+                'service_list' => collect(self::page('learn-more')['sections'] ?? [])->filter(fn ($b) => filled($b['heading'] ?? null))
+                    ->take($limit)->map(fn ($b) => ['name' => $b['heading'], 'url' => '/learn-more#'.\Illuminate\Support\Str::slug($b['heading'])])->values()->all(),
                 default => null,
             };
 
             // List-type blocks with nothing to show are dropped so no empty section renders.
-            if (in_array($s->key, ['services', 'stats', 'portfolio', 'videos', 'recent', 'testimonials'], true) && empty($items)) {
+            if (in_array($s->key, ['service_list', 'services', 'stats', 'portfolio', 'videos', 'recent', 'testimonials'], true) && empty($items)) {
                 return null;
             }
 

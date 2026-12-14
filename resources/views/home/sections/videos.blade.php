@@ -10,3 +10,4 @@
     </div>
   </div>
 </section>
+@push('scripts')<script src="{{ asset('js/video-preview.js') }}?v={{ filemtime(public_path('js/video-preview.js')) }}" defer></script>@endpush

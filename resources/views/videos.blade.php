@@ -26,3 +26,4 @@
   @include('partials.blocks', ['sections' => $page['sections'] ?? []])
 @endsection
 @push('scripts')<script src="{{ asset('js/media.js') }}?v={{ filemtime(public_path('js/media.js')) }}" defer></script>@endpush
+@push('scripts')<script src="{{ asset('js/video-preview.js') }}?v={{ filemtime(public_path('js/video-preview.js')) }}" defer></script>@endpush
