@@ -1,7 +1,7 @@
 @extends('layouts.app')
 @section('content')
   @include('partials.banner', ['banner' => $page['banner']])
-  <section class="section">
+  <section class="section blog-list">
     <div class="container">
       @if(filled($page['content']))<div class="block__narrow prose" style="margin:0 auto 3rem">{!! rich($page['content']) !!}</div>@endif
       {{-- no categories (client): every post, newest first; only a search box --}}
@@ -21,7 +21,7 @@
               <span class="post__date">{{ $p['published_label'] }}</span>
               <h3 class="post__title"><a href="/blog/{{ $p['slug'] }}">{{ $p['title'] }}</a></h3>
               <p class="post__excerpt">{{ $p['excerpt'] }}</p>
-              <a href="/blog/{{ $p['slug'] }}" class="post__more">Read More</a>
+              <a href="/blog/{{ $p['slug'] }}" class="post__more">Read More <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
             </div>
           </article>
         @endforeach

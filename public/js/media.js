@@ -227,7 +227,7 @@
       galleryBox.classList.toggle('is-grid', mode === 'grid');
       $$('.layout-toggle button').forEach(b => b.classList.toggle('active', b.dataset.layout === mode));
     };
-    if (saved === 'grid') applyLayout('grid');
+    if (saved === 'grid' && $('.layout-toggle')) applyLayout('grid');   // assorted galleries have no layout switch
     $$('.layout-toggle button').forEach(b => b.addEventListener('click', () => {
       applyLayout(b.dataset.layout);
       try { localStorage.setItem('mf-layout', b.dataset.layout); } catch (e) { /* private mode */ }

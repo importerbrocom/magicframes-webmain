@@ -56,7 +56,7 @@ class MediaPagesTest extends TestCase
 
     /* ---------------- portfolio & galleries ---------------- */
 
-    public function test_gallery_page_renders_lightbox_ready_masonry_with_filters(): void
+    public function test_gallery_page_renders_lightbox_ready_assorted_photos_without_categories(): void
     {
         $a = $this->cat('Weddings', 2);
         $this->cat('Portraits', 1);
@@ -65,7 +65,7 @@ class MediaPagesTest extends TestCase
         $a->images()->where('title', 'Weddings 1')->first()->update(['description' => 'A quiet moment', 'alt_text' => 'Couple laughing']);
 
         $html = $this->get('/gallery')->assertOk()->getContent();
-        $this->assertStringContainsString('class="masonry"', $html);
+        $this->assertStringContainsString('class="masonry masonry--assorted"', $html);
         $this->assertSame(3, substr_count($html, 'data-lightbox'));
         $this->assertStringContainsString('data-caption="A quiet moment"', $html);
         $this->assertStringContainsString('alt="Couple laughing"', $html);
@@ -74,10 +74,11 @@ class MediaPagesTest extends TestCase
         $this->assertStringContainsString('srcset=', $html);
         $this->assertStringContainsString('/variants/', $html, 'responsive WebP variants are used');
         $this->assertStringNotContainsString('Draft shot', $html);
-        // filters generated from the database
-        $this->assertStringContainsString('data-filter="weddings"', $html);
-        $this->assertStringContainsString('data-filter="portraits"', $html);
-        $this->assertStringContainsString('data-layout="grid"', $html);
+        // no category boxes / names (client): no filters, no layout switch; each photo opens its own gallery
+        $this->assertStringNotContainsString('data-filter=', $html);
+        $this->assertStringNotContainsString('data-layout=', $html);
+        $this->assertStringNotContainsString('>Portraits<', $html);
+        $this->assertStringContainsString('data-collection="/gallery/weddings?photo=', $html);
         $this->assertStringContainsString('js/media.js', $html);
     }
 
@@ -87,7 +88,7 @@ class MediaPagesTest extends TestCase
         $this->cat('Portraits', 1);
         $html = $this->get('/gallery?category=portraits')->assertOk()->getContent();
         $this->assertSame(1, substr_count($html, 'data-lightbox'));
-        $this->assertStringContainsString('class="filter active" data-filter="portraits"', $html);
+        $this->assertStringNotContainsString('data-filter=', $html);
         $this->get('/gallery?category=nope')->assertNotFound();
     }
 
@@ -126,6 +127,9 @@ class MediaPagesTest extends TestCase
         $this->assertStringNotContainsString('gnav__prev', $html, 'first gallery has no previous');
         $this->assertSame(2, substr_count($html, 'data-lightbox'));
         $this->assertStringContainsString('page-banner__title">Weddings', $html);
+        $this->assertStringContainsString('class="masonry masonry--assorted"', $html, 'same assorted layout inside a gallery');
+        $this->assertStringNotContainsString('data-layout=', $html);
+        $this->assertStringContainsString('<a href="/gallery">Gallery</a>', $html);
     }
 
     public function test_empty_unpublished_and_missing_galleries_are_404(): void
