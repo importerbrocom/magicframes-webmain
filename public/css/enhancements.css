@@ -991,14 +991,11 @@ a.ig-feed__name:hover{color:var(--rose-dark)}
 @media (hover:none){.home-videos .vcard__play{opacity:1;transform:scale(1)}}
 
 /* ---------- Films page (/videos, /films), client reference: short banner + film mosaic ---------- */
-.page-banner--films{min-height:clamp(300px,46vh,440px);justify-content:flex-start;text-align:left}
-.page-banner--films .page-banner__overlay{background:linear-gradient(90deg,rgba(43,38,34,.6) 0%,rgba(43,38,34,.3) 45%,rgba(43,38,34,.12) 100%)}
-.page-banner--films .page-banner__content{width:auto;max-width:90%;margin-left:clamp(1.5rem,11vw,10rem);padding-left:2.4rem;position:relative}
-.page-banner--films .page-banner__content::before{content:"";position:absolute;left:0;top:clamp(1.2rem,2.2vw,1.6rem);border-style:solid;border-width:.55rem 0 .55rem .85rem;border-color:transparent transparent transparent #fff}
+.page-banner--films{min-height:clamp(440px,72vh,760px);justify-content:center;text-align:center}
+.page-banner--films .page-banner__overlay{background:rgba(43,38,34,.35)}
+.page-banner--films .page-banner__content{width:min(800px,90%);margin:0 auto}
 .page-banner--films .page-banner__label{color:#fff;font-size:clamp(1.8rem,3vw,2.6rem)}
-.page-banner--films .page-banner__title{font-size:clamp(3rem,6.5vw,5.2rem);margin:.1rem 0 .9rem .5em}
-.page-banner--films .page-banner__crumbs{margin-left:1.2em}
-
+.page-banner--films .page-banner__title{font-size:clamp(3rem,6.5vw,5.2rem);margin:.1rem 0 .9rem}
 .films-page.section{padding:8px 0 4rem}
 .vgrid--films{display:grid;grid-template-columns:repeat(24,1fr);gap:8px;padding:0 8px}
 .vgrid--films > .vcard{position:relative;overflow:hidden;grid-column:span 8;height:clamp(170px,15.6vw,320px);text-align:left;color:#fff}
@@ -1017,7 +1014,7 @@ a.ig-feed__name:hover{color:var(--rose-dark)}
 .vgrid--films .vcard__cat{position:absolute;z-index:2;left:clamp(1rem,1.6vw,1.6rem);bottom:1.1rem;display:flex;align-items:center;gap:.6rem;font-size:.6rem;letter-spacing:2px;color:rgba(255,255,255,.88);pointer-events:none}
 .vgrid--films .vcard__cat::before,.vgrid--films .vcard__cat::after{content:"";width:14px;height:1px;background:currentColor;opacity:.8}
 @media (max-width:760px){
-  .page-banner--films .page-banner__content{margin-left:1.2rem;padding-left:1.8rem}
+  .page-banner--films{min-height:clamp(380px,60vh,560px)}
   .vgrid--films{grid-template-columns:1fr;gap:6px;padding:0 6px}
   .vgrid--films > .vcard{grid-column:1/-1!important;height:auto!important;aspect-ratio:16/10}
 }
