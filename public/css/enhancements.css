@@ -980,3 +980,12 @@ a.ig-feed__name:hover{color:var(--rose-dark)}
 .home-videos .vcard__cat{bottom:1.2rem;color:rgba(255,255,255,.85)}
 @media (max-width:900px){.home-videos .vgrid{grid-template-columns:repeat(2,1fr)}}
 @media (max-width:560px){.home-videos .vgrid{grid-template-columns:1fr}}
+/* Featured Films: same hover/click effect as the "Discover Our Stories" photos (dark veil, zoom, thin white ring, corners) */
+.home-videos .vcard__media::before{content:"";position:absolute;inset:0;background:rgba(43,38,34,.4);opacity:0;transition:opacity .5s ease;z-index:1;pointer-events:none}
+.home-videos .vcard__media img,.home-videos .vcard__video{transition:transform 1s var(--ease)}
+.home-videos .vcard:hover .vcard__media img,.home-videos .vcard:hover .vcard__video,.home-videos .vcard:focus-visible .vcard__media img{transform:scale(1.12);opacity:1}
+.home-videos .vcard:hover .vcard__media::before,.home-videos .vcard:focus-visible .vcard__media::before{opacity:1}
+.home-videos .vcard__play{width:54px;height:54px;background:transparent;border:1px solid #fff;color:#fff;font-size:.9rem;z-index:2;opacity:0;transform:scale(.6);transition:.5s var(--ease)}
+.home-videos .vcard:hover .vcard__play,.home-videos .vcard:focus-visible .vcard__play,.home-videos .vcard:hover .vcard__media:has(.vcard__video) .vcard__play{opacity:1;transform:scale(1);background:transparent;color:#fff}
+.home-videos .vcard .fx-corners{z-index:3}
+@media (hover:none){.home-videos .vcard__play{opacity:1;transform:scale(1)}}

@@ -95,7 +95,8 @@
   function preparePhotos(scope) {
     var fresh = $$(PHOTO, scope).filter(function (el) { return !el.hasAttribute('data-fx'); });
     fresh.forEach(function (el) {
-      if (!el.querySelector('img')) return;
+      // home Featured Films: uploaded films show a <video>, they still get the photo corners
+      if (!el.querySelector('img') && !(el.closest('.home-videos') && el.querySelector('video'))) return;
       el.setAttribute('data-fx', 'curtain');
       if (el.matches(CORNERS) && !el.querySelector('.fx-corners')) {
         var c = document.createElement('i'); c.className = 'fx-corners'; c.setAttribute('aria-hidden', 'true');
