@@ -33,6 +33,8 @@ class HomeSection extends Model
         'testimonials' => ['Client testimonials', 'Kind Words', 'Love Notes', null, false],
         'social' => ['Instagram / social', 'Follow Along', 'On Instagram', null, false],
         'contact' => ['Contact & enquiry', 'Get in Touch', "Let's plan something beautiful", "Tell us about your day and we'll be in touch within 24 hours.", true],
+        // collaborator / partner logos (admin: Homepage > Collaborators), right before the "Get in Touch" band
+        'partners' => ['Collaborators (logos)', null, null, null, true],
         // Same band as the About page's "Get in Touch" block; sits last, right above the footer.
         'cta' => ['Get in Touch band (bottom)', 'Ready when you are', 'Let’s plan your day', 'Tell us about your celebration.', true],
     ];

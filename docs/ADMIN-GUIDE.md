@@ -74,6 +74,10 @@ Either one plays by itself, without sound, on a loop. With neither, the banner i
 
 Admin menu → Films → **Featured Films** lists every film whose **Featured** switch is on. Press **Add films** to add more (this switches Featured on), drag the rows or use **Move to first** to set the order, and **Remove** to switch Featured off (the film stays on the Films page). Switching **Featured** on a film under Films also adds it here, at the end. The home page **Featured Films** block shows these films in this order.
 
+## Collaborators (partner logos on the home page)
+
+Admin menu → Homepage → **Collaborators**. **Upload logos** adds many at once (each file becomes one logo, named after the file); **Add one logo** adds a single one. Edit a logo to change its name (used as the picture description), add a link, or hide it; delete removes it and its file. Drag the rows to set the order. The logos show on the home page right before the "Get in Touch" band, six per row (three on phones). PNG with a transparent background looks best.
+
 ## Instagram feed (latest posts on the home page)
 
 The "On Instagram" block can show your latest posts as a picture grid (each picture opens the post on Instagram) above the Follow button. Instagram only allows this with an access token from **your own** account:
@@ -140,6 +144,9 @@ How it behaves:
 After deploying run `php artisan migrate --force`.
 
 ## Portfolio: stories
+
+**Event location / Place** (in the Story section) is shown with the date: "Date / Place / Event type" on the Portfolio page, and on the story page the place sits under the date, then the event type. The event type is the story's Gallery category (e.g. Corporate Events).
+
 
 The Portfolio page shows a photo slideshow on the left and all your stories (each wedding, engagement, birthday… is one story) on the right as tall cover photos with their titles. Clicking a story opens its own page: the cover photo fills the whole screen, then your text and all the story's photos.
 

@@ -211,6 +211,9 @@ class SiteData
             $limit = max(1, $s->items_limit ?: 6);
             $items = match ($s->key) {
                 'services' => ServiceResource::collection(Service::published()->limit($limit)->get())->resolve($request),
+                'partners' => \App\Models\Collaborator::published()->limit(max($limit, 24))->get()->map(fn ($c) => [
+                    'name' => $c->name, 'logo_url' => $c->logo_url, 'url' => $c->url,
+                ])->all(),
                 'stats' => Statistic::published()->limit($limit)->get()->map(fn ($x) => [
                     'label' => $x->label, 'value' => $x->value, 'suffix' => $x->suffix,
                 ])->all(),
@@ -232,7 +235,7 @@ class SiteData
             };
 
             // List-type blocks with nothing to show are dropped so no empty section renders.
-            if (in_array($s->key, ['service_list', 'services', 'stats', 'portfolio', 'videos', 'featured_videos', 'recent', 'testimonials'], true) && empty($items)) {
+            if (in_array($s->key, ['service_list', 'services', 'stats', 'portfolio', 'videos', 'featured_videos', 'recent', 'testimonials', 'partners'], true) && empty($items)) {
                 return null;
             }
 

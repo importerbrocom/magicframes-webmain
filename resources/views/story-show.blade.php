@@ -6,7 +6,10 @@
       @if($cover)<img class="story-hero__img" src="{{ img_url($cover, 2560) }}" alt="{{ $event->title }}" fetchpriority="high" />@endif
       <div class="story-hero__shade" aria-hidden="true"></div>
       <div class="story-hero__text">
+        {{-- date, then the place in exactly the same style, then the event type (client) --}}
         @if($event->event_date)<span class="story-hero__date">{{ $event->event_date->format('d M Y') }}</span>@endif
+        @if(filled($event->location))<span class="story-hero__date story-hero__place">{{ $event->location }}</span>@endif
+        @if($event->category)<span class="story-hero__date story-hero__type">{{ str_replace('-', ' ', $event->category->name) }}</span>@endif
         <h1 class="story-hero__title">{{ $event->title }}</h1>
         @if($event->couple && ! str_contains($event->title, $event->couple))<p class="story-hero__names">{{ $event->couple }}</p>@endif
       </div>

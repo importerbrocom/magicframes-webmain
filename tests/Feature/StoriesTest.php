@@ -49,6 +49,23 @@ class StoriesTest extends TestCase
         return $e;
     }
 
+    public function test_story_place_shows_with_date_and_event_type(): void
+    {
+        $corp = GalleryCategory::create(['name' => 'Corporate Events', 'is_published' => true]);
+        $this->event($corp, 'Quantitative Brokers', 2, ['event_date' => '2026-12-15', 'location' => 'Kerala', 'slug' => 'qb']);
+        $this->event($corp, 'No place', 1, ['event_date' => '2026-12-01', 'slug' => 'np']);
+
+        // Portfolio: "Date / Place / Event type" on one line
+        $html = $this->get('/portfolio')->assertOk()->getContent();
+        $this->assertStringContainsString('<span class="pf-entry__meta">Dec 15, 2026 / Kerala / Corporate Events</span>', $html);
+        $this->assertStringContainsString('<span class="pf-entry__meta">Dec 1, 2026 / Corporate Events</span>', $html, 'no place: no empty slash');
+
+        // story page: date, then place (same style), then event type
+        $html = $this->get('/portfolio/qb')->assertOk()->getContent();
+        $this->assertMatchesRegularExpression('~story-hero__date">15 Dec 2026</span>\s*<span class="story-hero__date story-hero__place">Kerala</span>\s*<span class="story-hero__date story-hero__type">Corporate Events</span>~', $html);
+        $this->assertStringNotContainsString('story-hero__place', $this->get('/portfolio/np')->getContent());
+    }
+
     public function test_function_then_events_then_the_events_own_photos(): void
     {
         $anu = $this->event($this->wedding, 'Anu & Rahul | Kochi', 5, ['location' => 'Kochi', 'intro' => '<p>A monsoon wedding.</p>']);

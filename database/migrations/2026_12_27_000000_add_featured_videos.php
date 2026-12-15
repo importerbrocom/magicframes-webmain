@@ -21,11 +21,11 @@ return new class extends Migration
         }
 
         // fresh installs get the block from the seeder (HomeSection::DEFAULTS), in its place
-        if (! DB::table('home_sections')->exists() || DB::table('home_sections')->where('key', 'featured_videos')->exists()) {
+        $after = DB::table('home_sections')->where('key', 'videos')->value('sort_order');
+        if ($after === null || DB::table('home_sections')->where('key', 'featured_videos')->exists()) {
             return;
         }
-        $after = DB::table('home_sections')->where('key', 'videos')->value('sort_order');
-        $order = $after !== null ? $after + 1 : ((int) DB::table('home_sections')->max('sort_order') + 1);
+        $order = $after + 1;
         DB::table('home_sections')->where('sort_order', '>=', $order)->increment('sort_order');
         DB::table('home_sections')->insert([
             'key' => 'featured_videos', 'admin_label' => 'Featured Videos', 'label' => 'Handpicked', 'title' => 'Featured Videos',

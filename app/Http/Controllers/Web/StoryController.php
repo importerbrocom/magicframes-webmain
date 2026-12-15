@@ -23,7 +23,7 @@ class StoryController extends Controller
             ->orderBy('sort_order')->orderByDesc('event_date')->orderByDesc('id')->get()
             ->map(fn (GalleryEvent $e) => [
                 'title' => $e->title, 'url' => $e->url, 'date' => $e->event_date?->format('M j, Y'),
-                'couple' => $e->couple, 'cover' => $e->coverUrl(),
+                'couple' => $e->couple, 'cover' => $e->coverUrl(), 'place' => $e->location ?: null,
                 'category' => $e->category ? str_replace('-', ' ', $e->category->name) : null,
             ])->all();
     }

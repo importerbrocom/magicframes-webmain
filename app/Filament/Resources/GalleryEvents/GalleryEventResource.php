@@ -61,6 +61,8 @@ class GalleryEventResource extends Resource
                     ->helperText('Leave empty to use "Bride & Groom" as the title.')
                     ->afterStateUpdated(fn (string $operation, ?string $state, Set $set) => $operation === 'create' ? $set('slug', Str::slug((string) $state)) : null),
                 DatePicker::make('event_date')->label('Story date')->native(false)->displayFormat('d M Y'),
+                TextInput::make('location')->label('Event location / Place')->maxLength(160)->placeholder('e.g. Kerala')
+                    ->helperText('Shown with the date: "Date / Place / Event type" on the Portfolio page, and under the date on the story page.'),
                 TextInput::make('groom_name')->label('Groom name')->maxLength(120)->placeholder('e.g. Rahul'),
                 TextInput::make('bride_name')->label('Bride name')->maxLength(120)->placeholder('e.g. Anu'),
                 FileUpload::make('cover_path')->label('Story cover image')->image()->disk('public')->directory('gallery/events')->visibility('public')
@@ -71,8 +73,7 @@ class GalleryEventResource extends Resource
             Section::make('More details')->columns(2)->collapsed(fn (string $operation) => $operation === 'edit')->schema([
                 Select::make('gallery_category_id')->label('Gallery category')->relationship('category', 'name')
                     ->searchable()->preload()->required()->default(fn () => request()->integer('category') ?: \App\Models\GalleryCategory::orderBy('sort_order')->value('id'))
-                    ->helperText('Only for the Gallery page. Stories are not grouped by category on the Portfolio page.'),
-                TextInput::make('location')->maxLength(160)->placeholder('e.g. Kochi'),
+                    ->label('Event type (gallery category)')->helperText('Shown as the event type after the date and place (e.g. Corporate Events). Also used for the Gallery page.'),
                 TextInput::make('slug')->label('Web address')->maxLength(220)->helperText('/portfolio/this-part'),
                 RichEditor::make('intro')->label('Text about this story (optional)')->fileAttachments(false)->columnSpanFull(),
             ]),

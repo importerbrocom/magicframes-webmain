@@ -32,7 +32,8 @@
             <li class="pf-cat" data-index="{{ $i }}">
               <a class="pf-entry" href="{{ $st['url'] }}">
                 <span class="pf-entry__media" style="aspect-ratio:{{ $ratios[($i + $c) % count($ratios)] }}">@if($st['cover'])<img src="{{ img_url($st['cover'], 1280) }}" alt="{{ $st['title'] }}" loading="{{ $i < 4 ? 'eager' : 'lazy' }}" decoding="async" />@endif</span>
-                @if($st['date'] || $st['category'])<span class="pf-entry__meta">{{ collect([$st['date'], $st['category']])->filter()->implode(' / ') }}</span>@endif
+                {{-- "Date / Place / Event type" on one line (client) --}}
+                @if($st['date'] || $st['place'] || $st['category'])<span class="pf-entry__meta">{{ collect([$st['date'], $st['place'], $st['category']])->filter()->implode(' / ') }}</span>@endif
                 <span class="pf-entry__title">{{ $st['title'] }}</span>
               </a>
             </li>

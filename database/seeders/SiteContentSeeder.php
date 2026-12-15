@@ -97,11 +97,19 @@ class SiteContentSeeder extends Seeder
 
         $order = 0;
         foreach (HomeSection::DEFAULTS as $key => [$admin, $label, $title, $body, $visible]) {
-            HomeSection::firstOrCreate(['key' => $key], [
+            $made[$key] = HomeSection::firstOrCreate(['key' => $key], [
                 'admin_label' => $admin, 'label' => $label, 'title' => $title, 'body' => $body,
                 'sort_order' => $order++,
                 'is_visible' => $visible,   // blocks with no content yet stay hidden until the admin fills them in
             ]);
+        }
+
+        // Collaborators logos sit right before the "Get in Touch" band (cta), like the 2026_12_29 migration does on live sites
+        $partners = $made['partners'] ?? null;
+        $cta = HomeSection::where('key', 'cta')->first();
+        if ($partners && $partners->wasRecentlyCreated && $cta && $partners->sort_order < $cta->sort_order - 1) {
+            HomeSection::where('sort_order', '>=', $cta->sort_order)->increment('sort_order');
+            $partners->update(['sort_order' => $cta->sort_order]);
         }
     }
 }
