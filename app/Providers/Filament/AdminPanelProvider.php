@@ -45,6 +45,8 @@ class AdminPanelProvider extends PanelProvider
             ->colors([
                 'primary' => Color::hex('#C9A24A'),
             ])
+            // sidebar group order (client): Films sits right under Gallery; the rest keep their earlier order
+            ->navigationGroups(['Gallery', 'Films', 'Header & Menus', 'Enquiries', 'Homepage', 'Website', 'Administration'])
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')
             ->pages([

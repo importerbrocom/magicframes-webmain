@@ -22,9 +22,9 @@ class ListFeaturedVideos extends ListRecords
                 ->visible(fn () => (bool) auth()->user()?->can('update', new Video))
                 ->modalHeading('Add to Featured Videos')->modalSubmitActionLabel('Add')
                 ->schema([
-                    Select::make('videos')->label('Videos')->multiple()->required()->searchable()->preload()
+                    Select::make('videos')->label('Films')->multiple()->required()->searchable()->preload()
                         ->options(fn () => Video::where('in_featured_videos', false)->orderBy('title')->pluck('title', 'id')->all())
-                        ->helperText('Pick one or more films (upload new ones under Videos first).'),
+                        ->helperText('Pick one or more films (upload new ones under Films first).'),
                 ])
                 ->action(function (array $data) {
                     $n = FeaturedVideoResource::add(array_map('intval', $data['videos'] ?? []));

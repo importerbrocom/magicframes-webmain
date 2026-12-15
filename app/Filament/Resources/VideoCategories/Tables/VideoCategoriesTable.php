@@ -18,7 +18,7 @@ class VideoCategoriesTable
             ->columns([
                 TextColumn::make('name')->searchable()->sortable(),
                 TextColumn::make('slug')->color('gray'),
-                TextColumn::make('videos_count')->counts('videos')->label('Videos'),
+                TextColumn::make('videos_count')->counts('videos')->label('Films'),
                 ToggleColumn::make('is_published')->label('Published'),
             ])
             ->defaultSort('sort_order')

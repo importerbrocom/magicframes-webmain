@@ -28,7 +28,9 @@ class FeaturedVideoResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-sparkles';
 
-    protected static ?int $navigationSort = 4;
+    protected static string|\UnitEnum|null $navigationGroup = 'Films';
+
+    protected static ?int $navigationSort = 3;
 
     protected static ?string $navigationLabel = 'Featured Videos';
 

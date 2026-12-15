@@ -20,11 +20,15 @@ class VideoCategoryResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-tag';
 
-    protected static string|\UnitEnum|null $navigationGroup = 'Videos';
+    protected static string|\UnitEnum|null $navigationGroup = 'Films';
 
     protected static ?int $navigationSort = 1;
 
     protected static ?string $navigationLabel = 'Categories';
+
+    protected static ?string $modelLabel = 'film category';
+
+    protected static ?string $pluralModelLabel = 'Film categories';
 
     public static function form(Schema $schema): Schema
     {
