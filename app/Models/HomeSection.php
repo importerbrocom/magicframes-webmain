@@ -27,8 +27,8 @@ class HomeSection extends Model
         'stats' => ['Statistics & achievements', null, null, null, false],
         'portfolio' => ['Featured photography', 'Captured Moments', 'Our Portfolio', null, true],
         'videos' => ['Featured films', 'In Motion', 'Featured Films', null, false],
-        // the videos picked in the admin's own "Featured Videos" list (separate from the Featured toggle above)
-        'featured_videos' => ['Featured Videos', 'Handpicked', 'Featured Videos', null, true],
+        // the same Featured Films list in the Films page mosaic (off by default: it would repeat the block above)
+        'featured_videos' => ['Featured Films (mosaic layout)', 'Handpicked', 'Featured Films', null, false],
         'recent' => ['Recent projects', 'Latest Work', 'Recent Projects', null, false],
         'testimonials' => ['Client testimonials', 'Kind Words', 'Love Notes', null, false],
         'social' => ['Instagram / social', 'Follow Along', 'On Instagram', null, false],

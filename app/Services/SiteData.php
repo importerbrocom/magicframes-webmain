@@ -216,11 +216,11 @@ class SiteData
                 ])->all(),
                 'portfolio' => self::portfolioItems($limit, $request),
                 'videos' => VideoResource::collection(
-                    Video::published()->with('category')->where('is_featured', true)->orderBy('sort_order')->orderByDesc('id')->limit($limit)->get()
+                    Video::published()->with('category')->where('is_featured', true)->orderBy('featured_videos_sort')->orderBy('id')->limit($limit)->get()
                 )->resolve($request),
-                // "Featured Videos": the admin's own Featured Videos list, in its order
+                // the same "Featured Films" list (admin tab = the films' Featured switch) in the Films page mosaic
                 'featured_videos' => VideoResource::collection(
-                    Video::published()->with('category')->where('in_featured_videos', true)->orderBy('featured_videos_sort')->orderBy('id')->limit($limit)->get()
+                    Video::published()->with('category')->where('is_featured', true)->orderBy('featured_videos_sort')->orderBy('id')->limit($limit)->get()
                 )->resolve($request),
                 // "Discover Our Stories": the Portfolio photos (featured, in their order) as a gapless photo grid
                 'recent' => self::portfolioItems($limit, $request),

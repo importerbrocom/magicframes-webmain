@@ -13,22 +13,22 @@ class ListFeaturedVideos extends ListRecords
 {
     protected static string $resource = FeaturedVideoResource::class;
 
-    protected ?string $subheading = 'Shown in the home page "Featured Videos" block, in this order. Drag the rows (or use "Move to first") to rearrange. Separate from the Films page and the "Featured Films" block.';
+    protected ?string $subheading = 'Every film with "Featured" switched on, shown in the home page "Featured Films" block in this order. Drag the rows (or use "Move to first") to rearrange.';
 
     protected function getHeaderActions(): array
     {
         return [
-            Action::make('add')->label('Add videos')->icon('heroicon-o-plus')
+            Action::make('add')->label('Add films')->icon('heroicon-o-plus')
                 ->visible(fn () => (bool) auth()->user()?->can('update', new Video))
-                ->modalHeading('Add to Featured Videos')->modalSubmitActionLabel('Add')
+                ->modalHeading('Add to Featured Films')->modalSubmitActionLabel('Add')
                 ->schema([
                     Select::make('videos')->label('Films')->multiple()->required()->searchable()->preload()
-                        ->options(fn () => Video::where('in_featured_videos', false)->orderBy('title')->pluck('title', 'id')->all())
+                        ->options(fn () => Video::where('is_featured', false)->orderBy('title')->pluck('title', 'id')->all())
                         ->helperText('Pick one or more films (upload new ones under Films first).'),
                 ])
                 ->action(function (array $data) {
                     $n = FeaturedVideoResource::add(array_map('intval', $data['videos'] ?? []));
-                    Notification::make()->success()->title($n === 1 ? '1 video added' : "{$n} videos added")->send();
+                    Notification::make()->success()->title($n === 1 ? '1 film added' : "{$n} films added")->send();
                 }),
         ];
     }

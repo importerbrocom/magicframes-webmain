@@ -1026,14 +1026,18 @@ a.ig-feed__name:hover{color:var(--rose-dark)}
 .page-banner__embed{position:absolute;top:50%;left:50%;width:max(100cqw,177.78cqh);height:max(100cqh,56.25cqw);transform:translate(-50%,-50%);border:0;pointer-events:none}
 .page-banner__embedbox + .page-banner__overlay{z-index:0}
 
-/* ---------- Home hero: arrows on the right instead of the dots (client); kept clear of the enquiry tab on the right edge; phones: bottom centre (swipe works too) ---------- */
-.hero__arrows{position:absolute;right:calc(56px + 1.4rem);top:50%;transform:translateY(-50%);z-index:6;display:flex;gap:.6rem}
-.hero__arrow{width:52px;height:52px;border-radius:50%;border:1px solid rgba(255,255,255,.7);background:rgba(0,0,0,.18);color:#fff;font-size:1rem;display:flex;align-items:center;justify-content:center;cursor:pointer;
-  -webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);transition:background .35s var(--ease),border-color .35s,transform .35s var(--ease)}
+/* ---------- Home hero: previous arrow on the left edge, next arrow on the right edge (client), vertically centred;
+   the right one stays clear of the enquiry tab that sits on the right edge ---------- */
+.hero__arrows{position:absolute;inset:0;z-index:6;pointer-events:none}
+.hero__arrow{position:absolute;top:50%;transform:translateY(-50%);pointer-events:auto;width:52px;height:52px;border-radius:50%;border:1px solid rgba(255,255,255,.7);background:rgba(0,0,0,.18);color:#fff;font-size:1rem;display:flex;align-items:center;justify-content:center;cursor:pointer;
+  -webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);transition:background .35s var(--ease),border-color .35s,color .35s}
+.hero__arrow--prev{left:max(1.6rem,env(safe-area-inset-left))}
+.hero__arrow--next{right:calc(52px + 1.6rem)}
 .hero__arrow:hover,.hero__arrow:focus-visible{background:#fff;color:var(--ink);border-color:#fff}
-.hero__arrow:active{transform:scale(.94)}
-@media (max-width:700px){.hero__arrows{top:auto;bottom:1.4rem;right:auto;left:50%;transform:translateX(-50%)}.hero__arrow{width:44px;height:44px;font-size:.9rem}}
+.hero__arrow:active{transform:translateY(-50%) scale(.94)}
+@media (max-width:1100px){.hero__arrow--next{right:max(1rem,env(safe-area-inset-right))}}   /* enquiry tab moves to the bottom here */
+@media (max-width:700px){.hero__arrow{width:42px;height:42px;font-size:.85rem}.hero__arrow--prev{left:.8rem}.hero__arrow--next{right:.8rem}}
 
-/* ---------- Home "Featured Videos" block (Films page mosaic) ---------- */
+/* ---------- Home "Featured Films (mosaic layout)" block ---------- */
 .home-featured-videos .section-head{margin-bottom:2.5rem}
 .g-toolbar--blog{justify-content:flex-end}

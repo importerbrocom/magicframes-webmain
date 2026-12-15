@@ -31,6 +31,16 @@ class Video extends Model
     protected static function booted(): void
     {
         static::saving(function (self $video) {
+            // One "Featured Films" list (client): the film's Featured switch and the admin "Featured Films" tab are the same thing.
+            // A newly featured film goes to the end of that list; in_featured_videos is kept equal to is_featured.
+            if ($video->is_featured && ($video->isDirty('is_featured') || ! $video->exists) && ! $video->featured_videos_sort) {
+                $video->featured_videos_sort = (int) static::where('is_featured', true)->whereKeyNot($video->id ?? 0)->max('featured_videos_sort') + 1;
+            }
+            if (! $video->is_featured) {
+                $video->featured_videos_sort = 0;
+            }
+            $video->in_featured_videos = (bool) $video->is_featured;
+
             if (blank($video->slug)) {
                 $base = Str::slug($video->title) ?: 'video';
                 $slug = $base;

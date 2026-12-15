@@ -17,8 +17,8 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 
 /**
- * "Featured Videos" (own admin tab): the films picked for the home page "Featured Videos" block, in their own order.
- * Separate from the films' "Featured" toggle (home "Featured Films") and from the Films page.
+ * "Featured Films" (admin tab under Films): every film whose Featured switch is on, in its own order
+ * (home page "Featured Films" block). Adding here switches Featured on; removing switches it off.
  */
 class FeaturedVideoResource extends Resource
 {
@@ -26,26 +26,26 @@ class FeaturedVideoResource extends Resource
 
     protected static ?string $slug = 'featured-videos';
 
-    protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-sparkles';
+    protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-star';
 
     protected static string|\UnitEnum|null $navigationGroup = 'Films';
 
     protected static ?int $navigationSort = 3;
 
-    protected static ?string $navigationLabel = 'Featured Videos';
+    protected static ?string $navigationLabel = 'Featured Films';
 
-    protected static ?string $modelLabel = 'featured video';
+    protected static ?string $modelLabel = 'featured film';
 
-    protected static ?string $pluralModelLabel = 'Featured Videos';
+    protected static ?string $pluralModelLabel = 'Featured Films';
 
     public static function getEloquentQuery(): Builder
     {
-        return parent::getEloquentQuery()->where('in_featured_videos', true);
+        return parent::getEloquentQuery()->where('is_featured', true);
     }
 
     public static function canCreate(): bool
     {
-        return false;   // videos are added with the "Add videos" button (picked from Videos)
+        return false;   // films are added with the "Add films" button or their Featured switch
     }
 
     public static function table(Table $table): Table
@@ -62,30 +62,30 @@ class FeaturedVideoResource extends Resource
             ->defaultSort('featured_videos_sort')
             ->reorderable('featured_videos_sort')->afterReordering(fn () => \App\Services\ContentCache::bump())
             ->paginated([50, 100, 'all'])
-            ->emptyStateHeading('No featured videos yet')
-            ->emptyStateDescription('Press "Add videos" to choose the films for the home page Featured Videos block.')
+            ->emptyStateHeading('No featured films yet')
+            ->emptyStateDescription('Press "Add films", or switch on "Featured" on a film under Films.')
             ->recordActions([
                 Action::make('top')->label('Move to first')->icon('heroicon-o-arrow-up-circle')->action(fn (Video $r) => self::moveToTop($r)),
-                Action::make('edit')->label('Edit video')->icon('heroicon-o-pencil-square')->url(fn (Video $r) => VideoResource::getUrl('edit', ['record' => $r])),
+                Action::make('edit')->label('Edit film')->icon('heroicon-o-pencil-square')->url(fn (Video $r) => VideoResource::getUrl('edit', ['record' => $r])),
                 Action::make('remove')->label('Remove')->icon('heroicon-o-x-mark')->color('danger')
-                    ->requiresConfirmation()->modalDescription('The video stays on the Films page; it is only taken off the home page Featured Videos block.')
+                    ->requiresConfirmation()->modalDescription('The film stays on the Films page; only its Featured switch is turned off.')
                     ->action(fn (Video $r) => self::remove(collect([$r]))),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
-                    BulkAction::make('remove')->label('Remove from Featured Videos')->icon('heroicon-o-x-mark')->requiresConfirmation()
+                    BulkAction::make('remove')->label('Remove from Featured Films')->icon('heroicon-o-x-mark')->requiresConfirmation()
                         ->action(fn (Collection $records) => self::remove($records))->deselectRecordsAfterCompletion(),
                 ]),
             ]);
     }
 
-    /** Add videos at the end of the list, in the order picked. */
+    /** Add films at the end of the list, in the order picked (switches their Featured on). */
     public static function add(array $ids): int
     {
-        $next = (int) Video::where('in_featured_videos', true)->max('featured_videos_sort');
+        $next = (int) Video::where('is_featured', true)->max('featured_videos_sort');
         $n = 0;
-        foreach (Video::whereIn('id', $ids)->where('in_featured_videos', false)->get()->sortBy(fn ($v) => array_search($v->id, $ids)) as $v) {
-            $v->update(['in_featured_videos' => true, 'featured_videos_sort' => ++$next]);
+        foreach (Video::whereIn('id', $ids)->where('is_featured', false)->get()->sortBy(fn ($v) => array_search($v->id, $ids)) as $v) {
+            $v->update(['is_featured' => true, 'featured_videos_sort' => ++$next]);
             $n++;
         }
         \App\Services\ContentCache::bump();
@@ -95,14 +95,14 @@ class FeaturedVideoResource extends Resource
 
     public static function remove($records): void
     {
-        $records->each->update(['in_featured_videos' => false, 'featured_videos_sort' => 0]);
+        $records->each->update(['is_featured' => false]);
         \App\Services\ContentCache::bump();
     }
 
     /** Put one video first and renumber the rest 2, 3, 4… in their current order. */
     public static function moveToTop(Video $video): void
     {
-        $ids = Video::where('in_featured_videos', true)->whereKeyNot($video->id)->orderBy('featured_videos_sort')->orderBy('id')->pluck('id');
+        $ids = Video::where('is_featured', true)->whereKeyNot($video->id)->orderBy('featured_videos_sort')->orderBy('id')->pluck('id');
         $video->update(['featured_videos_sort' => 1]);
         foreach ($ids as $i => $id) {
             Video::whereKey($id)->update(['featured_videos_sort' => $i + 2]);

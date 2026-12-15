@@ -1,10 +1,10 @@
-{{-- "Featured Videos": the admin's own Featured Videos list (separate from "Featured Films"), in the Films page mosaic
+{{-- "Featured Films" in the Films page mosaic: the same list as the "Featured Films" block (admin tab Films > Featured Films),
      (rows of 3, then 2: narrow + wide), almost edge to edge with thin gaps --}}
 <section class="section home-featured-videos" id="featured-videos">
   <div class="container">
     <div class="section-head center">
       @if($s['label'])<span class="section-label">{{ $s['label'] }}</span>@endif
-      <h2 class="section-title">{{ $s['title'] ?: 'Featured Videos' }}</h2>
+      <h2 class="section-title">{{ $s['title'] ?: 'Featured Films' }}</h2>
     </div>
   </div>
   <div class="vgrid vgrid--films">

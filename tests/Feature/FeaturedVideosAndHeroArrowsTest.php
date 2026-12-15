@@ -32,39 +32,43 @@ class FeaturedVideosAndHeroArrowsTest extends TestCase
         return Video::create($a + ['title' => $title, 'source_type' => 'youtube', 'video_url' => 'https://youtu.be/dQw4w9WgXcQ']);
     }
 
-    public function test_featured_videos_tab_picks_orders_and_shows_its_own_home_block(): void
+    public function test_featured_films_tab_is_the_films_featured_switch(): void
     {
         $u = User::factory()->create(['is_active' => true]);
         $u->assignRole('super-admin');
         $this->actingAs($u);
+        HomeSection::where('key', 'videos')->update(['is_visible' => true]);
+        \App\Services\ContentCache::bump();
 
         $a = $this->film('Alpha film');
         $b = $this->film('Beta film');
-        $c = $this->film('Gamma film', ['is_featured' => true]);   // "Featured Films" toggle only
+        $c = $this->film('Gamma film', ['is_featured' => true]);   // marked Featured on the film itself
 
-        $this->get(FeaturedVideoResource::getUrl('index'))->assertOk()->assertSee('Featured Videos');
-        Livewire::test(ListFeaturedVideos::class)
+        $this->get(FeaturedVideoResource::getUrl('index'))->assertOk()->assertSee('Featured Films')->assertDontSee('Featured Videos');
+        Livewire::test(ListFeaturedVideos::class)->assertCanSeeTableRecords([$c])->assertCanNotSeeTableRecords([$a, $b])
             ->callAction('add', data: ['videos' => [$b->id, $a->id]])->assertHasNoActionErrors()
-            ->assertCanSeeTableRecords([$a, $b])->assertCanNotSeeTableRecords([$c]);
-        $this->assertSame([$b->id, $a->id], Video::where('in_featured_videos', true)->orderBy('featured_videos_sort')->pluck('id')->all());
+            ->assertCanSeeTableRecords([$a, $b, $c]);
+        $this->assertTrue($a->fresh()->is_featured, 'adding in the tab switches Featured on');
+        $this->assertSame([$c->id, $b->id, $a->id], Video::where('is_featured', true)->orderBy('featured_videos_sort')->pluck('id')->all());
 
-        $this->assertSame(1, HomeSection::where('key', 'featured_videos')->count());
+        // home "Featured Films" block shows the list in its order; the mosaic copy is off by default (no repeat)
         $html = $this->get('/')->assertOk()->getContent();
-        $this->assertStringContainsString('home-featured-videos', $html);
-        $block = substr($html, strpos($html, 'home-featured-videos'));
+        $block = substr($html, strpos($html, 'home-videos'));
         $block = substr($block, 0, strpos($block, '</section>'));
-        $this->assertStringContainsString('vgrid--films', $block);
-        $this->assertLessThan(strpos($block, 'Alpha film'), strpos($block, 'Beta film'), 'shown in the list order');
-        $this->assertStringNotContainsString('Gamma film', $block, 'separate from the Featured Films toggle');
+        $this->assertLessThan(strpos($block, 'Beta film'), strpos($block, 'Gamma film'));
+        $this->assertLessThan(strpos($block, 'Alpha film'), strpos($block, 'Beta film'));
+        $this->assertStringNotContainsString('home-featured-videos', $html);
 
-        // Move to first, then remove: the film stays on the Films page
+        // Move to first; Remove switches Featured off; the film stays on the Films page
         Livewire::test(ListFeaturedVideos::class)->callAction(TestAction::make('top')->table($a));
-        $this->assertSame($a->id, Video::where('in_featured_videos', true)->orderBy('featured_videos_sort')->value('id'));
-        Livewire::test(ListFeaturedVideos::class)->callAction(TestAction::make('remove')->table($a))
-            ->callAction(TestAction::make('remove')->table($b));
-        $this->assertSame(0, Video::where('in_featured_videos', true)->count());
-        $this->assertStringNotContainsString('home-featured-videos', $this->get('/')->getContent(), 'empty block is not shown');
+        $this->assertSame($a->id, Video::where('is_featured', true)->orderBy('featured_videos_sort')->value('id'));
+        Livewire::test(ListFeaturedVideos::class)->callAction(TestAction::make('remove')->table($a));
+        $this->assertFalse($a->fresh()->is_featured);
         $this->get('/videos')->assertSee('Alpha film');
+
+        // switching Featured on a film puts it at the end of the list
+        $a->update(['is_featured' => true]);
+        $this->assertSame($a->id, Video::where('is_featured', true)->orderByDesc('featured_videos_sort')->value('id'));
     }
 
     public function test_hero_has_arrows_instead_of_dots(): void
@@ -77,7 +81,8 @@ class FeaturedVideosAndHeroArrowsTest extends TestCase
         $this->assertStringNotContainsString('heroDots', $html);
         $this->assertStringContainsString('id="heroArrows"', $html);
         $this->assertStringContainsString('aria-label="Next slide"', $html);
-        $this->assertStringContainsString('aria-label="Previous slide"', $html);
+        $this->assertStringContainsString('class="hero__arrow hero__arrow--prev" data-dir="-1" aria-label="Previous slide"', $html);
+        $this->assertStringContainsString('class="hero__arrow hero__arrow--next" data-dir="1"', $html);
 
         HeroSlide::where('heading', 'Two')->first()->delete();   // model delete clears the page cache
         $this->assertStringNotContainsString('heroArrows', $this->get('/')->getContent(), 'one slide: no arrows');

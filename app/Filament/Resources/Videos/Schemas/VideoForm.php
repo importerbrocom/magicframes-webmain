@@ -61,7 +61,7 @@ class VideoForm
             ]),
             Section::make('Display')->columns(3)->schema([
                 TextInput::make('sort_order')->numeric()->default(0)->minValue(0),
-                Toggle::make('is_featured')->label('Featured')->inline(false),
+                Toggle::make('is_featured')->label('Featured')->inline(false)->helperText('Shows the film in Featured Films (home page).'),
                 Toggle::make('is_published')->label('Published')->default(true)->inline(false),
             ]),
         ]);
