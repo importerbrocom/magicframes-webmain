@@ -207,7 +207,7 @@ class MediaPagesTest extends TestCase
         return BlogPost::create($a + ['title' => "Post $n", 'content' => '<p>Body '.$n.'</p>', 'is_published' => true, 'published_at' => now()->subDays(20 - min($n, 19))]);
     }
 
-    public function test_blog_lists_only_live_posts_with_category_search_and_pagination(): void
+    public function test_blog_lists_only_live_posts_with_search_and_pagination_and_no_categories(): void
     {
         $this->get('/blog')->assertOk()->assertSee('Our first articles are on their way.');
 
@@ -223,7 +223,11 @@ class MediaPagesTest extends TestCase
         $this->assertStringContainsString('href="/blog/venue-tips"', $html);
 
         $this->makePost(['title' => 'Albums guide', 'category' => 'Albums']);
-        $this->get('/blog?category=Planning')->assertSee('Venue tips')->assertDontSee('Albums guide');
+        // no categories on the Blogs page (client): no filter buttons, no category names, old ?category= links show every post
+        $html = $this->get('/blog')->getContent();
+        $this->assertStringNotContainsString('class="filter', $html);
+        $this->assertStringNotContainsString('Planning', $html);
+        $this->get('/blog?category=Planning')->assertOk()->assertSee('Venue tips')->assertSee('Albums guide');
         $this->get('/blog?q=albums')->assertSee('Albums guide')->assertDontSee('Venue tips');
         $this->get('/blog?q=zzzz')->assertSee('No articles match your search.');
 

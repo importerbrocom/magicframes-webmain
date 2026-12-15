@@ -20,12 +20,12 @@ class Video extends Model
 
     protected $fillable = [
         'video_category_id', 'title', 'slug', 'description', 'source_type', 'video_url', 'external_id',
-        'video_path', 'thumbnail_path', 'duration_seconds', 'sort_order', 'is_featured', 'is_published',
+        'video_path', 'thumbnail_path', 'duration_seconds', 'sort_order', 'is_featured', 'is_published', 'in_featured_videos', 'featured_videos_sort',
     ];
 
     protected function casts(): array
     {
-        return ['is_featured' => 'boolean', 'is_published' => 'boolean', 'sort_order' => 'integer'];
+        return ['is_featured' => 'boolean', 'is_published' => 'boolean', 'sort_order' => 'integer', 'in_featured_videos' => 'boolean', 'featured_videos_sort' => 'integer'];
     }
 
     protected static function booted(): void

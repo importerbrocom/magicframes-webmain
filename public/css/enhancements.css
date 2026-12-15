@@ -1025,3 +1025,15 @@ a.ig-feed__name:hover{color:var(--rose-dark)}
 .page-banner__embedbox{position:absolute;inset:0;overflow:hidden;container-type:size;pointer-events:none;background:#111}
 .page-banner__embed{position:absolute;top:50%;left:50%;width:max(100cqw,177.78cqh);height:max(100cqh,56.25cqw);transform:translate(-50%,-50%);border:0;pointer-events:none}
 .page-banner__embedbox + .page-banner__overlay{z-index:0}
+
+/* ---------- Home hero: arrows on the right instead of the dots (client); kept clear of the enquiry tab on the right edge; phones: bottom centre (swipe works too) ---------- */
+.hero__arrows{position:absolute;right:calc(56px + 1.4rem);top:50%;transform:translateY(-50%);z-index:6;display:flex;gap:.6rem}
+.hero__arrow{width:52px;height:52px;border-radius:50%;border:1px solid rgba(255,255,255,.7);background:rgba(0,0,0,.18);color:#fff;font-size:1rem;display:flex;align-items:center;justify-content:center;cursor:pointer;
+  -webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);transition:background .35s var(--ease),border-color .35s,transform .35s var(--ease)}
+.hero__arrow:hover,.hero__arrow:focus-visible{background:#fff;color:var(--ink);border-color:#fff}
+.hero__arrow:active{transform:scale(.94)}
+@media (max-width:700px){.hero__arrows{top:auto;bottom:1.4rem;right:auto;left:50%;transform:translateX(-50%)}.hero__arrow{width:44px;height:44px;font-size:.9rem}}
+
+/* ---------- Home "Featured Videos" block (Films page mosaic) ---------- */
+.home-featured-videos .section-head{margin-bottom:2.5rem}
+.g-toolbar--blog{justify-content:flex-end}

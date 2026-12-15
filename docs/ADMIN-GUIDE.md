@@ -70,6 +70,10 @@ Pages → **Video Gallery** → Banner. The Films page banner shows a video only
 
 Either one plays by itself, without sound, on a loop. With neither, the banner is dark with the text on it.
 
+## Featured Videos (home page block)
+
+Admin menu → **Featured Videos**: press **Add videos** and pick films (upload them under Videos first). They show in the home page **Featured Videos** block in this order; drag the rows or use **Move to first**. **Remove** only takes a film off this block (it stays on the Films page). This list is separate from the films' **Featured** toggle, which feeds the **Featured Films** block. Switch the block on/off or rename it under Home page blocks.
+
 ## Instagram feed (latest posts on the home page)
 
 The "On Instagram" block can show your latest posts as a picture grid (each picture opens the post on Instagram) above the Follow button. Instagram only allows this with an access token from **your own** account:

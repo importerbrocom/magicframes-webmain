@@ -218,6 +218,10 @@ class SiteData
                 'videos' => VideoResource::collection(
                     Video::published()->with('category')->where('is_featured', true)->orderBy('sort_order')->orderByDesc('id')->limit($limit)->get()
                 )->resolve($request),
+                // "Featured Videos": the admin's own Featured Videos list, in its order
+                'featured_videos' => VideoResource::collection(
+                    Video::published()->with('category')->where('in_featured_videos', true)->orderBy('featured_videos_sort')->orderBy('id')->limit($limit)->get()
+                )->resolve($request),
                 // "Discover Our Stories": the Portfolio photos (featured, in their order) as a gapless photo grid
                 'recent' => self::portfolioItems($limit, $request),
                 'testimonials' => TestimonialResource::collection(Testimonial::forWebsite()->limit($limit)->get())->resolve($request),
@@ -228,7 +232,7 @@ class SiteData
             };
 
             // List-type blocks with nothing to show are dropped so no empty section renders.
-            if (in_array($s->key, ['service_list', 'services', 'stats', 'portfolio', 'videos', 'recent', 'testimonials'], true) && empty($items)) {
+            if (in_array($s->key, ['service_list', 'services', 'stats', 'portfolio', 'videos', 'featured_videos', 'recent', 'testimonials'], true) && empty($items)) {
                 return null;
             }
 

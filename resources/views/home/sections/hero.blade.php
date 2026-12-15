@@ -29,7 +29,13 @@
       </div>
     @endforelse
   </div>
-  <div class="hero__dots" id="heroDots"></div>
+  {{-- slide arrows on the right (replace the dots, client); swipe on phones --}}
+  @if(count($slides) > 1)
+  <div class="hero__arrows" id="heroArrows">
+    <button type="button" class="hero__arrow" data-dir="-1" aria-label="Previous slide"><i class="fa-solid fa-chevron-left"></i></button>
+    <button type="button" class="hero__arrow" data-dir="1" aria-label="Next slide"><i class="fa-solid fa-chevron-right"></i></button>
+  </div>
+  @endif
   {{-- Sound controls: shown only while a video slide with controllable sound is on screen (see main.js) --}}
   <div class="hero__sound" id="heroSound" hidden>
     <button type="button" class="hero__mute" id="heroMute" aria-label="Turn sound on" aria-pressed="true"><i class="fa-solid fa-volume-xmark"></i></button>

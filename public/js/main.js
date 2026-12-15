@@ -145,8 +145,7 @@
 
   /* ---------- Hero slider (images and/or background videos with sound controls) ---------- */
   const heroSlides = $$('#heroSlides .hero__slide');
-  const heroDots = $('#heroDots');
-  if (heroSlides.length && heroDots) {
+  if (heroSlides.length) {
     let hi = 0, htimer;
     const multi = heroSlides.length > 1;
     const soundBox = $('#heroSound'), muteBtn = $('#heroMute'), volBar = $('#heroVol');
@@ -154,14 +153,19 @@
     // muted when needed and switch the sound on at the visitor's first click / tap / key press.
     const snd = { muted: true, volume: 0.7, chosen: false };
 
-    heroSlides.forEach((_, i) => {
-      const b = document.createElement('button');
-      b.setAttribute('aria-label', `Slide ${i + 1}`);
-      if (i === 0) b.classList.add('active');
-      b.addEventListener('click', () => { heroGo(i); heroReset(); });
-      heroDots.appendChild(b);
-    });
-    const hDots = $$('button', heroDots);
+    // Arrows on the right (they replaced the dots) and swipe left / right on touch screens
+    $$('#heroArrows .hero__arrow').forEach(b => b.addEventListener('click', () => { heroGo(hi + (+b.dataset.dir)); heroReset(); }));
+    const heroBox = $('#heroSlides');
+    if (multi && heroBox) {
+      let sx = null, sy = 0;
+      heroBox.addEventListener('touchstart', e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+      heroBox.addEventListener('touchend', e => {
+        if (sx === null) return;
+        const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+        sx = null;
+        if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.3) { heroGo(hi + (dx < 0 ? 1 : -1)); heroReset(); }
+      }, { passive: true });
+    }
 
     const mediaOf = k => {
       const sl = heroSlides[k];
@@ -292,10 +296,8 @@
 
     const heroGo = i => {
       heroSlides[hi].classList.remove('is-active');
-      hDots[hi].classList.remove('active');
       hi = (i + heroSlides.length) % heroSlides.length;
       heroSlides[hi].classList.add('is-active');
-      hDots[hi].classList.add('active');
       heroVideos();
     };
     const heroNext = () => heroGo(hi + 1);

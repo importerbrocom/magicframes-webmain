@@ -105,16 +105,6 @@ class WebsiteUpdatesDec2026Test extends TestCase
         Storage::disk('public')->assertMissing($file);
     }
 
-    public function test_blog_categories_engagement_first_all_last(): void
-    {
-        foreach (['Wedding', 'Birthday', 'Engagement', 'Baptism'] as $i => $c) {
-            BlogPost::create(['title' => "P$i", 'category' => $c, 'content' => '<p>x</p>', 'is_published' => true, 'published_at' => now()->subDay()]);
-        }
-        $html = $this->get('/blog')->assertOk()->getContent();
-        preg_match_all('~class="filter[^"]*">([^<]+)</a>~', $html, $m);
-        $this->assertSame(['All', 'Wedding', 'Engagement', 'Baptism', 'Birthday'], $m[1]);
-    }
-
     public function test_about_page_small_map_and_studio_opens_google_maps(): void
     {
         Setting::setMany([

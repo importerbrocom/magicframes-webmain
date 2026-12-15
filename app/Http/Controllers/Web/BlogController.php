@@ -15,17 +15,17 @@ class BlogController extends Controller
     public function index(Request $request)
     {
         $page = $this->sectionPage('blog');
-        $category = $request->query('category');
         $search = trim((string) $request->query('q', ''));
         $current = max(1, (int) $request->query('page', 1));
 
         $posts = $this->api(app(Api::class)->index($this->query([
-            'category' => $category, 'search' => $search !== '' ? mb_substr($search, 0, 100) : null, 'page' => $current,
+            // no category filter (client): old ?category= links simply show every post
+            'search' => $search !== '' ? mb_substr($search, 0, 100) : null, 'page' => $current,
         ])));
 
         return view('blog', [
             'site' => SiteData::site(), 'page' => $page, 'posts' => $posts['data'], 'meta' => $posts['meta'],
-            'categories' => $this->api(app(Api::class)->categories())['data'], 'activeCategory' => $category, 'search' => $search,
+            'search' => $search,
             'seo' => $this->seoFrom($page['seo'], url('/blog')), 'bodyClass' => 'page-blog',
         ]);
     }
