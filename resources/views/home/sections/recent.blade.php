@@ -15,4 +15,8 @@
       </a>
     @endforeach
   </div>
+  {{-- link to the full Gallery right under the photos (client); label / address can be changed in Home sections --}}
+  <div class="container recent__more">
+    <a href="{{ $s['button_url'] ?: '/gallery' }}" class="btn btn--outline">{{ $s['button_label'] ?: 'View Our Gallery' }}</a>
+  </div>
 </section>

@@ -196,7 +196,7 @@
     function updateControls() {
       const heroEl = $('.hero');
       const m = mediaOf(hi);
-      if (heroEl) heroEl.classList.toggle('hero--video', !!(m.video || m.frame));   // video slide: no sparkle effect
+      if (heroEl) heroEl.classList.toggle('hero--video', !!(m.video || m.frame));   // marks a video slide (sound controls)
       if (!soundBox) return;
       const { video, frame } = m;
       const ok = !!video || (!!frame && !frame.classList.contains('hero__embed--drive'));

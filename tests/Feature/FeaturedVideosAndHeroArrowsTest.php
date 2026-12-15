@@ -87,4 +87,27 @@ class FeaturedVideosAndHeroArrowsTest extends TestCase
         HeroSlide::where('heading', 'Two')->first()->delete();   // model delete clears the page cache
         $this->assertStringNotContainsString('heroArrows', $this->get('/')->getContent(), 'one slide: no arrows');
     }
+
+    public function test_discover_our_stories_has_a_gallery_link_and_hero_uses_the_white_light(): void
+    {
+        \Illuminate\Support\Facades\Storage::fake('public');
+        $c = \App\Models\GalleryCategory::create(['name' => 'Wedding']);
+        for ($i = 0; $i < 6; $i++) {
+            \App\Models\GalleryImage::create(['gallery_category_id' => $c->id, 'path' => "gallery/p$i.jpg", 'width' => 1200, 'height' => 800, 'is_featured' => true, 'featured_sort' => $i]);
+        }
+        HomeSection::where('key', 'recent')->update(['is_visible' => true]);
+        \App\Services\ContentCache::bump();
+
+        $html = $this->get('/')->assertOk()->getContent();
+        $block = substr($html, strpos($html, 'id="recent"'));
+        $block = substr($block, 0, strpos($block, '</section>'));
+        $this->assertSame(6, substr_count($block, 'class="gallery__item"'));
+        $this->assertStringContainsString('<a href="/gallery" class="btn btn--outline">View Our Gallery</a>', $block);
+        $this->assertGreaterThan(strrpos($block, 'gallery__item'), strpos($block, 'View Our Gallery'), 'below the photos');
+
+        $fx = file_get_contents(public_path('js/fx.js'));
+        $this->assertStringNotContainsStringIgnoringCase('gold', $fx, 'no golden effect left');
+        $this->assertStringContainsString('if (hero) new Particles(hero);', $fx);
+        $this->assertStringNotContainsString('54,30,8', file_get_contents(public_path('css/fx.css')), 'no warm golden shade');
+    }
 }

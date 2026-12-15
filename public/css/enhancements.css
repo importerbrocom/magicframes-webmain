@@ -397,8 +397,8 @@ body.menu-open{overflow:hidden}
 /* Stop focus / keyboard from scrolling the hero sideways (keeps the sound pill in place) */
 .hero{overflow:hidden;overflow:clip}
 
-/* Video slides: half the golden sparkles (fx.js) and a lighter warm shade, so the video stays clear */
-.hero__slide:has(.hero__video,.hero__embed)::before{opacity:.5}
+/* Video slides: the same shade as the Films banner video */
+.hero__slide:has(.hero__video,.hero__embed)::before{opacity:1}
 
 /* ---- Instagram latest posts ---- */
 .ig-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:.6rem;margin:0 auto 2.4rem;max-width:1100px}
@@ -762,6 +762,8 @@ a.ig-feed__name:hover{color:var(--rose-dark)}
 /* Instagram grid and "Discover Our Stories": edge to edge, no gaps (like the Portfolio block) */
 .ig-feed__grid{gap:0}
 .recent--photos{padding-bottom:0}
+.recent__more{text-align:center;padding:2.4rem 0 4rem}
+@media (max-width:560px){.recent__more{padding:1.8rem 0 3rem}}
 .recent--photos .section-head{margin-bottom:2.5rem}
 @media (max-width:560px){.ig-feed__grid{gap:0}}
 /* 3-bar menu: all links the same size as Blog / Testimonials; small social icons */
