@@ -32,7 +32,7 @@ class Page extends Model
     ];
 
     protected $fillable = [
-        'title', 'slug', 'template', 'is_system', 'banner_label', 'banner_title', 'banner_image_path', 'content', 'is_published',
+        'title', 'slug', 'template', 'is_system', 'banner_label', 'banner_title', 'banner_image_path', 'banner_video_path', 'content', 'is_published',
     ];
 
     protected function casts(): array
@@ -49,13 +49,18 @@ class Page extends Model
             if ($page->isDirty('banner_image_path') && $page->getOriginal('banner_image_path')) {
                 Storage::disk('public')->delete($page->getOriginal('banner_image_path'));
             }
+            if ($page->isDirty('banner_video_path') && $page->getOriginal('banner_video_path')) {
+                Storage::disk('public')->delete($page->getOriginal('banner_video_path'));
+            }
         });
 
         static::deleting(function (self $page) {
             abort_if($page->is_system, 403, 'System pages cannot be deleted.');
             $page->sections()->each->delete();
-            if ($page->banner_image_path) {
-                Storage::disk('public')->delete($page->banner_image_path);
+            foreach ([$page->banner_image_path, $page->banner_video_path] as $file) {
+                if ($file) {
+                    Storage::disk('public')->delete($file);
+                }
             }
         });
     }
@@ -79,5 +84,10 @@ class Page extends Model
     public function getBannerImageUrlAttribute(): ?string
     {
         return $this->banner_image_path ? Storage::disk('public')->url($this->banner_image_path) : null;
+    }
+
+    public function getBannerVideoUrlAttribute(): ?string
+    {
+        return $this->banner_video_path ? Storage::disk('public')->url($this->banner_video_path) : null;
     }
 }

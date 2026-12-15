@@ -1021,3 +1021,7 @@ a.ig-feed__name:hover{color:var(--rose-dark)}
   .vgrid--films{grid-template-columns:1fr;gap:6px;padding:0 6px}
   .vgrid--films > .vcard{grid-column:1/-1!important;height:auto!important;aspect-ratio:16/10}
 }
+/* Films page banner video (admin: Pages → Video Gallery → Banner video): covers the banner, edge to edge */
+.page-banner__video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;display:block;border:0;pointer-events:none}
+.page-banner__video + .page-banner__overlay{z-index:0}
+.page-banner:has(.page-banner__video) .page-banner__bg{display:none}

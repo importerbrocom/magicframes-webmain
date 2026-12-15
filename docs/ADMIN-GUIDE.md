@@ -61,6 +61,10 @@ The website has gentle motion: golden sparkles on the home banner, photos that r
 - **Video as the first slide, with sound controls.** Put the video slide first (drag to reorder in Hero slides). When a slide has a video, only the video shows (no picture behind it). A round sound button and a volume slider appear at the bottom-left of the home banner. Browsers do not allow a page to start with sound before the visitor interacts, so the video starts playing at once and the sound switches on at the visitor's first click, tap or key press (or immediately where the browser allows it). Visitors can mute, unmute and change the volume at any time. On phones only the round button shows (they use the phone's volume keys). With several slides, a video plays once to its end and then the next slide appears (a YouTube / Vimeo video too; Google Drive videos stay for 30 seconds). Over a video slide the golden sparkles are shown at half strength (fewer, with a lighter tint) so the video stays clear. Google Drive videos use Drive's own player, so the sound controls are not shown for them.
 
 
+## Films page banner video
+
+Pages → **Video Gallery** → Banner → **Banner video**: upload an MP4 and it plays by itself in the Films page banner (no sound, on a loop). The banner image shows while the video loads, so keep one set. Best: a short MP4 (H.264), 10–30 seconds, 1920×1080, under 20 MB. Remove the video (×) to go back to the still image.
+
 ## Instagram feed (latest posts on the home page)
 
 The "On Instagram" block can show your latest posts as a picture grid (each picture opens the post on Instagram) above the Follow button. Instagram only allows this with an access token from **your own** account:

@@ -29,6 +29,7 @@ class PageResource extends JsonResource
                 'label' => $this->banner_label,
                 'title' => $this->banner_title ?: $this->title,
                 'image_url' => $this->banner_image_url,
+                'video_url' => $this->banner_video_url,
             ],
             'content' => $this->content,
             'sections' => $this->whenLoaded('sections', fn () => $this->sections->where('is_visible', true)->values()->map(function ($s) {

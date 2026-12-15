@@ -215,6 +215,31 @@ class SiteContentTest extends TestCase
         $this->getJson('/api/v1/pages/wedding-packages')->assertNotFound();
     }
 
+    public function test_films_page_banner_video_plays_by_itself(): void
+    {
+        $this->login();
+        $films = Page::where('slug', 'videos')->firstOrFail();
+        $about = Page::where('slug', 'about')->firstOrFail();
+
+        Livewire::test(EditPage::class, ['record' => $about->getRouteKey()])->assertFormFieldHidden('banner_video_path');
+        Livewire::test(EditPage::class, ['record' => $films->getRouteKey()])->assertFormFieldVisible('banner_video_path')
+            ->fillForm(['banner_video_path' => UploadedFile::fake()->create('banner.mp4', 3000, 'video/mp4')])
+            ->call('save')->assertHasNoFormErrors();
+
+        $path = $films->fresh()->banner_video_path;
+        $this->assertNotNull($path);
+        Storage::disk('public')->assertExists($path);
+        $html = $this->get('/videos')->assertOk()->getContent();
+        $this->assertMatchesRegularExpression('~<video class="page-banner__video" src="[^"]*'.preg_quote($path, '~').'" autoplay muted loop playsinline~', $html);
+        $this->assertStringNotContainsString('page-banner__video', $this->get('/about')->getContent());
+
+        // removing the video deletes its file
+        Livewire::test(EditPage::class, ['record' => $films->getRouteKey()])
+            ->fillForm(['banner_video_path' => null])->call('save')->assertHasNoFormErrors();
+        Storage::disk('public')->assertMissing($path);
+        $this->assertStringNotContainsString('page-banner__video', $this->get('/videos')->getContent());
+    }
+
     public function test_system_pages_cannot_be_deleted_or_renamed_in_url(): void
     {
         $this->login();
