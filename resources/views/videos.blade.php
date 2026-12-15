@@ -19,12 +19,6 @@
         <span class="films-stage__cat">{{ $f['category']['name'] ?? '' }}</span>
         <p class="films-stage__title">{{ $f['title'] ?? '' }}</p>
         <button type="button" class="films-stage__play" @if(!$f) hidden @endif><i class="fa-solid fa-circle-play"></i> Play Film</button>
-        @if($categories)
-          <div class="filters films-stage__filters" role="group" aria-label="Filter by category">
-            <a href="/videos" class="filter {{ $active ? '' : 'active' }}" data-filter="">All</a>
-            @foreach($categories as $c)<a href="/videos?category={{ $c['slug'] }}" class="filter {{ $active === $c['slug'] ? 'active' : '' }}" data-filter="{{ $c['slug'] }}">{{ $c['name'] }}</a>@endforeach
-          </div>
-        @endif
       </div>
 
       <div class="films-stage__rail">
