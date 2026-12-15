@@ -1025,3 +1025,6 @@ a.ig-feed__name:hover{color:var(--rose-dark)}
 .page-banner__video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;display:block;border:0;pointer-events:none}
 .page-banner__video + .page-banner__overlay{z-index:0}
 .page-banner:has(.page-banner__video) .page-banner__bg{display:none}
+.page-banner__embedbox{position:absolute;inset:0;overflow:hidden;container-type:size;pointer-events:none;background:#111}
+.page-banner__embed{position:absolute;top:50%;left:50%;width:max(100cqw,177.78cqh);height:max(100cqh,56.25cqw);transform:translate(-50%,-50%);border:0;pointer-events:none}
+.page-banner__embedbox + .page-banner__overlay{z-index:0}

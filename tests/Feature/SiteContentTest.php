@@ -221,8 +221,12 @@ class SiteContentTest extends TestCase
         $films = Page::where('slug', 'videos')->firstOrFail();
         $about = Page::where('slug', 'about')->firstOrFail();
 
-        Livewire::test(EditPage::class, ['record' => $about->getRouteKey()])->assertFormFieldHidden('banner_video_path');
+        Livewire::test(EditPage::class, ['record' => $about->getRouteKey()])->assertFormFieldHidden('banner_video_path')
+            ->assertFormFieldHidden('banner_video_link')->assertFormFieldVisible('banner_image_path');
+        $films->update(['banner_image_path' => UploadedFile::fake()->image('old.jpg')->store('pages', 'public')]);
+        $this->assertStringNotContainsString('old.jpg', $this->get('/videos')->getContent(), 'no banner image on the Films page');
         Livewire::test(EditPage::class, ['record' => $films->getRouteKey()])->assertFormFieldVisible('banner_video_path')
+            ->assertFormFieldVisible('banner_video_link')->assertFormFieldHidden('banner_image_path')
             ->fillForm(['banner_video_path' => UploadedFile::fake()->create('banner.mp4', 3000, 'video/mp4')])
             ->call('save')->assertHasNoFormErrors();
 
@@ -232,6 +236,18 @@ class SiteContentTest extends TestCase
         $html = $this->get('/videos')->assertOk()->getContent();
         $this->assertMatchesRegularExpression('~<video class="page-banner__video" src="[^"]*'.preg_quote($path, '~').'" autoplay muted loop playsinline~', $html);
         $this->assertStringNotContainsString('page-banner__video', $this->get('/about')->getContent());
+
+        // a YouTube link is used instead of the uploaded video; bad links are refused
+        Livewire::test(EditPage::class, ['record' => $films->getRouteKey()])
+            ->fillForm(['banner_video_link' => 'https://example.com/not-a-video'])->call('save')->assertHasFormErrors(['banner_video_link']);
+        Livewire::test(EditPage::class, ['record' => $films->getRouteKey()])
+            ->fillForm(['banner_video_link' => 'https://www.youtube.com/watch?v=dQw4w9WgXcQ'])->call('save')->assertHasNoFormErrors();
+        $html = $this->get('/videos')->getContent();
+        $this->assertStringContainsString('<iframe class="page-banner__embed" src="https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?autoplay=1&amp;mute=1&amp;loop=1&amp;playlist=dQw4w9WgXcQ', $html);
+        $this->assertStringNotContainsString('page-banner__video', $html);
+        Livewire::test(EditPage::class, ['record' => $films->getRouteKey()])
+            ->fillForm(['banner_video_link' => null])->call('save')->assertHasNoFormErrors();
+        $this->assertStringContainsString('page-banner__video', $this->get('/videos')->getContent());
 
         // removing the video deletes its file
         Livewire::test(EditPage::class, ['record' => $films->getRouteKey()])

@@ -32,7 +32,7 @@ class Page extends Model
     ];
 
     protected $fillable = [
-        'title', 'slug', 'template', 'is_system', 'banner_label', 'banner_title', 'banner_image_path', 'banner_video_path', 'content', 'is_published',
+        'title', 'slug', 'template', 'is_system', 'banner_label', 'banner_title', 'banner_image_path', 'banner_video_path', 'banner_video_link', 'content', 'is_published',
     ];
 
     protected function casts(): array
@@ -89,5 +89,13 @@ class Page extends Model
     public function getBannerVideoUrlAttribute(): ?string
     {
         return $this->banner_video_path ? Storage::disk('public')->url($this->banner_video_path) : null;
+    }
+
+    /** Films page banner: a YouTube / Vimeo link as a silent looping background (null when empty or not a valid link). */
+    public function getBannerVideoEmbedAttribute(): ?array
+    {
+        $embed = \App\Services\VideoLinkParser::heroEmbed($this->banner_video_link);
+
+        return $embed && in_array($embed['type'], ['youtube', 'vimeo'], true) ? $embed : null;
     }
 }

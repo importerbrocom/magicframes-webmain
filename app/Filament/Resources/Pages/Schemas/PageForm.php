@@ -47,14 +47,26 @@ class PageForm
                         TextInput::make('banner_label')->maxLength(60)->label('Small script label'),
                         TextInput::make('banner_title')->maxLength(160)->label('Banner heading'),
                         FileUpload::make('banner_image_path')->label('Banner image')->image()->disk('public')->directory('pages')->visibility('public')
-                            ->acceptedFileTypes(self::IMG)->maxSize(\App\Support\Media::imageKb())->hint(\App\Support\Media::imageHint())->columnSpanFull(),
+                            ->acceptedFileTypes(self::IMG)->maxSize(\App\Support\Media::imageKb())->hint(\App\Support\Media::imageHint())->columnSpanFull()
+                            ->visible(fn (Get $get) => $get('template') !== 'videos'),   // Films page: video banner only (client)
                         // Films page only: a video that plays by itself in the banner (no sound, on a loop); the banner image shows while it loads.
                         FileUpload::make('banner_video_path')->label('Banner video')
-                            ->helperText('Plays by itself in the banner, without sound, on a loop. The banner image above shows while it loads. '
-                                .'Best: a short MP4 (H.264), 10–30 seconds, 1920×1080, under 20 MB, so it starts fast on phones.')
+                            ->helperText('Plays by itself in the banner, without sound, on a loop. '
+                                .'Best: a short MP4 (H.264), 10–30 seconds, 1920×1080, under 20 MB, so it starts fast on phones. '
+                                .'Or paste a YouTube link below instead.')
                             ->acceptedFileTypes(\App\Support\Media::videoTypes())
                             ->maxSize(\App\Support\Media::videoKb())->hint(\App\Support\Media::hint(\App\Support\Media::videoKb()))
                             ->disk('public')->directory('pages/videos')->visibility('public')->columnSpanFull()
+                            ->visible(fn (Get $get) => $get('template') === 'videos'),
+                        TextInput::make('banner_video_link')->label('Banner video: YouTube link')->url()->maxLength(255)->columnSpanFull()
+                            ->placeholder('https://www.youtube.com/watch?v=…')
+                            ->helperText('Paste a YouTube (or Vimeo) link and it plays by itself in the banner, without sound, on a loop. '
+                                .'When a link is filled in, it is used instead of the uploaded video. Clear it to use the uploaded video again.')
+                            ->rule(fn () => function (string $a, $v, \Closure $fail) {
+                                if ($v && ! VideoLinkParser::parse($v)) {
+                                    $fail('Please enter a valid YouTube or Vimeo link.');
+                                }
+                            })
                             ->visible(fn (Get $get) => $get('template') === 'videos'),
                     ]),
                     Section::make('Main content')->schema([

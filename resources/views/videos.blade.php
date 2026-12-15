@@ -1,6 +1,7 @@
 @extends('layouts.app')
 @section('content')
-  @include('partials.banner', ['banner' => $page['banner'], 'bannerClass' => 'page-banner--films'])
+  {{-- Films page banner = video only (uploaded file or YouTube link); no banner image (client) --}}
+  @include('partials.banner', ['banner' => array_merge($page['banner'], ['image_url' => null]), 'bannerClass' => 'page-banner--films'])
   {{-- Films (client reference): short banner, then a near edge-to-edge mosaic of films, rows of 3 then 2 (narrow + wide),
        thin gaps, "▶ title" + category over each film. No category buttons (?category= links still filter on the server). --}}
   <section class="section films-page">

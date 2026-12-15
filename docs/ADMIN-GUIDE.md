@@ -63,7 +63,12 @@ The website has gentle motion: golden sparkles on the home banner, photos that r
 
 ## Films page banner video
 
-Pages → **Video Gallery** → Banner → **Banner video**: upload an MP4 and it plays by itself in the Films page banner (no sound, on a loop). The banner image shows while the video loads, so keep one set. Best: a short MP4 (H.264), 10–30 seconds, 1920×1080, under 20 MB. Remove the video (×) to go back to the still image.
+Pages → **Video Gallery** → Banner. The Films page banner shows a video only (there is no banner image box for this page).
+
+- **Banner video**: upload an MP4. Best: a short MP4 (H.264), 10–30 seconds, 1920×1080, under 20 MB.
+- **Banner video: YouTube link**: or paste a YouTube (or Vimeo) link. When a link is filled in, it is used instead of the uploaded video; clear it to use the uploaded video again.
+
+Either one plays by itself, without sound, on a loop. With neither, the banner is dark with the text on it.
 
 ## Instagram feed (latest posts on the home page)
 
