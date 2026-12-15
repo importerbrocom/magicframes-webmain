@@ -18,19 +18,28 @@
       </div>
     </div>
 
-    <ul class="pf-cats pf-cats--cards pf-stories">
-      @foreach($stories as $i => $st)
-        <li class="pf-cat" data-index="{{ $i }}">
-          <a class="story-card" href="{{ $st['url'] }}">
-            <span class="story-card__media">@if($st['cover'])<img src="{{ img_url($st['cover'], 1280) }}" alt="{{ $st['title'] }}" loading="{{ $i < 4 ? 'eager' : 'lazy' }}" decoding="async" />@endif</span>
-            <span class="story-card__text">
-              @if($st['date'])<span class="story-card__date">{{ $st['date'] }}</span>@endif
-              <span class="story-card__title">{{ $st['title'] }}</span>
-            </span>
-          </a>
-        </li>
+    {{-- stories: two columns of the same width, photos of different heights (staggered masonry), date / category and title under each photo --}}
+    @php
+      $ratios = ['4/5', '3/4', '2/3', '5/6', '3/4', '4/5', '5/7', '2/3'];   // height pattern, so no two neighbours line up
+      $cols = [[], []];
+      foreach ($stories as $i => $st) { $cols[$i % 2][] = $i; }
+    @endphp
+    <div class="pf-masonry">
+      @foreach($cols as $c => $idxs)
+        <ul class="pf-masonry__col">
+          @foreach($idxs as $i)
+            @php $st = $stories[$i]; @endphp
+            <li class="pf-cat" data-index="{{ $i }}">
+              <a class="pf-entry" href="{{ $st['url'] }}">
+                <span class="pf-entry__media" style="aspect-ratio:{{ $ratios[($i + $c) % count($ratios)] }}">@if($st['cover'])<img src="{{ img_url($st['cover'], 1280) }}" alt="{{ $st['title'] }}" loading="{{ $i < 4 ? 'eager' : 'lazy' }}" decoding="async" />@endif</span>
+                @if($st['date'] || $st['category'])<span class="pf-entry__meta">{{ collect([$st['date'], $st['category']])->filter()->implode(' / ') }}</span>@endif
+                <span class="pf-entry__title">{{ $st['title'] }}</span>
+              </a>
+            </li>
+          @endforeach
+        </ul>
       @endforeach
-    </ul>
+    </div>
   </section>
   @else
     <section class="section" style="padding-top:calc(90px + 4rem)"><p class="center section-lead">Our stories will appear here soon.</p></section>

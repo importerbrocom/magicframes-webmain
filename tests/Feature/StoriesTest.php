@@ -60,11 +60,12 @@ class StoriesTest extends TestCase
 
         // 1. Portfolio: only stories (cover + title), no categories
         $html = $this->get('/portfolio')->assertOk()->getContent();
-        $this->assertSame(3, substr_count($html, 'class="story-card"'), 'stories with photos only');
+        $this->assertSame(3, substr_count($html, 'class="pf-entry"'), 'stories with photos only');
         foreach (['/portfolio/anu-rahul-kochi', '/portfolio/meera-arjun', '/portfolio/riya-sam'] as $u) {
             $this->assertStringContainsString('href="'.$u.'"', $html);
         }
-        $this->assertStringContainsString('<span class="story-card__title">Anu &amp; Rahul | Kochi</span>', $html);
+        $this->assertStringContainsString('<span class="pf-entry__title">Anu &amp; Rahul | Kochi</span>', $html);
+        $this->assertSame(2, substr_count($html, 'class="pf-masonry__col"'), 'two staggered columns');
         $this->assertGreaterThan(2, substr_count($html, 'class="pf-slide'), 'photo slideshow on the left');
         $this->assertStringContainsString('js/portfolio-split.js', $html);
         foreach (['Draft one', 'Empty one', 'href="/portfolio/wedding"', 'href="/gallery/', 'Our Work', 'stories__head'] as $no) {

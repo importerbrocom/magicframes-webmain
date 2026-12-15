@@ -22,8 +22,9 @@ class StoryController extends Controller
             ->when($except, fn ($q) => $q->whereKeyNot($except))->when($limit, fn ($q) => $q->limit($limit))
             ->orderBy('sort_order')->orderByDesc('event_date')->orderByDesc('id')->get()
             ->map(fn (GalleryEvent $e) => [
-                'title' => $e->title, 'url' => $e->url, 'date' => $e->event_date?->format('d M Y'),
+                'title' => $e->title, 'url' => $e->url, 'date' => $e->event_date?->format('M j, Y'),
                 'couple' => $e->couple, 'cover' => $e->coverUrl(),
+                'category' => $e->category ? str_replace('-', ' ', $e->category->name) : null,
             ])->all();
     }
 
