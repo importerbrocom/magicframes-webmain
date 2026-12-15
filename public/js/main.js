@@ -22,7 +22,7 @@
   // Pages with a hero (home) get a header that changes on scroll; inner pages stay solid
   // unless the admin chose the "transparent over banner" header style.
   const transparentStyle = header && header.dataset.style === 'transparent_on_top';
-  const hasHero = !!$('.hero') || !!$('.story-hero') || (transparentStyle && !!$('.page-banner'));
+  const hasHero = !!$('.hero') || !!$('.story-hero') || !!$('.films-stage') || (transparentStyle && !!$('.page-banner'));
   const onScrollHeader = () => {
     if (!header) return;
     if (!hasHero) { header.classList.add('scrolled'); return; }
