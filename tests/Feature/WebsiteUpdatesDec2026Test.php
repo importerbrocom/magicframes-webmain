@@ -118,6 +118,8 @@ class WebsiteUpdatesDec2026Test extends TestCase
         $this->assertStringContainsString('map-embed--small', $about);
         $this->assertStringContainsString('google.com/maps/embed?pb=example', $about);
         $this->assertStringContainsString('href="https://maps.app.goo.gl/AtmVDUwujdQAchSx5"', $about);
+        $this->assertStringContainsString('Get Directions', $about);
+        $this->assertStringContainsString('<p class="map-address"><i class="fa-solid fa-location-dot" aria-hidden="true"></i> Magic Frames, Kochi</p>', $about);
 
         $contact = $this->get('/contact')->assertOk()->getContent();
         $this->assertStringContainsString('data-enquiry', $contact, 'contact form on the Contact page');
@@ -128,6 +130,26 @@ class WebsiteUpdatesDec2026Test extends TestCase
         // without the business link: a Google Maps search for the address
         Setting::setMany(['google.maps_url' => null]);
         $this->assertStringContainsString('google.com/maps/search/?api=1&amp;query=Magic%20Frames%20Kochi', $this->get('/contact')->getContent());
+    }
+
+    public function test_studio_google_maps_place_is_set_for_the_about_page(): void
+    {
+        Page::where('slug', 'about')->update(['is_published' => true]);
+        Setting::setMany(['google.place_id' => 'old', 'contact.phone' => '+91 90000 00000']);
+        (require base_path('database/migrations/2026_12_30_000000_set_studio_google_maps_location.php'))->up();
+
+        $this->assertSame('https://maps.google.com/maps?q=9.9909578%2C76.31729%20%28Magic%20Frames%29&z=17&hl=en&output=embed', Setting::get('contact.map_embed_url'));
+        $this->assertStringStartsWith('https://www.google.com/maps/place/Magic+Frames/@9.9909578,76.3147151,17z/', Setting::get('google.maps_url'));
+        $this->assertNull(Setting::get('google.place_id'), 'reviews look the business up again');
+        $about = $this->get('/about')->assertOk()->getContent();
+        $this->assertStringContainsString('src="https://maps.google.com/maps?q=9.9909578%2C76.31729%20%28Magic%20Frames%29&amp;z=17', $about);
+        $this->assertStringContainsString('Studio Location', $about);
+    }
+
+    public function test_studio_location_is_not_invented_on_a_fresh_install(): void
+    {
+        (require base_path('database/migrations/2026_12_30_000000_set_studio_google_maps_location.php'))->up();
+        $this->assertNull(Setting::get('contact.map_embed_url'));
     }
 
     public function test_contact_form_shows_even_if_the_contact_page_template_changed(): void
