@@ -1,27 +1,23 @@
 @extends('layouts.app')
 @section('content')
-  @include('partials.banner', ['banner' => $page['banner']])
-  <section class="section">
-    <div class="container">
-      @if(filled($page['content']))<div class="block__narrow prose" style="margin:0 auto 3rem">{!! rich($page['content']) !!}</div>@endif
-      @if($categories)
-      <div class="g-toolbar">
-        <div class="filters" role="group" aria-label="Filter by category">
-          <a href="/videos" class="filter {{ $active ? '' : 'active' }}" data-filter="">All</a>
-          @foreach($categories as $c)<a href="/videos?category={{ $c['slug'] }}" class="filter {{ $active === $c['slug'] ? 'active' : '' }}" data-filter="{{ $c['slug'] }}">{{ $c['name'] }}</a>@endforeach
-        </div>
+  @include('partials.banner', ['banner' => $page['banner'], 'bannerClass' => 'page-banner--films'])
+  {{-- Films (client reference): short banner, then a near edge-to-edge mosaic of films, rows of 3 then 2 (narrow + wide),
+       thin gaps, "▶ title" + category over each film. No category buttons (?category= links still filter on the server). --}}
+  <section class="section films-page">
+    @if(filled($page['content']))
+      <div class="container"><div class="block__narrow prose" style="margin:0 auto 3rem">{!! rich($page['content']) !!}</div></div>
+    @endif
+    @if($videos || $categories)
+      <div class="vgrid vgrid--films" id="videos" data-videos data-per-page="60" data-endpoint="/api/v1/videos" data-seed="{{ \App\Support\Shuffle::seed() }}" data-category="{{ $active }}" data-page="{{ $meta['current_page'] }}" data-last="{{ $meta['last_page'] }}" data-play="{{ $play }}">
+        @foreach($videos as $v)@include('partials.video-card')@endforeach
       </div>
-      @endif
-      @if($videos || $categories)
-        <div class="vgrid" id="videos" data-videos data-per-page="60" data-endpoint="/api/v1/videos" data-seed="{{ \App\Support\Shuffle::seed() }}" data-category="{{ $active }}" data-page="{{ $meta['current_page'] }}" data-last="{{ $meta['last_page'] }}" data-play="{{ $play }}">
-          @foreach($videos as $v)@include('partials.video-card')@endforeach
-        </div>
+      <div class="container">
         <p class="g-empty center section-lead" @if($videos) hidden @endif>No films in this category yet.</p>
         <div class="center"><button type="button" class="btn btn--outline g-more" @if($meta['current_page'] >= $meta['last_page']) hidden @endif>Load more</button></div>
-      @else
-        <p class="center section-lead">Our films will appear here soon.</p>
-      @endif
-    </div>
+      </div>
+    @else
+      <div class="container"><p class="center section-lead">Our films will appear here soon.</p></div>
+    @endif
   </section>
   @include('partials.blocks', ['sections' => $page['sections'] ?? []])
 @endsection

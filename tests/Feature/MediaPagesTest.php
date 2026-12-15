@@ -171,7 +171,8 @@ class MediaPagesTest extends TestCase
         $this->assertStringNotContainsString('preload="auto"', $html);
         $this->assertStringContainsString('/storage/videos/', $html);
         $this->assertStringContainsString('hqdefault.jpg', $html, 'YouTube thumbnail');
-        $this->assertStringContainsString('data-filter="highlights"', $html);
+        $this->assertStringNotContainsString('data-filter=', $html, 'no category buttons on the Films page');
+        $this->assertStringContainsString('vgrid--films', $html);
         $this->assertStringContainsString('Two days, one film.', $html);
     }
 

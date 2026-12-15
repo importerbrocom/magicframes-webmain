@@ -1,5 +1,5 @@
 {{-- Inner-page banner. Expects $banner = [label,title,image_url] and optional $crumbs = [[label,url],...] --}}
-<section class="page-banner">
+<section class="page-banner {{ $bannerClass ?? '' }}">
   @if(!empty($banner['image_url']))
     <div class="page-banner__bg" style="--bg:url('{{ img_url($banner['image_url'], 2560) }}');--bg-sm:url('{{ img_url($banner['image_url'], 1280) }}')"></div>
   @endif
