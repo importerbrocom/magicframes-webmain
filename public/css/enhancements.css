@@ -1107,3 +1107,7 @@ a.ig-feed__name:hover{color:var(--rose-dark)}
 @media (max-width:900px){.partners__grid{grid-template-columns:repeat(4,1fr)}}
 @media (max-width:560px){.partners__grid{grid-template-columns:repeat(3,1fr);gap:2.4rem 1.2rem}.partners__item{height:46px}}
 .story-hero__date + .story-hero__date{margin-top:.45rem}
+/* About page: small gap between the last text ("Team Magic Frames") and "Visit us / Studio Location" (client) */
+.section:has(+ .about-map),.block:has(+ .about-map){padding-bottom:1.5rem!important;margin-bottom:0}
+.about-map.section{padding-top:1.5rem}
+@media (max-width:560px){.section:has(+ .about-map),.block:has(+ .about-map){padding-bottom:1rem!important}.about-map.section{padding-top:1rem}}
