@@ -10,7 +10,6 @@ use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\FileUpload;
-use Filament\Forms\Components\Hidden;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
@@ -44,7 +43,6 @@ class TestimonialResource extends Resource
                 ->helperText('Shown on the right of this testimonial (portrait photos look best).'),
             Textarea::make('body')->label('Testimonial description')->required()->rows(8)->maxLength(4000),
             Toggle::make('is_published')->label('Published')->default(true)->inline(false),
-            Hidden::make('rating')->default(5),
         ]);
     }
 
@@ -56,7 +54,6 @@ class TestimonialResource extends Resource
                 ImageColumn::make('photo')->label('')->getStateUsing(fn (Testimonial $r) => $r->photo_url),
                 TextColumn::make('client_name')->searchable(),
                 TextColumn::make('client_role')->toggleable(isToggledHiddenByDefault: true),
-                TextColumn::make('rating')->formatStateUsing(fn ($state) => str_repeat('★', (int) $state)),
                 TextColumn::make('body')->limit(60),
                 ToggleColumn::make('is_published')->label('Published'),
             ])

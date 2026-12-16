@@ -309,7 +309,6 @@ class SiteContentTest extends TestCase
             ->callAction(CreateAction::class, ['client_name' => '', 'body' => ''])->assertHasFormErrors(['client_name', 'body']);
 
         $t = $this->getJson('/api/v1/testimonials')->assertJsonCount(1, 'data')->json('data.0');
-        $this->assertSame(4, $t['rating']);
         $this->assertNotNull($t['photo_url']);
 
         Testimonial::first()->update(['is_published' => false]);
