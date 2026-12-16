@@ -10,7 +10,7 @@ use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\FileUpload;
-use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Hidden;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
@@ -34,18 +34,17 @@ class TestimonialResource extends Resource
 
     protected static ?int $navigationSort = 5;
 
+    /** Only what the reference layout needs: client name, client photograph and the testimonial description. */
     public static function form(Schema $schema): Schema
     {
-        return $schema->columns(2)->components([
+        return $schema->columns(1)->components([
             TextInput::make('client_name')->label('Client name')->required()->maxLength(120),
-            TextInput::make('client_role')->label('Role / event')->maxLength(120)->placeholder('e.g. Bride'),
-            Select::make('rating')->options([5 => '★★★★★ (5)', 4 => '★★★★☆ (4)', 3 => '★★★☆☆ (3)', 2 => '★★☆☆☆ (2)', 1 => '★☆☆☆☆ (1)'])->default(5)->required()->native(false),
-            TextInput::make('sort_order')->label('Position (1 = shown first)')->numeric()->default(0)->minValue(0),
             FileUpload::make('photo_path')->label('Client photograph')->image()->disk('public')->directory('testimonials/photos')->visibility('public')
                 ->acceptedFileTypes(\App\Support\Media::imageTypes())->maxSize(\App\Support\Media::imageKb())->hint(\App\Support\Media::imageHint())
-                ->helperText('Shown on the right of this testimonial (portrait photos look best).')->columnSpanFull(),
-            Textarea::make('body')->label('Testimonial description')->required()->rows(6)->maxLength(4000)->columnSpanFull(),
+                ->helperText('Shown on the right of this testimonial (portrait photos look best).'),
+            Textarea::make('body')->label('Testimonial description')->required()->rows(8)->maxLength(4000),
             Toggle::make('is_published')->label('Published')->default(true)->inline(false),
+            Hidden::make('rating')->default(5),
         ]);
     }
 
