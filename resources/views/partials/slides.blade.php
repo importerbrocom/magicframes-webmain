@@ -1,13 +1,15 @@
-{{-- Slideshow of admin pictures (Website > Slides). The first picture loads at once, the rest lazily; they fade into each other. --}}
+{{-- Slideshow of admin pictures (Website > Slides): pictures slide sideways one after another, with a margin on both sides. --}}
 @if(count($slides))
 <div class="slides" data-slides data-interval="2500" aria-roledescription="carousel">
-  <div class="slides__track">
-    @foreach($slides as $i => $sl)
-      <figure class="slides__item{{ $i === 0 ? ' is-active' : '' }}">
-        <img src="{{ img_url($sl['url'], 1920) }}" alt="{{ $sl['alt'] }}" width="1920" height="800"
-             @if($i === 0) fetchpriority="high" @else loading="lazy" @endif decoding="async" />
-      </figure>
-    @endforeach
+  <div class="slides__viewport">
+    <div class="slides__track">
+      @foreach($slides as $i => $sl)
+        <figure class="slides__item" aria-hidden="{{ $i === 0 ? 'false' : 'true' }}">
+          <img src="{{ img_url($sl['url'], 1920) }}" alt="{{ $sl['alt'] }}" width="1920" height="823"
+               @if($i === 0) fetchpriority="high" @else loading="lazy" @endif decoding="async" />
+        </figure>
+      @endforeach
+    </div>
   </div>
   @if(count($slides) > 1)
     <div class="slides__dots" aria-hidden="true">

@@ -1230,5 +1230,15 @@ a.ig-feed__name:hover{color:var(--rose-dark)}
 .tm-item__text{padding-left:clamp(.8rem,2.4vw,1.8rem)}
 @media (max-width:760px){.tm-item__text{padding-left:0}}
 
-/* Fast slideshow: a new picture every 2.5 seconds with a quick fade */
-.slides__item{transition:opacity .7s ease}
+/* ---------- Slides (client): pictures slide sideways in a track, with a margin on the left and right ---------- */
+.slides{width:calc(100% - 2 * clamp(1rem,7vw,9rem));margin-inline:auto}
+.slides__viewport{position:relative;overflow:hidden;background:var(--cream-2,#efe8df)}
+.slides__track{display:flex;width:100%;transition:transform .9s cubic-bezier(.45,.05,.2,1);will-change:transform}
+.slides__item{flex:0 0 100%;min-width:0;margin:0;aspect-ratio:16/7;overflow:hidden}
+.slides__item img{width:100%;height:100%;object-fit:cover;display:block}
+.slides__dots{display:flex;justify-content:center;gap:8px;margin-top:14px}
+.slides__dot{width:8px;height:8px;border-radius:50%;background:rgba(43,38,34,.25);transition:background .4s,transform .4s}
+.slides__dot.is-active{background:var(--rose-dark,#b07c66);transform:scale(1.25)}
+.home-slides{padding:0}
+.slides-section{padding:clamp(2rem,4vw,3.5rem) 0}
+@media (max-width:760px){.slides{width:calc(100% - 2 * clamp(.8rem,4vw,1.6rem))}.slides__item{aspect-ratio:4/3}}
