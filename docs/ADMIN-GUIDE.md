@@ -173,3 +173,9 @@ Each testimonial in **Website > Testimonials** is one section: the client's word
 - In the article, pictures come first, then films. The picture and its description swap sides with every entry.
 - **Services**: the button "Open Videos" now reads "Open Films". The link is unchanged.
 - **Gallery page**: the photos use the full screen width with only a small margin at each side.
+
+## Slides and service backgrounds (Dec 2026)
+- **Website > Slides**: add pictures for the slideshows. Choose **Home page** (the block appears just above "Our Story") or **Services page** (the bottom of the Services page). Pictures fade into each other. Drag to change the order, switch a picture off to hide it, or delete it.
+- **Services > (edit a service) > Background picture**: the picture behind the text on that service's own page. Each service can have its own picture. The text sits on a light box so it stays readable.
+- **Films**: the YouTube player opens on a black screen. The video starts playing when you click the card.
+- **Blog, About, Testimonials and Portfolio story pages**: smaller side spacing and gaps; the Portfolio story shows the title and text on the left and the photos on the right (stacked on phones).

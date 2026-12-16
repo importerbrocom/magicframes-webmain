@@ -15,9 +15,9 @@ class Service extends Model
 {
     use CleansUpFiles;
 
-    protected array $fileColumns = ['image_path'];
+    protected array $fileColumns = ['image_path', 'background_path'];
 
-    protected $fillable = ['title', 'slug', 'icon', 'short_description', 'description', 'image_path', 'gallery', 'videos', 'highlights', 'faqs', 'seo_title', 'seo_description', 'sort_order', 'is_published'];
+    protected $fillable = ['title', 'slug', 'icon', 'short_description', 'description', 'image_path', 'background_path', 'gallery', 'videos', 'highlights', 'faqs', 'seo_title', 'seo_description', 'sort_order', 'is_published'];
 
     protected function casts(): array
     {
@@ -86,5 +86,11 @@ class Service extends Model
     public function getUrlAttribute(): string
     {
         return '/services/'.$this->slug;
+    }
+
+    /** Picture behind the text on this service's own page (optional). */
+    public function getBackgroundUrlAttribute(): ?string
+    {
+        return $this->publicUrl($this->background_path);
     }
 }

@@ -1,6 +1,8 @@
 @extends('layouts.app')
 @section('content')
   @include('partials.banner', ['banner' => $page['banner']])
+  {{-- the About page uses the full screen width with a small margin (client) --}}
+  <div class="{{ ($page['slug'] ?? '') === 'about' ? 'page-wide' : '' }}">
   @if(filled($page['content']))
     <section class="section"><div class="container block__narrow prose" data-reveal="up">{!! rich($page['content']) !!}</div></section>
   @endif
@@ -14,4 +16,5 @@
       @include('partials.map')
     </div></section>
   @endif
+  </div>
 @endsection

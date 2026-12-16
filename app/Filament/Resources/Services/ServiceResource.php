@@ -52,6 +52,9 @@ class ServiceResource extends Resource
                     Textarea::make('short_description')->rows(2)->maxLength(400)->helperText('Shown on the service cards and at the top of the service page.')->columnSpanFull(),
                     FileUpload::make('image_path')->label('Main image (card and page banner)')->image()->disk('public')->directory('services')->visibility('public')
                         ->acceptedFileTypes($img)->maxSize(\App\Support\Media::imageKb())->hint(\App\Support\Media::imageHint())->columnSpanFull(),
+                    FileUpload::make('background_path')->label('Background picture (behind the text on this service page)')->image()->disk('public')->directory('services')->visibility('public')
+                        ->acceptedFileTypes($img)->maxSize(\App\Support\Media::imageKb())->hint(\App\Support\Media::imageHint())
+                        ->helperText('Pick a picture that suits this service. The text sits on a light box so it stays easy to read. Leave empty for a plain background.')->columnSpanFull(),
                     TextInput::make('sort_order')->numeric()->default(0)->minValue(0),
                     Toggle::make('is_published')->label('Published')->default(true)->inline(false),
                 ]),

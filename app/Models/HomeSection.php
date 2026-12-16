@@ -21,6 +21,7 @@ class HomeSection extends Model
         'hero' => ['Hero banner', null, null, null, true],
         // big service names under the hero, each opening its part of the Learn More page (replaces the gallery-name band)
         'service_list' => ['Services list (under the hero)', null, 'Services', null, true],
+        'slides' => ['Slides', 'Slides', null, null, true],
         'about' => ['About Magic Frames', 'Our Story', 'We turn moments into memories', null, true],
         'quote' => ['Quote band', null, null, null, false],
         'services' => ['Services showcase', 'What We Offer', 'Our Services', null, false],

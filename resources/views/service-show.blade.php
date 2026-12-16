@@ -19,7 +19,7 @@
     'crumbs' => [['Our Services', '/services']],
   ])
 
-  <section class="section svc">
+  <section class="section svc{{ $service['background_url'] ? ' svc--bg' : '' }}"@if($service['background_url']) style="--bg:url('{{ img_url($service['background_url'], 1920) }}')"@endif>
     <div class="container block__narrow">
       @if($service['short_description'])<p class="section-lead center svc__lead" data-reveal="up">{{ $service['short_description'] }}</p>@endif
       @if(filled($service['description']))<div class="prose svc__body" data-reveal="up">{!! rich($service['description']) !!}</div>@endif

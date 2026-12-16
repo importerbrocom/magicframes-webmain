@@ -101,6 +101,7 @@ class SiteData
                 'id' => $svc->id, 'title' => $svc->title, 'slug' => $svc->slug, 'icon' => $svc->icon,
                 'short_description' => $svc->short_description, 'description' => $svc->description,
                 'image_url' => $svc->image_url,
+                'background_url' => $svc->background_url,
                 'highlights' => collect($svc->highlights ?? [])->map(fn ($h) => is_array($h) ? ($h['text'] ?? null) : $h)->filter()->values()->all(),
                 'faqs' => collect($svc->faqs ?? [])->filter(fn ($f) => filled($f['question'] ?? null) && filled($f['answer'] ?? null))->values()->all(),
                 'photos' => $photos, 'videos' => $videos,
@@ -232,11 +233,13 @@ class SiteData
                 // the Learn More page's sections with a heading, each linking to its own place on that page
                 'service_list' => collect(self::page('learn-more')['sections'] ?? [])->filter(fn ($b) => filled($b['heading'] ?? null))
                     ->take($limit)->map(fn ($b) => ['name' => $b['heading'], 'url' => '/learn-more#'.\Illuminate\Support\Str::slug($b['heading'])])->values()->all(),
+                'slides' => \App\Models\Slide::forPlacement(\App\Models\Slide::PLACE_HOME)->get()
+                    ->map(fn (\App\Models\Slide $sl) => ['url' => $sl->image_url, 'alt' => $sl->alt ?: 'Magic Frames'])->values()->all(),
                 default => null,
             };
 
             // List-type blocks with nothing to show are dropped so no empty section renders.
-            if (in_array($s->key, ['service_list', 'services', 'stats', 'portfolio', 'videos', 'featured_videos', 'recent', 'testimonials', 'partners'], true) && empty($items)) {
+            if (in_array($s->key, ['service_list', 'services', 'stats', 'portfolio', 'videos', 'featured_videos', 'recent', 'testimonials', 'partners', 'slides'], true) && empty($items)) {
                 return null;
             }
 
