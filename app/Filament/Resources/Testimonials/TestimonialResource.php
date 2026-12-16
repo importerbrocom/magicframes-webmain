@@ -36,15 +36,13 @@ class TestimonialResource extends Resource
         return $schema->columns(2)->components([
             \Filament\Schemas\Components\Text::make('From Google: the name, stars and text come from Google and cannot be changed here. You can switch it on or off and change its position.')
                 ->visible(fn (?Testimonial $record) => $record?->isGoogle())->columnSpanFull(),
-            TextInput::make('client_name')->required()->maxLength(120)->disabled(fn (?Testimonial $record) => (bool) $record?->isGoogle()),
+            TextInput::make('client_name')->label('Client name')->required()->maxLength(120)->disabled(fn (?Testimonial $record) => (bool) $record?->isGoogle()),
             TextInput::make('client_role')->label('Role / event')->maxLength(120)->placeholder('e.g. Bride')->disabled(fn (?Testimonial $record) => (bool) $record?->isGoogle()),
             Select::make('rating')->disabled(fn (?Testimonial $record) => (bool) $record?->isGoogle())->options([5 => '★★★★★ (5)', 4 => '★★★★☆ (4)', 3 => '★★★☆☆ (3)', 2 => '★★☆☆☆ (2)', 1 => '★☆☆☆☆ (1)'])->default(5)->required()->native(false),
-            FileUpload::make('photo_path')->label('Client photograph')->hidden(fn (?Testimonial $record) => (bool) $record?->isGoogle())->image()->avatar()->disk('public')->directory('testimonials')->visibility('public')
-                ->acceptedFileTypes(\App\Support\Media::imageTypes())->maxSize(\App\Support\Media::imageKb())->hint(\App\Support\Media::imageHint()),
-            FileUpload::make('feature_photo_path')->label('Photo for the Testimonials page (optional)')->image()->disk('public')->directory('testimonials/photos')->visibility('public')
+            FileUpload::make('photo_path')->label('Client photograph')->image()->disk('public')->directory('testimonials/photos')->visibility('public')
                 ->acceptedFileTypes(\App\Support\Media::imageTypes())->maxSize(\App\Support\Media::imageKb())->hint(\App\Support\Media::imageHint())
-                ->helperText('A photo of this couple / event, shown large next to their words (portrait photos look best). Works for Google reviews too.')->columnSpanFull(),
-            Textarea::make('body')->label('Testimonial')->required()->rows(5)->maxLength(4000)->columnSpanFull()->disabled(fn (?Testimonial $record) => (bool) $record?->isGoogle())
+                ->helperText('Shown on the right of this testimonial on the Testimonials page (portrait photos look best).')->columnSpanFull(),
+            Textarea::make('body')->label('Testimonial description')->required()->rows(5)->maxLength(4000)->columnSpanFull()->disabled(fn (?Testimonial $record) => (bool) $record?->isGoogle())
                 ->helperText('Only publish genuine client feedback.'),
             TextInput::make('sort_order')->label('Position (1 = shown first)')->numeric()->default(0)->minValue(0),
             Toggle::make('is_published')->label('Published')->default(true)->inline(false),

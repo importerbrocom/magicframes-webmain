@@ -753,20 +753,22 @@ a.ig-feed__name:hover{color:var(--rose-dark)}
 .lm-band__link:hover{border-bottom-color:#fff}
 
 /* ---------- Testimonials page: words left, photo right ---------- */
+/* Testimonials page (client reference): quote mark, words and name on the left, the client's photo on the right; one section per client */
+.tm-page{background:#efebe8;padding-block:clamp(2.5rem,5vw,4.5rem)}
 .tm-page .container{max-width:1000px}
-.tm-item{display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(1.5rem,4vw,3.5rem);align-items:center;padding:clamp(2rem,4vw,3.2rem) 0}
-.tm-item+.tm-item{border-top:1px solid var(--line)}
-.tm-item--text{grid-template-columns:1fr;max-width:760px}
-.tm-item__mark{font-size:2.2rem;color:var(--ink);margin-bottom:1.1rem;display:block}
-.tm-item__body{font-size:.92rem;line-height:1.85;color:#4a423c}
-.tm-item__body p+p{margin-top:.8rem}
-.tm-item__name{font-family:var(--serif);font-size:1.45rem;font-weight:600;color:var(--ink);margin-top:1.4rem}
-.tm-item__role{font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--rose-dark);margin-top:.2rem}
-.tm-item__google{display:inline-flex;align-items:center;gap:.4rem;margin-top:.6rem;font-size:.75rem;color:var(--muted)}
+.tm-item{display:grid;grid-template-columns:1fr 1fr;gap:clamp(2rem,5vw,4rem);align-items:start;padding:0 0 clamp(3rem,7vw,5.5rem)}
+.tm-item:last-child{padding-bottom:0}
+.tm-item--text{grid-template-columns:1fr;max-width:640px;margin-inline:auto}
+.tm-item__mark{font-size:2.4rem;line-height:1;color:#000;display:block;margin-bottom:2rem}
+.tm-item__body{font-size:.8rem;line-height:2;letter-spacing:.01em;color:#1c1815;text-transform:capitalize}
+.tm-item__body p+p{margin-top:1.8em}
+.tm-item__name{font-family:var(--serif);font-size:clamp(1.5rem,2.4vw,1.9rem);font-weight:700;line-height:1.2;color:#000;margin-top:2.8rem}
+.tm-item__role{font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--rose-dark);margin-top:.35rem}
+.tm-item__google{display:inline-flex;align-items:center;gap:.4rem;margin-top:.8rem;font-size:.75rem;color:var(--muted)}
 .tm-item__google:hover{color:var(--ink)}
-.tm-item__media{aspect-ratio:4/5;overflow:hidden;background:var(--cream-2,#efe8df)}
+.tm-item__media{aspect-ratio:4/5;overflow:hidden;background:#e4dfda}
 .tm-item__media img{width:100%;height:100%;object-fit:cover;display:block}
-@media (max-width:760px){.tm-item{grid-template-columns:1fr}.tm-item__media{order:-1;max-width:460px}}
+@media (max-width:760px){.tm-item{grid-template-columns:1fr;gap:1.6rem}.tm-item__media{order:-1;width:100%}.tm-item__mark{margin-bottom:1.2rem}.tm-item__name{margin-top:2rem}}
 
 /* Instagram grid and "Discover Our Stories": edge to edge, no gaps (like the Portfolio block) */
 .ig-feed__grid{gap:0}

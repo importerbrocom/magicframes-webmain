@@ -158,3 +158,6 @@ The Portfolio page shows a photo slideshow on the left and all your stories (eac
 
 There is no limit on the number of stories or photos.
 After deploying run `php artisan migrate --force`.
+
+## Testimonials page (Dec 2026)
+Each testimonial in **Website > Testimonials** is one section: the client's words and name on the left, the **Client photograph** on the right. New entries use the same layout automatically. Three sample entries ("Sample: …") are included; edit or delete them.

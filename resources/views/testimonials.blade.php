@@ -7,7 +7,8 @@
   <section class="section tm-page">
     <div class="container">
       @forelse($testimonials as $t)
-        <article class="tm-item{{ $t['feature_photo_url'] ? '' : ' tm-item--text' }}" data-reveal="up">
+        @php($photo = $t['feature_photo_url'] ?: $t['photo_url'])
+        <article class="tm-item{{ $photo ? '' : ' tm-item--text' }}" data-reveal="up">
           <div class="tm-item__text">
             <i class="fa-solid fa-quote-left tm-item__mark" aria-hidden="true"></i>
             <div class="tm-item__body">{!! paragraphs($t['body']) !!}</div>
@@ -17,8 +18,8 @@
               <a class="tm-item__google" href="{{ $t['review_url'] ?: $t['author_url'] }}" target="_blank" rel="noopener">@include('partials.google-g') Review on Google</a>
             @endif
           </div>
-          @if($t['feature_photo_url'])
-            <div class="tm-item__media"><img src="{{ img_url($t['feature_photo_url'], 1280) }}" alt="{{ $t['client_name'] }}" loading="lazy" decoding="async" /></div>
+          @if($photo)
+            <div class="tm-item__media"><img src="{{ img_url($photo, 1280) }}" alt="{{ $t['client_name'] }}" loading="lazy" decoding="async" /></div>
           @endif
         </article>
       @empty
