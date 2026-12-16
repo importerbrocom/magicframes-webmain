@@ -234,7 +234,7 @@
     }));
   }
 
-  /* Service page: "Open Gallery" opens the photos in the lightbox (first one); "Open Videos" plays the first video. */
+  /* Service page: "Open Gallery" opens the photos in the lightbox (first one); "Open Films" plays the first film. */
   document.addEventListener('click', e => {
     const g = e.target.closest('[data-open-gallery]'), v = e.target.closest('[data-open-videos]');
     const first = g ? $('#gallery a[data-lightbox]') : v ? $('#videos [data-video]') : null;

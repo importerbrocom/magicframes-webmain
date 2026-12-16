@@ -6,6 +6,7 @@ use App\Models\Page;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
+use Filament\Actions\Action;
 use Filament\Actions\EditAction;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
@@ -29,6 +30,11 @@ class PagesTable
             ->defaultSort('id')
             ->filters([TernaryFilter::make('is_published')->label('Published')])
             ->recordActions([
+                // opens the real page on the website (new tab) so the admin can see how it looks; Edit is unchanged
+                Action::make('view')->label('View')->icon('heroicon-o-eye')->color('gray')
+                    ->url(fn (Page $r) => url($r->path))->openUrlInNewTab()
+                    ->visible(fn (Page $r) => $r->is_published)
+                    ->tooltip('Open the page on the website'),
                 EditAction::make(),
                 DeleteAction::make()->hidden(fn (Page $r) => $r->is_system),
             ])

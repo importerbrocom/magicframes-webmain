@@ -105,8 +105,8 @@ class SiteSettings extends SettingsPage
                     ->helperText('Used to find the business on Google. Change it only if the business moves to a different Google listing.'),
                 Select::make('google.min_stars')->label('Show new reviews automatically from')->native(false)->selectablePlaceholder(false)
                     ->options(['5' => '★★★★★ 5 stars only', '4' => '★★★★ 4 stars and up', '3' => '★★★ 3 stars and up', '1' => 'All reviews'])
-                    ->helperText('Lower-rated reviews still appear in Website > Testimonials, switched off, so you can decide.'),
-                Toggle::make('google.show_manual')->label('Also show testimonials added by hand')->inline(false)
+                    ->helperText('Lower-rated reviews still appear in Website > Google Reviews, switched off, so you can decide.'),
+                Toggle::make('google.show_manual')->label('Also show Google Reviews added by hand')->inline(false)
                     ->helperText('Off: only Google reviews are shown once Google is connected.'),
                 Toggle::make('google_disconnect')->label('Disconnect Google reviews (remove the key and the Google reviews)')->inline(false),
             ]),
@@ -178,6 +178,7 @@ class SiteSettings extends SettingsPage
         if (! empty($data['google_disconnect'])) {
             $google->saveApiKey(null);
             \App\Models\Testimonial::where('source', \App\Models\Testimonial::SOURCE_GOOGLE)->get()->each->delete();
+            \App\Models\GoogleReview::where('source', \App\Models\GoogleReview::SOURCE_GOOGLE)->get()->each->delete();
             $this->data['google_disconnect'] = false;
             $this->data['google_api_key'] = null;
             Notification::make()->title('Google reviews disconnected')->success()->send();

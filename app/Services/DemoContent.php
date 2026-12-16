@@ -304,6 +304,11 @@ class DemoContent
                 'client_name' => $name, 'client_role' => $role, 'rating' => 5, 'sort_order' => $i,
                 'body' => 'This is a sample testimonial shown only to preview the layout. Replace it with a genuine review from a real client.',
             ]));
+            // the home page "Google Reviews" block has its own list
+            $this->track(\App\Models\GoogleReview::create([
+                'client_name' => $name, 'client_role' => 'Google review', 'rating' => 5, 'sort_order' => $i,
+                'body' => 'This is a sample review shown only to preview the layout. Replace it with a genuine review from a real client.',
+            ]));
         }
     }
 

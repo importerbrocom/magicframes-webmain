@@ -1099,15 +1099,64 @@ a.ig-feed__name:hover{color:var(--rose-dark)}
 
 /* ---------- Home "Collaborators" logos (client reference): light warm-grey band, 6 per row, every logo in the same box ---------- */
 .partners{background:#ede9e5;padding:clamp(3.5rem,8vw,6.5rem) 0}
-.partners__grid{list-style:none;margin:0 auto;padding:0;display:grid;grid-template-columns:repeat(6,1fr);gap:clamp(3rem,9vw,7.5rem) clamp(1.2rem,3vw,2.6rem);align-items:center;max-width:1040px}
-.partners__item{display:flex;align-items:center;justify-content:center;height:clamp(52px,6.5vw,78px)}
+.partners__grid{--pc:var(--pc-d,6);list-style:none;margin:0 auto;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(3rem,9vw,7.5rem) 0;align-items:center;width:100%;max-width:1200px}
+.partners__item{flex:0 0 calc(100% / var(--pc));max-width:calc(100% / var(--pc));display:flex;align-items:center;justify-content:center;height:clamp(52px,6.5vw,78px);padding:0 clamp(.6rem,2vw,1.6rem);box-sizing:border-box}
 .partners__link{display:flex;align-items:center;justify-content:center;width:100%;height:100%}
 .partners__item img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;transition:transform .4s var(--ease),opacity .4s}
 .partners__link:hover img,.partners__link:focus-visible img{transform:scale(1.06)}
-@media (max-width:900px){.partners__grid{grid-template-columns:repeat(4,1fr)}}
-@media (max-width:560px){.partners__grid{grid-template-columns:repeat(3,1fr);gap:2.4rem 1.2rem}.partners__item{height:46px}}
+@media (max-width:900px){.partners__grid{--pc:var(--pc-t,4)}}
+@media (max-width:560px){.partners__grid{--pc:var(--pc-m,3);gap:2.4rem 0}.partners__item{height:46px;padding:0 .6rem}}
 .story-hero__date + .story-hero__date{margin-top:.45rem}
 /* About page: small gap between the last text ("Team Magic Frames") and "Visit us / Studio Location" (client) */
 .section:has(+ .about-map),.block:has(+ .about-map){padding-bottom:1.5rem!important;margin-bottom:0}
 .about-map.section{padding-top:1.5rem}
 @media (max-width:560px){.section:has(+ .about-map),.block:has(+ .about-map){padding-bottom:1rem!important}.about-map.section{padding-top:1rem}}
+
+/* ---------- Text Models page: text on one side, picture on the other, sides swap with every entry ---------- */
+.txm-page .container{max-width:1100px}
+.txm{display:grid;grid-template-columns:1fr 1fr;gap:clamp(1.5rem,4vw,4rem);align-items:center;padding:clamp(2rem,4vw,3.4rem) 0}
+.txm+.txm{border-top:1px solid var(--line)}
+.txm--flip .txm__text{order:2}
+.txm--text{grid-template-columns:1fr;max-width:760px;margin-inline:auto}
+.txm__title{font-family:var(--serif);font-size:clamp(1.6rem,3vw,2.3rem);font-weight:500;line-height:1.15;margin-bottom:1rem}
+.txm__body{font-size:.95rem;line-height:1.85;color:#4a423c}
+.txm__body p+p{margin-top:.8rem}
+.txm__media{aspect-ratio:4/5;overflow:hidden;background:var(--cream-2,#efe8df)}
+.txm__media img{width:100%;height:100%;object-fit:cover;display:block}
+@media (max-width:760px){.txm{grid-template-columns:1fr}.txm--flip .txm__text{order:0}.txm__media{order:-1;max-width:520px;margin-inline:auto;width:100%}}
+
+/* ---------- Service pages: photos and films edge to edge (client). Thin gap, at most 3 per row on desktop;
+   1 item is centred, 2 share the width, 3 fill one row; extra rows are centred. ---------- */
+.svc-media{padding-left:0;padding-right:0}
+.svc-grid{--gap:8px;display:flex;flex-wrap:wrap;justify-content:center;gap:var(--gap);padding:0 var(--gap);width:100%}
+.svc-grid > .svc-grid__item{margin:0;box-sizing:border-box;min-width:0;flex:0 0 calc((100% - 2 * var(--gap)) / 3);max-width:calc((100% - 2 * var(--gap)) / 3)}
+.svc-grid[data-n="2"] > .svc-grid__item{flex-basis:calc((100% - var(--gap)) / 2);max-width:calc((100% - var(--gap)) / 2)}
+.svc-grid[data-n="1"] > .svc-grid__item{flex-basis:min(100%, 960px);max-width:min(100%, 960px)}
+/* photos: same-shaped tiles so every row lines up */
+.svc-grid:not(.svc-grid--films) > .svc-grid__item{aspect-ratio:4/3;height:auto}
+.svc-grid:not(.svc-grid--films) > .svc-grid__item img{width:100%;height:100%;object-fit:cover}
+/* films: large 16:9 previews with the title below */
+.svc-grid--films > .svc-grid__item{display:block;text-align:center}
+.svc-grid--films .vcard__title{padding:0 .5rem}
+.svc-grid--films .vcard__desc{padding:0 1rem}
+@media (max-width:900px){
+  .svc-grid > .svc-grid__item,.svc-grid[data-n="3"] > .svc-grid__item{flex-basis:calc((100% - var(--gap)) / 2);max-width:calc((100% - var(--gap)) / 2)}
+  .svc-grid[data-n="1"] > .svc-grid__item{flex-basis:min(100%, 720px);max-width:min(100%, 720px)}
+}
+@media (max-width:560px){
+  .svc-grid{--gap:6px}
+  .svc-grid > .svc-grid__item,.svc-grid[data-n] > .svc-grid__item{flex-basis:100%;max-width:100%}
+}
+
+/* ---------- Blog article: pictures and films, each with its own description, sides alternating ---------- */
+.post-entries{max-width:1100px;margin-top:2.5rem}
+.post-entry{display:grid;grid-template-columns:1fr 1fr;gap:clamp(1.4rem,4vw,3.5rem);align-items:center;padding:clamp(1.6rem,3.5vw,2.8rem) 0}
+.post-entry+.post-entry{border-top:1px solid var(--line)}
+.post-entry--flip .post-entry__media{order:2}
+.post-entry--solo{grid-template-columns:1fr;max-width:760px;margin-inline:auto}
+.post-entry__media img{width:100%;height:auto;display:block;border-radius:6px}
+.post-entry__media .post-video__frame{border-radius:6px}
+.post-entry__title{font-family:var(--serif);font-size:clamp(1.4rem,2.4vw,1.9rem);font-weight:500;line-height:1.2;margin:0 0 .8rem}
+.post-entry__desc{font-size:.95rem;line-height:1.85;color:#4a423c}
+.post-entry__desc p+p{margin-top:.8rem}
+@media (max-width:760px){.post-entry{grid-template-columns:1fr;gap:1rem}.post-entry--flip .post-entry__media{order:0}}

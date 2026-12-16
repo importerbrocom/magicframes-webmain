@@ -34,39 +34,40 @@
     </div>
   </section>
 
+  {{-- Photos and films: edge to edge, a thin gap, at most 3 per row; 1 or 2 items are centred and share the width (client) --}}
   @if($service['photos'])
-  <section class="section svc svc--alt">
+  <section class="section svc svc--alt svc-media">
     <div class="container">
       <div class="section-head center"><span class="section-label">Gallery</span><h2 class="section-title">{{ $service['title'] }} Photos</h2></div>
-      <div class="masonry" id="gallery" data-gallery data-page="1" data-last="1">
-        @foreach($service['photos'] as $ph)
-          <a class="m-item" href="{{ img_url($ph['url'], 2560) }}" data-lightbox data-full="{{ img_url($ph['url'], 2560) }}"
-             data-title="{{ $ph['title'] }}" data-caption="" style="aspect-ratio:4/3">
-            <img src="{{ img_url($ph['url'], 1280) }}" alt="{{ $ph['alt'] ?: $service['title'] }}" loading="lazy" decoding="async" />
-            <span class="m-item__cap">@if($ph['title']){{ $ph['title'] }}@else<i class="fa-solid fa-magnifying-glass-plus"></i>@endif</span>
-          </a>
-        @endforeach
-      </div>
+    </div>
+    <div class="svc-grid" id="gallery" data-gallery data-page="1" data-last="1" data-n="{{ min(count($service['photos']), 3) }}">
+      @foreach($service['photos'] as $ph)
+        <a class="m-item svc-grid__item" href="{{ img_url($ph['url'], 2560) }}" data-lightbox data-full="{{ img_url($ph['url'], 2560) }}"
+           data-title="{{ $ph['title'] }}" data-caption="">
+          <img src="{{ img_url($ph['url'], 1600) }}" alt="{{ $ph['alt'] ?: $service['title'] }}" loading="lazy" decoding="async" />
+          <span class="m-item__cap">@if($ph['title']){{ $ph['title'] }}@else<i class="fa-solid fa-magnifying-glass-plus"></i>@endif</span>
+        </a>
+      @endforeach
     </div>
   </section>
   @endif
 
   @if($service['videos'])
-  <section class="section svc">
+  <section class="section svc svc-media">
     <div class="container">
-      <div class="section-head center"><span class="section-label">Films</span><h2 class="section-title">{{ $service['title'] }} Videos</h2></div>
-      <div class="vgrid" id="videos" data-videos data-page="1" data-last="1">
-        @foreach($service['videos'] as $v)
-          <a class="vcard" href="#" data-video data-slug="" data-title="{{ $v['title'] }}" data-desc="{{ $v['description'] }}" data-embed="{{ $v['embed'] }}" data-file="{{ $v['file'] }}" data-poster="{{ $v['thumb'] }}">
-            <span class="vcard__media">
-              @if($v['thumb'])<img src="{{ img_url($v['thumb'], 1280) }}" alt="" loading="lazy" decoding="async" />@endif
-              <span class="vcard__play"><i class="fa-solid fa-play"></i></span>
-            </span>
-            <span class="vcard__title">{{ $v['title'] }}</span>
-            @if($v['description'])<span class="vcard__desc">{{ \Illuminate\Support\Str::limit($v['description'], 110) }}</span>@endif
-          </a>
-        @endforeach
-      </div>
+      <div class="section-head center"><span class="section-label">Films</span><h2 class="section-title">{{ $service['title'] }} Films</h2></div>
+    </div>
+    <div class="svc-grid svc-grid--films" id="videos" data-videos data-page="1" data-last="1" data-n="{{ min(count($service['videos']), 3) }}">
+      @foreach($service['videos'] as $v)
+        <a class="vcard svc-grid__item" href="#" data-video data-slug="" data-title="{{ $v['title'] }}" data-desc="{{ $v['description'] }}" data-embed="{{ $v['embed'] }}" data-file="{{ $v['file'] }}" data-poster="{{ $v['thumb'] }}">
+          <span class="vcard__media">
+            @if($v['thumb'])<img src="{{ img_url($v['thumb'], 1600) }}" alt="" loading="lazy" decoding="async" />@endif
+            <span class="vcard__play"><i class="fa-solid fa-play"></i></span>
+          </span>
+          <span class="vcard__title">{{ $v['title'] }}</span>
+          @if($v['description'])<span class="vcard__desc">{{ \Illuminate\Support\Str::limit($v['description'], 110) }}</span>@endif
+        </a>
+      @endforeach
     </div>
   </section>
   @endif
@@ -94,7 +95,7 @@
       @endphp
       <div class="svc__cta-btns">
         <a href="{{ $gLink }}" class="btn btn--outline"@if($service['photos']) data-open-gallery @endif><i class="fa-regular fa-images" aria-hidden="true"></i>&nbsp; Open Gallery</a>
-        <a href="{{ $vLink }}" class="btn btn--outline"@if($service['videos']) data-open-videos @endif><i class="fa-solid fa-film" aria-hidden="true"></i>&nbsp; Open Videos</a>
+        <a href="{{ $vLink }}" class="btn btn--outline"@if($service['videos']) data-open-videos @endif><i class="fa-solid fa-film" aria-hidden="true"></i>&nbsp; Open Films</a>
         <a href="/contact?service={{ $service['slug'] }}" class="btn">Enquire now</a>
       </div>
     </div>

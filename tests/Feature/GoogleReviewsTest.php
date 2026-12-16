@@ -3,11 +3,10 @@
 namespace Tests\Feature;
 
 use App\Filament\Pages\SiteSettings;
-use App\Filament\Resources\Testimonials\Pages\ManageTestimonials;
-use App\Filament\Resources\Testimonials\TestimonialResource;
+use App\Filament\Resources\GoogleReviews\Pages\ManageGoogleReviews;
 use App\Models\HomeSection;
 use App\Models\Setting;
-use App\Models\Testimonial;
+use App\Models\GoogleReview;
 use App\Models\User;
 use App\Services\GoogleReviews;
 use Database\Seeders\RolesAndAdminSeeder;
@@ -54,7 +53,7 @@ class GoogleReviewsTest extends TestCase
 
     public function test_sync_imports_reviews_and_the_slider_shows_only_google_reviews(): void
     {
-        Testimonial::create(['client_name' => 'Hand Written', 'body' => 'Manual testimonial', 'rating' => 5]);
+        GoogleReview::create(['client_name' => 'Hand Written', 'body' => 'Manual review', 'rating' => 5]);
         $this->fakeGoogle([
             $this->review('r1', 'Anu Thomas', 5, 'Beautiful wedding photos!'),
             $this->review('r2', 'Rahul Nair', 4, 'Great team.'),
@@ -69,7 +68,7 @@ class GoogleReviewsTest extends TestCase
         $this->assertTrue($r['ok'], $r['message']);
         $this->assertSame(3, $r['added']);
         $this->assertSame('PLACE1', Setting::get('google.place_id'));
-        $this->assertFalse(Testimonial::where('client_name', 'Low Star')->first()->is_published);
+        $this->assertFalse(GoogleReview::where('client_name', 'Low Star')->first()->is_published);
 
         Http::assertSent(fn ($req) => str_contains($req->url(), 'searchText')
             && $req['textQuery'] === 'Magic Frames' && abs($req['locationBias']['circle']['center']['latitude'] - 9.9909578) < 0.0001);
@@ -79,11 +78,11 @@ class GoogleReviewsTest extends TestCase
             $this->assertStringContainsString($t, $html, $t);
         }
         $this->assertStringNotContainsString('Not happy.', $html);
-        $this->assertStringNotContainsString('Manual testimonial', $html);
+        $this->assertStringNotContainsString('Manual review', $html);
 
         // optionally keep showing hand-written testimonials too
         Setting::setMany(['google.show_manual' => '1']);
-        $this->get('/')->assertSee('Manual testimonial');
+        $this->get('/')->assertSee('Manual review');
     }
 
     public function test_resync_keeps_admin_order_and_choices_and_removes_stale_reviews(): void
@@ -93,16 +92,16 @@ class GoogleReviewsTest extends TestCase
         $g->saveApiKey('AIzaTEST');
         $g->sync();
 
-        $r2 = Testimonial::where('external_id', 'places/PLACE1/reviews/r2')->first();
+        $r2 = GoogleReview::where('external_id', 'places/PLACE1/reviews/r2')->first();
         $r2->update(['sort_order' => 0, 'is_published' => false]);
-        $old = Testimonial::create(['source' => 'google', 'external_id' => 'places/PLACE1/reviews/old', 'client_name' => 'Old', 'body' => 'x', 'rating' => 5, 'last_seen_at' => now()->subDays(31)]);
+        $old = GoogleReview::create(['source' => 'google', 'external_id' => 'places/PLACE1/reviews/old', 'client_name' => 'Old', 'body' => 'x', 'rating' => 5, 'last_seen_at' => now()->subDays(31)]);
 
         $this->assertTrue($g->sync()['ok']);
         $r2->refresh();
         $this->assertSame(0, $r2->sort_order);
         $this->assertFalse($r2->is_published);
-        $this->assertNull(Testimonial::find($old->id));
-        $this->assertSame(2, Testimonial::where('source', 'google')->count());
+        $this->assertNull(GoogleReview::find($old->id));
+        $this->assertSame(2, GoogleReview::where('source', 'google')->count());
     }
 
     public function test_helpful_message_when_places_api_is_not_enabled(): void
@@ -125,20 +124,20 @@ class GoogleReviewsTest extends TestCase
 
         Livewire::test(SiteSettings::class)->fillForm(['google_api_key' => 'AIzaTEST'])->call('save')
             ->assertHasNoFormErrors()->assertNotified('Google reviews connected');
-        $this->assertSame(3, Testimonial::where('source', 'google')->count());
+        $this->assertSame(3, GoogleReview::where('source', 'google')->count());
 
         // move "Meera" (third) up to first with the ▲ button
-        $meera = Testimonial::where('client_name', 'Meera')->first();
-        Livewire::test(ManageTestimonials::class)->callTableAction('up', $meera)->callTableAction('up', $meera->fresh());
-        $this->assertSame(['Meera', 'Anu', 'Rahul'], Testimonial::orderBy('sort_order')->pluck('client_name')->all());
+        $meera = GoogleReview::where('client_name', 'Meera')->first();
+        Livewire::test(ManageGoogleReviews::class)->callTableAction('up', $meera)->callTableAction('up', $meera->fresh());
+        $this->assertSame(['Meera', 'Anu', 'Rahul'], GoogleReview::orderBy('sort_order')->pluck('client_name')->all());
         $html = $this->get('/')->getContent();
         $this->assertLessThan(strpos($html, 'Anu'), strpos($html, 'Meera'));
 
-        Livewire::test(ManageTestimonials::class)->assertActionVisible('syncGoogle')->callAction('syncGoogle')->assertNotified();
-        $this->get('/admin/testimonials')->assertOk()->assertSee('Google');
+        Livewire::test(ManageGoogleReviews::class)->assertActionVisible('syncGoogle')->callAction('syncGoogle')->assertNotified();
+        $this->get('/admin/google-reviews')->assertOk()->assertSee('Google');
 
         Livewire::test(SiteSettings::class)->fillForm(['google_disconnect' => true])->call('save')->assertNotified('Google reviews disconnected');
-        $this->assertSame(0, Testimonial::where('source', 'google')->count());
+        $this->assertSame(0, GoogleReview::where('source', 'google')->count());
         $this->assertFalse(app(GoogleReviews::class)->connected());
     }
 
