@@ -1,6 +1,6 @@
 {{-- Slideshow of admin pictures (Website > Slides). The first picture loads at once, the rest lazily; they fade into each other. --}}
 @if(count($slides))
-<div class="slides" data-slides data-interval="5000" aria-roledescription="carousel">
+<div class="slides" data-slides data-interval="2500" aria-roledescription="carousel">
   <div class="slides__track">
     @foreach($slides as $i => $sl)
       <figure class="slides__item{{ $i === 0 ? ' is-active' : '' }}">

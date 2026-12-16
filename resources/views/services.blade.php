@@ -13,6 +13,11 @@
       @endif
     </div>
   </section>
+  {{-- Fast slideshow right under the services (managed in Website > Slides) --}}
+  @php($placeSlides = \App\Services\SiteData::slides(\App\Models\Slide::PLACE_SERVICES))
+  @if($placeSlides)
+    <section class="section slides-section">@include('partials.slides', ['slides' => $placeSlides])</section>
+  @endif
   @include('partials.blocks', ['sections' => $page['sections'] ?? []])
   {{-- Last section, right above the footer: all photos (shuffled) and all videos --}}
   <section class="section svc__bottom">
@@ -24,9 +29,4 @@
       </div>
     </div>
   </section>
-  {{-- Slides at the very bottom, under every service (managed in Website > Slides) --}}
-  @php($placeSlides = \App\Services\SiteData::slides(\App\Models\Slide::PLACE_SERVICES))
-  @if($placeSlides)
-    <section class="section slides-section">@include('partials.slides', ['slides' => $placeSlides])</section>
-  @endif
 @endsection

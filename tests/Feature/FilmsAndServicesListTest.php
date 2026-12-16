@@ -71,7 +71,7 @@ class FilmsAndServicesListTest extends TestCase
         $this->assertStringContainsString('<h2 class="svc-list__heading" data-reveal="up">Services</h2>', $html);
         $this->assertStringContainsString('href="/learn-more#weddings">Weddings</a>', $html);
         $this->assertStringContainsString('href="/learn-more#brand-concept-shoots">Brand Concept Shoots</a>', $html);
-        $this->assertStringContainsString('href="/learn-more" data-reveal="up">View More</a>', $html);
+        $this->assertStringNotContainsString('svc-list__more', $html, 'the View More link under the services list was removed');
         $this->assertStringNotContainsString('class="marquee"', $html, 'the gallery-name band is gone');
         $this->assertLessThan(strpos($html, 'id="about"'), strpos($html, 'svc-list'), 'right under the hero');
 
