@@ -11,11 +11,6 @@
       @endforeach
     </div>
   </div>
-  @if(count($slides) > 1)
-    <div class="slides__dots" aria-hidden="true">
-      @foreach($slides as $i => $sl)<span class="slides__dot{{ $i === 0 ? ' is-active' : '' }}"></span>@endforeach
-    </div>
-  @endif
 </div>
 @push('scripts')<script src="{{ asset('js/slides.js') }}?v={{ filemtime(public_path('js/slides.js')) }}" defer></script>@endpush
 @endif

@@ -1246,3 +1246,8 @@ a.ig-feed__name:hover{color:var(--rose-dark)}
 /* Slideshow size (client): a shorter picture on home and Services */
 .slides__item{aspect-ratio:auto;height:clamp(190px,25vw,290px)}
 @media (max-width:760px){.slides__item{aspect-ratio:auto;height:clamp(170px,46vw,220px)}}
+
+/* Slideshow (client): more space on the left and right, taller pictures, no dots */
+.slides{width:calc(100% - 2 * clamp(2rem,12vw,14rem))}
+.slides__item{height:clamp(230px,32vw,380px)}
+@media (max-width:760px){.slides{width:calc(100% - 2 * clamp(1.2rem,8vw,3rem))}.slides__item{height:clamp(200px,56vw,280px)}}
