@@ -36,9 +36,9 @@
 
   @if($service['photos'])
   <section class="section svc svc--alt">
-    <div class="container">
+    <div class="container svc-wide">
       <div class="section-head center"><span class="section-label">Gallery</span><h2 class="section-title">{{ $service['title'] }} Photos</h2></div>
-      <div class="masonry" id="gallery" data-gallery data-page="1" data-last="1">
+      <div class="masonry svc-grid" id="gallery" data-gallery data-page="1" data-last="1">
         @foreach($service['photos'] as $ph)
           <a class="m-item" href="{{ img_url($ph['url'], 2560) }}" data-lightbox data-full="{{ img_url($ph['url'], 2560) }}"
              data-title="{{ $ph['title'] }}" data-caption="" style="aspect-ratio:4/3">
@@ -53,9 +53,9 @@
 
   @if($service['videos'])
   <section class="section svc">
-    <div class="container">
-      <div class="section-head center"><span class="section-label">Films</span><h2 class="section-title">{{ $service['title'] }} Videos</h2></div>
-      <div class="vgrid" id="videos" data-videos data-page="1" data-last="1">
+    <div class="container svc-wide">
+      <div class="section-head center"><span class="section-label">Films</span><h2 class="section-title">{{ $service['title'] }} Films</h2></div>
+      <div class="vgrid svc-grid" id="videos" data-videos data-page="1" data-last="1">
         @foreach($service['videos'] as $v)
           <a class="vcard" href="#" data-video data-slug="" data-title="{{ $v['title'] }}" data-desc="{{ $v['description'] }}" data-embed="{{ $v['embed'] }}" data-file="{{ $v['file'] }}" data-poster="{{ $v['thumb'] }}">
             <span class="vcard__media">

@@ -1126,3 +1126,11 @@ a.ig-feed__name:hover{color:var(--rose-dark)}
 /* ---------- Gallery page: the photos use the full screen width with only a small margin at each side (client) ---------- */
 .page-gallery .container{width:min(1680px,calc(100% - 1.2rem))}
 @media (max-width:600px){.page-gallery .container{width:calc(100% - .8rem)}}
+
+/* ---------- Service pages (client): photos and films, three per row, wide with a small margin at each side.
+   Items share the row equally with a small gap; a last incomplete row is centred. Same on every service page. ---------- */
+.svc-wide.container{width:min(1680px,calc(100% - 1.2rem))}
+.svc-grid.masonry,.svc-grid.vgrid{column-count:auto;display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:8px;grid-template-columns:none}
+.svc-grid.masonry > .m-item,.svc-grid.vgrid > .vcard{flex:0 0 calc((100% - 16px) / 3);max-width:calc((100% - 16px) / 3);margin:0;box-sizing:border-box}
+.svc-grid.vgrid > .vcard .vcard__title{font-size:clamp(1rem,1.7vw,1.5rem);margin-top:.7rem}
+@media (max-width:560px){.svc-grid.vgrid > .vcard .vcard__title{font-size:.9rem;margin-top:.45rem}.svc-grid.vgrid > .vcard .vcard__desc{display:none}.svc-grid.vgrid > .vcard .vcard__play{width:40px;height:40px;font-size:.8rem}.svc-wide.container{width:calc(100% - .8rem)}}
