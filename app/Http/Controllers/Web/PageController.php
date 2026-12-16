@@ -41,6 +41,7 @@ class PageController extends Controller
             'contact' => view('contact', $data),
             'testimonials' => view('testimonials', $data + ['testimonials' => SiteData::testimonials()]),
             'learn_more' => view('learn-more', $data),
+            'text_models' => view('text-models', $data + ['models' => SiteData::textModels()]),
             // The Contact page always shows the contact form, even if its template was changed in the admin.
             default => $slug === 'contact' ? view('contact', $data) : view('page', $data),
         };

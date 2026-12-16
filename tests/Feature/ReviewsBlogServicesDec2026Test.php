@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Filament\Resources\GoogleReviews\Pages\ManageGoogleReviews;
 use App\Filament\Resources\Pages\Pages\ListPages;
+use App\Filament\Resources\TextModels\Pages\ManageTextModels;
 use App\Models\BlogPost;
 use App\Models\GoogleReview;
 use App\Models\HomeSection;
@@ -11,6 +12,7 @@ use App\Models\NavigationMenu;
 use App\Models\Page;
 use App\Models\Service;
 use App\Models\Testimonial;
+use App\Models\TextModel;
 use App\Models\User;
 use Database\Seeders\RolesAndAdminSeeder;
 use Database\Seeders\SiteContentSeeder;
@@ -96,25 +98,29 @@ class ReviewsBlogServicesDec2026Test extends TestCase
         $this->assertSame(0, GoogleReview::count());
     }
 
-    public function test_text_models_are_gone_and_testimonials_page_uses_words_left_photo_right(): void
+    public function test_text_models_page_has_its_own_admin_list_and_alternating_layout(): void
     {
-        $this->assertFalse(Schema::hasTable('text_models'));
-        $this->assertNull(Page::where('slug', 'text-models')->first());
-        $this->get('/text-models')->assertNotFound();
-
         $this->admin();
-        Livewire::test(\App\Filament\Resources\Testimonials\Pages\ManageTestimonials::class)->callAction('create', data: [
-            'client_name' => 'Vaishali', 'rating' => 5, 'body' => "First paragraph.\n\nSecond paragraph.",
-            'feature_photo_path' => UploadedFile::fake()->image('a.jpg', 800, 1000), 'is_published' => true,
-        ])->assertHasNoActionErrors();
-        $t = Testimonial::where('client_name', 'Vaishali')->firstOrFail();
-        Storage::disk('public')->assertExists($t->feature_photo_path);
+        $page = Page::where('slug', 'text-models')->firstOrFail();
+        $this->assertSame('text_models', $page->template);
+        $this->get('/text-models')->assertOk()->assertSee('Coming soon.');
 
-        $html = $this->get('/testimonials')->assertOk()->getContent();
-        $this->assertStringContainsString('class="tm-item"', $html);
-        $this->assertStringContainsString('tm-item__mark', $html);
-        $this->assertStringContainsString('<p>Second paragraph.</p>', $html);
-        $this->assertLessThan(strpos($html, 'tm-item__media'), strpos($html, 'tm-item__body'), 'words come before the photo');
+        $this->get('/admin/text-models')->assertOk()->assertSee('Text Models');
+        Livewire::test(ManageTextModels::class)->callAction('create', data: [
+            'title' => 'Our approach', 'body' => "First paragraph.\n\nSecond paragraph.",
+            'image_path' => UploadedFile::fake()->image('a.jpg', 800, 1000), 'is_published' => true,
+        ])->assertHasNoActionErrors();
+        TextModel::create(['title' => 'Second entry', 'body' => 'Text of the second.', 'sort_order' => 5]);
+        TextModel::create(['title' => 'Hidden', 'body' => 'Not shown.', 'is_published' => false]);
+        $one = TextModel::where('title', 'Our approach')->firstOrFail();
+        Storage::disk('public')->assertExists($one->image_path);
+
+        $html = $this->get('/text-models')->assertOk()->getContent();
+        $this->assertStringContainsString('<article class="txm" data-reveal="up">', $html);
+        $this->assertStringContainsString('txm txm--flip txm--text', $html, 'sides swap; no picture = text only');
+        $this->assertStringContainsString('<p>First paragraph.</p>', $html);
+        $this->assertStringNotContainsString('Not shown.', $html);
+        $this->get('/testimonials')->assertOk()->assertDontSee('Our approach');
     }
 
     public function test_privacy_policy_link_is_in_the_footer_only(): void
