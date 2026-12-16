@@ -1242,3 +1242,7 @@ a.ig-feed__name:hover{color:var(--rose-dark)}
 .home-slides{padding:0}
 .slides-section{padding:clamp(2rem,4vw,3.5rem) 0}
 @media (max-width:760px){.slides{width:calc(100% - 2 * clamp(.8rem,4vw,1.6rem))}.slides__item{aspect-ratio:4/3}}
+
+/* Slideshow size (client): a shorter picture on home and Services */
+.slides__item{aspect-ratio:auto;height:clamp(190px,25vw,290px)}
+@media (max-width:760px){.slides__item{aspect-ratio:auto;height:clamp(170px,46vw,220px)}}
