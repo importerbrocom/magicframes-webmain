@@ -25,7 +25,7 @@
     </div>
   </section>
   {{-- Slides at the very bottom, under every service (managed in Website > Slides) --}}
-  @php($placeSlides = \App\Models\Slide::forPlacement(\App\Models\Slide::PLACE_SERVICES)->get()->map(fn ($sl) => ['url' => $sl->image_url, 'alt' => $sl->alt ?: 'Magic Frames'])->all())
+  @php($placeSlides = \App\Services\SiteData::slides(\App\Models\Slide::PLACE_SERVICES))
   @if($placeSlides)
     <section class="section slides-section">@include('partials.slides', ['slides' => $placeSlides])</section>
   @endif

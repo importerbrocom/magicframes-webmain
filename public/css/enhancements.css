@@ -1171,3 +1171,10 @@ a.ig-feed__name:hover{color:var(--rose-dark)}
 .page-wide .section{padding-top:clamp(1.4rem,2.6vw,2rem);padding-bottom:clamp(1.4rem,2.6vw,2rem)}
 .page-wide .section + .section{padding-top:clamp(.6rem,1.4vw,1rem)}
 @media (max-width:560px){.page-wide .section{padding-top:1.1rem;padding-bottom:1.1rem}.page-wide .section + .section{padding-top:.4rem}}
+
+/* ---------- YouTube player (client): the video fills the whole screen, cropped slightly so no black edges remain ---------- */
+.vmodal{padding:0;align-items:stretch}
+.vmodal__box{width:100vw;max-width:100vw;height:100vh;height:100dvh;display:flex;flex-direction:column}
+.vmodal__stage{flex:1 1 auto;min-height:0;aspect-ratio:auto;width:100%;overflow:hidden;container-type:size;background:#000}
+.vmodal__stage iframe,.vmodal__stage video{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:max(100cqw,177.78cqh);height:max(100cqh,56.25cqw);max-width:none}
+.vmodal__info{flex:0 0 auto;max-height:18vh;overflow:auto;padding:.8rem 1.2rem}

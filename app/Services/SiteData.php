@@ -62,6 +62,17 @@ class SiteData
         return ContentCache::remember('testimonials:list', fn () => TestimonialResource::collection(Testimonial::published()->get())->response()->getData(true))['data'];
     }
 
+    /** Slideshow pictures for one place ("home" or "services"); empty until the slides migration has run. */
+    public static function slides(string $placement): array
+    {
+        if (! \Illuminate\Support\Facades\Schema::hasTable('slides')) {
+            return [];
+        }
+
+        return \App\Models\Slide::forPlacement($placement)->get()
+            ->map(fn (\App\Models\Slide $sl) => ['url' => $sl->image_url, 'alt' => $sl->alt ?: 'Magic Frames'])->values()->all();
+    }
+
     /** Full data for one service's own page (null when missing / unpublished). */
     public static function service(string $slug): ?array
     {
@@ -233,8 +244,7 @@ class SiteData
                 // the Learn More page's sections with a heading, each linking to its own place on that page
                 'service_list' => collect(self::page('learn-more')['sections'] ?? [])->filter(fn ($b) => filled($b['heading'] ?? null))
                     ->take($limit)->map(fn ($b) => ['name' => $b['heading'], 'url' => '/learn-more#'.\Illuminate\Support\Str::slug($b['heading'])])->values()->all(),
-                'slides' => \App\Models\Slide::forPlacement(\App\Models\Slide::PLACE_HOME)->get()
-                    ->map(fn (\App\Models\Slide $sl) => ['url' => $sl->image_url, 'alt' => $sl->alt ?: 'Magic Frames'])->values()->all(),
+                'slides' => self::slides(\App\Models\Slide::PLACE_HOME),
                 default => null,
             };
 
