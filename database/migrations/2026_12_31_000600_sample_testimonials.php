@@ -20,7 +20,8 @@ return new class extends Migration
             ['Sample: Meera & Arjun', 'wedding-garland', "We had the absolute pleasure of working with Magic Frames for our wedding, and I cannot recommend them enough! From start to finish, the experience was seamless, creative and so personal.\n\nThe team brought such a calm, professional energy to our big day. They truly went above and beyond to capture every moment beautifully, from candid laughter to emotional exchanges and all the tiny, magical details that made our day special.\n\nOur gallery and films make us feel like we are reliving the day all over again."],
             ['Sample: Sneha & Joel', 'couple-happy', "Choosing Magic Frames for our engagement was the best decision. They made us feel relaxed in front of the camera and the pictures look natural, warm and full of life.\n\nOur families kept telling us how comfortable the team was to have around. Delivery was quick, and the extra edits we asked for were done without any fuss.\n\nThank you for capturing our story so beautifully."],
         ];
-        $first = (int) DB::table('testimonials')->min('sort_order') - count($samples);
+        // sort_order is unsigned: the samples go after any existing entries, counting up from 1
+        $last = (int) DB::table('testimonials')->max('sort_order');
         foreach ($samples as $i => [$name, $image, $body]) {
             if (DB::table('testimonials')->where('client_name', $name)->exists()) {
                 continue;
@@ -33,7 +34,7 @@ return new class extends Migration
             }
             DB::table('testimonials')->insert([
                 'source' => 'manual', 'client_name' => $name, 'rating' => 5, 'body' => $body, 'photo_path' => $path,
-                'sort_order' => $first + $i, 'is_published' => true, 'created_at' => now(), 'updated_at' => now(),
+                'sort_order' => $last + $i + 1, 'is_published' => true, 'created_at' => now(), 'updated_at' => now(),
             ]);
         }
         \App\Services\ContentCache::bump();

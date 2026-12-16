@@ -49,12 +49,13 @@ return new class extends Migration
         }
 
         if (Schema::hasTable('testimonials')) {
-            $order = (int) DB::table('testimonials')->min('sort_order') - count(self::SAMPLES['testimonials']);
+            // sort_order is unsigned: the samples go after any existing entries, counting up from 1
+            $last = (int) DB::table('testimonials')->max('sort_order');
             foreach (self::SAMPLES['testimonials'] as $i => [$name, $image, $body]) {
                 if (! DB::table('testimonials')->where('client_name', $name)->exists()) {
                     DB::table('testimonials')->insert([
                         'source' => 'manual', 'client_name' => $name, 'rating' => 5, 'body' => $body,
-                        'photo_path' => $this->photo($image, 'testimonials/photos'), 'sort_order' => $order + $i,
+                        'photo_path' => $this->photo($image, 'testimonials/photos'), 'sort_order' => $last + $i + 1,
                         'is_published' => true, 'created_at' => now(), 'updated_at' => now(),
                     ]);
                 }
