@@ -13,7 +13,7 @@
     'banner' => ['label' => $post['category'] ?: 'Journal', 'title' => $post['title'], 'image_url' => $post['cover_url'], 'crumb' => \Illuminate\Support\Str::limit($post['title'], 40)],
     'crumbs' => [['Blog', '/blog']],
   ])
-  <article class="section">
+  <article class="section blog-article">
     <div class="container block__narrow">
       <p class="post__date center">{{ $post['published_label'] }}@if($post['author']) · {{ $post['author'] }}@endif · {{ $post['reading_minutes'] }} min read</p>
       <div class="prose post-content">{!! rich($post['content']) !!}</div>

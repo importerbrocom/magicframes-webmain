@@ -17,13 +17,9 @@
     </header>
 
     <div id="story-start"></div>
-    <div class="story-body">
-      <div class="story-body__text">
-        <h2 class="story-body__title">{{ $event->title }}</h2>
-        @if(filled($event->intro))<div class="prose story-full__intro">{!! rich($event->intro) !!}</div>@endif
-      </div>
-      <div class="story-full__photos">@include('partials.story-rows', ['photos' => $photos])</div>
-    </div>
+    @if(filled($event->intro))<div class="prose story-full__intro">{!! rich($event->intro) !!}</div>@endif
+
+    <div class="story-full__photos">@include('partials.story-rows', ['photos' => $photos])</div>
 
     @if($more)
     <section class="story-full__more">

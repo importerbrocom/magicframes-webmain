@@ -1157,30 +1157,17 @@ a.ig-feed__name:hover{color:var(--rose-dark)}
 .tm-item__name{margin-top:1.8rem}
 @media (max-width:560px){.tm-page .container{width:calc(100% - .8rem)}.tm-item{padding-bottom:2.2rem}}
 
-/* ---------- Portfolio story page (client): title and text on the left, photos on the right; stacked on phones ---------- */
-.story-body{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:clamp(1.4rem,3vw,3rem);align-items:start;max-width:1680px;margin:0 auto;padding:clamp(2rem,4vw,3.4rem) clamp(.6rem,1.6vw,1.4rem) 0}
-.story-body__text{position:sticky;top:6.5rem;text-align:left}
-.story-body__title{font-family:var(--serif);font-size:clamp(1.8rem,3vw,2.6rem);font-weight:500;line-height:1.15;margin:0 0 1rem}
-.story-body .story-full__intro{max-width:none;margin:0;padding:0;text-align:left}
-.story-body .story-full__photos{margin-top:0}
-@media (max-width:860px){.story-body{grid-template-columns:1fr;gap:1.6rem}.story-body__text{position:static}.story-body__text{text-align:center}.story-body .story-full__intro{text-align:center}}
+/* ---------- Portfolio story page: the text runs across the screen right under the header, then the photos (previous layout) ---------- */
+.story-full__intro{max-width:none;margin:clamp(1.8rem,3.6vw,2.8rem) auto 0;padding:0 clamp(.8rem,2.4vw,1.8rem)}
 
-/* ---------- Slides (client): full width, pictures fade into each other; stays responsive ---------- */
-.slides{position:relative;width:100%;overflow:hidden;background:var(--cream-2,#efe8df)}
-.slides__track{position:relative;width:100%;aspect-ratio:16/7}
-.slides__item{position:absolute;inset:0;margin:0;opacity:0;transition:opacity 1.2s ease}
-.slides__item.is-active{opacity:1}
-.slides__item img{width:100%;height:100%;object-fit:cover;display:block}
-.slides__dots{position:absolute;left:0;right:0;bottom:14px;display:flex;justify-content:center;gap:8px;z-index:2;pointer-events:none}
-.slides__dot{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.55);transition:background .4s,transform .4s}
-.slides__dot.is-active{background:#fff;transform:scale(1.25)}
-@media (max-width:760px){.slides__track{aspect-ratio:4/3}}
-.home-slides{padding:0}
-.slides-section{padding:clamp(2rem,4vw,3.5rem) 0}
-.slides-section .slides{width:min(1680px,calc(100% - 1.2rem));margin-inline:auto;border-radius:8px}
+/* ---------- Blog post (client): more width for the article, less side space ---------- */
+.blog-article .container.block__narrow{max-width:none;width:min(1240px,calc(100% - 1.2rem))}
+.blog-article .prose{max-width:none}
+@media (max-width:560px){.blog-article .container.block__narrow{width:calc(100% - .8rem)}}
 
-/* ---------- Service page background (client): the picture behind the text, the text on a light box ---------- */
-.svc--bg{position:relative;background-image:var(--bg);background-size:cover;background-position:center;background-repeat:no-repeat}
-.svc--bg::before{content:"";position:absolute;inset:0;background:rgba(20,17,15,.28);pointer-events:none}
-.svc--bg > .container{position:relative;z-index:1;width:min(1000px,calc(100% - 1.2rem));max-width:none;background:rgba(255,253,250,.95);border-radius:10px;padding:clamp(1.6rem,3.4vw,3rem);box-shadow:0 10px 40px rgba(20,17,15,.18)}
-@media (max-width:560px){.svc--bg > .container{width:calc(100% - .8rem);padding:1.3rem}}
+/* ---------- About page (client): text left-aligned and flowing; small, consistent gaps between the sections ---------- */
+.page-wide .story__grid--single{max-width:none;text-align:left}
+.page-wide .prose,.page-wide .prose p,.page-wide .story__grid--single p{text-align:left}
+.page-wide .section{padding-top:clamp(1.4rem,2.6vw,2rem);padding-bottom:clamp(1.4rem,2.6vw,2rem)}
+.page-wide .section + .section{padding-top:clamp(.6rem,1.4vw,1rem)}
+@media (max-width:560px){.page-wide .section{padding-top:1.1rem;padding-bottom:1.1rem}.page-wide .section + .section{padding-top:.4rem}}
