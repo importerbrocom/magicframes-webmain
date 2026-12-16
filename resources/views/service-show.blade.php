@@ -14,6 +14,10 @@
 @endif
 @endpush
 @section('content')
+  @php
+    $compact = str_contains($service['slug'], 'wedding') || str_contains($service['slug'], 'engagement');
+  @endphp
+  <div class="{{ $compact ? 'svc-compact' : '' }}">
   @include('partials.banner', [
     'banner' => ['label' => 'Our Services', 'title' => $service['title'], 'image_url' => $service['image_url'] ?: ($service['photos'][0]['url'] ?? null), 'crumb' => $service['title']],
     'crumbs' => [['Our Services', '/services']],
@@ -108,5 +112,6 @@
     </div>
   </section>
   @endif
+  </div>
 @endsection
 @push('scripts')<script src="{{ asset('js/media.js') }}?v={{ filemtime(public_path('js/media.js')) }}" defer></script>@endpush
