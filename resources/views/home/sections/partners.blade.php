@@ -8,7 +8,8 @@
       @if($s['title'])<h2 class="section-title">{{ $s['title'] }}</h2>@endif
     </div>
     @endif
-    <ul class="partners__grid">
+    {{-- the number of columns follows the number of logos: 4 logos share the width equally, 5 or more fill up to 6 per row --}}
+    <ul class="partners__grid" style="--pc-d:{{ min(max(1, count($s['items'])), 6) }};--pc-t:{{ min(max(1, count($s['items'])), 4) }};--pc-m:{{ min(max(1, count($s['items'])), 3) }}">
       @foreach($s['items'] as $i => $p)
         <li class="partners__item" data-reveal="up" style="--d:{{ ($i % 6) * 0.06 }}s">
           @if($p['url'])<a href="{{ $p['url'] }}" target="_blank" rel="noopener nofollow" class="partners__link">@endif
