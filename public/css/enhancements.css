@@ -1251,3 +1251,9 @@ a.ig-feed__name:hover{color:var(--rose-dark)}
 .slides{width:calc(100% - 2 * clamp(2rem,12vw,14rem))}
 .slides__item{height:clamp(230px,32vw,380px)}
 @media (max-width:760px){.slides{width:calc(100% - 2 * clamp(1.2rem,8vw,3rem))}.slides__item{height:clamp(200px,56vw,280px)}}
+
+/* Slideshow (client, final): the size of the reference (about 63% of the screen width, centred) and pictures jump to the next one */
+.slides{width:min(63vw,900px);margin-inline:auto}
+.slides__track{transition:none}
+.slides__item{height:auto;aspect-ratio:16/8.6}
+@media (max-width:760px){.slides{width:calc(100% - 2 * 6vw)}.slides__item{height:auto;aspect-ratio:16/10}}
