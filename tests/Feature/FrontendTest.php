@@ -57,8 +57,7 @@ class FrontendTest extends TestCase
             'image_path' => UploadedFile::fake()->image('h.jpg', 2400, 1200)->store('hero', 'public')]);
         Service::create(['title' => 'Wedding Photography', 'short_description' => 'Full-day coverage', 'icon' => 'fa-solid fa-camera']);
         Statistic::create(['label' => 'Weddings', 'value' => 120, 'suffix' => '+']);
-        \App\Models\GoogleReview::create(['client_name' => 'Real Client', 'client_role' => 'Google review', 'rating' => 5, 'body' => 'Wonderful experience.']);
-        Testimonial::create(['client_name' => 'Page Only Client', 'client_role' => 'Bride', 'rating' => 5, 'body' => 'Only on the Testimonials page.']);
+        Testimonial::create(['client_name' => 'Real Client', 'client_role' => 'Bride', 'rating' => 5, 'body' => 'Wonderful experience.']);
         $cat = GalleryCategory::create(['name' => 'Weddings']);
         GalleryImage::create(['gallery_category_id' => $cat->id, 'title' => 'Vows', 'is_featured' => true,
             'path' => UploadedFile::fake()->image('v.jpg', 1400, 900)->store('gallery', 'public')]);
@@ -75,8 +74,6 @@ class FrontendTest extends TestCase
         $this->assertStringContainsString('data-suffix="+"', $html);
         $this->assertStringContainsString('Real Client', $html);
         $this->assertStringContainsString('Wonderful experience.', $html);
-        $this->assertStringNotContainsString('Only on the Testimonials page.', $html, 'the home block is the separate Google Reviews list');
-        $this->get('/testimonials')->assertOk()->assertSee('Only on the Testimonials page.')->assertDontSee('Wonderful experience.');
         $this->assertMatchesRegularExpression('~href="/gallery/weddings(\?photo=\d+)?"~', $html);
         $this->assertStringContainsString('srcset=', $html);
         $this->assertStringContainsString('Highlights Film', $html);

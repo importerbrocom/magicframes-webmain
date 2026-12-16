@@ -8,7 +8,7 @@
   <div class="container">
     <div class="section-head center light">
       @if($s['label'])<span class="section-label">{{ $s['label'] }}</span>@endif
-      <h2 class="section-title">{{ $s['title'] ?: 'Google Reviews' }}</h2>
+      <h2 class="section-title">{{ $s['title'] ?: 'Testimonials' }}</h2>
       @if($hasGoogle && $googleSummary)
         <a class="g-rating" href="{{ $googleSummary['url'] }}" target="_blank" rel="noopener noreferrer">
           @include('partials.google-g')

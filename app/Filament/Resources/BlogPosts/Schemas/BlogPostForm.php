@@ -43,23 +43,11 @@ class BlogPostForm
                         TextInput::make('cover_alt')->label('Cover image description (alt text)')->maxLength(200)->columnSpanFull(),
                     ]),
                     Section::make('Article text')->schema([
-                        // Pictures go in the cover image and in the lists below; films have their own list.
+                        // Pictures go in the cover image only; videos have their own list below.
                         RichEditor::make('content')->hiddenLabel()->required()->fileAttachments(false),
                     ]),
-                    Section::make('Images in the article')->description('Each picture has its own description. They are shown below the text, one after another: picture on the left with its description on the right, then description on the left with the picture on the right, and so on.')->schema([
-                        Repeater::make('images')->hiddenLabel()->defaultItems(0)->addActionLabel('Add image')
-                            ->reorderable()->reorderableWithButtons()->collapsible()->columns(2)
-                            ->itemLabel(fn (array $state): ?string => filled($state['description'] ?? null) ? \Illuminate\Support\Str::limit($state['description'], 50) : null)
-                            ->schema([
-                                FileUpload::make('file')->label('Image')->image()->required()->disk('public')->directory('blog/images')->visibility('public')
-                                    ->acceptedFileTypes($img)->maxSize(\App\Support\Media::imageKb())->hint(\App\Support\Media::imageHint())->columnSpanFull(),
-                                Textarea::make('description')->label('Description of this image')->rows(4)->maxLength(2000)->columnSpanFull()
-                                    ->helperText('Shown next to the picture. Press Enter twice for a new paragraph.'),
-                                TextInput::make('alt')->label('Picture description for screen readers (optional)')->maxLength(200)->columnSpanFull(),
-                            ]),
-                    ]),
-                    Section::make('Films in the article')->description('Each film has its own description and is shown below the images in the same alternating layout. Upload a file or paste a YouTube, Vimeo or Google Drive link.')->schema([
-                        Repeater::make('videos')->hiddenLabel()->defaultItems(0)->addActionLabel('Add film')
+                    Section::make('Videos in the article')->description('Shown inside the article, below the text, in this order. Upload a file or paste a YouTube, Vimeo or Google Drive link.')->schema([
+                        Repeater::make('videos')->hiddenLabel()->defaultItems(0)->addActionLabel('Add video')
                             ->reorderable()->reorderableWithButtons()->collapsible()->columns(2)
                             ->itemLabel(fn (array $state): ?string => $state['title'] ?? null)
                             ->schema([
@@ -85,8 +73,7 @@ class BlogPostForm
                                     ->acceptedFileTypes($img)->maxSize(\App\Support\Media::imageKb())->hint(\App\Support\Media::imageHint())
                                     ->helperText('Shown before an uploaded video plays.')
                                     ->visible(fn (Get $get) => ($get('source') ?? 'upload') === 'upload')->columnSpanFull(),
-                                Textarea::make('description')->label('Description of this film')->rows(4)->maxLength(2000)->columnSpanFull()
-                                    ->helperText('Shown next to the film. Press Enter twice for a new paragraph.'),
+                                TextInput::make('caption')->label('Caption (optional)')->maxLength(200)->columnSpanFull(),
                             ]),
                     ]),
                 ]),

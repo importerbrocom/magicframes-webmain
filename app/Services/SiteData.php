@@ -61,14 +61,6 @@ class SiteData
         return ContentCache::remember('testimonials:list', fn () => TestimonialResource::collection(Testimonial::forWebsite()->get())->response()->getData(true))['data'];
     }
 
-    /** The "Text Models" page entries, in order. */
-    public static function textModels(): array
-    {
-        return ContentCache::remember('textmodels:list', fn () => \App\Models\TextModel::published()->get()->map(fn ($m) => [
-            'title' => $m->title, 'body' => $m->body, 'image_url' => $m->image_url, 'image_alt' => $m->image_alt,
-        ])->all());
-    }
-
     /** Full data for one service's own page (null when missing / unpublished). */
     public static function service(string $slug): ?array
     {
@@ -111,7 +103,7 @@ class SiteData
                 'highlights' => collect($svc->highlights ?? [])->map(fn ($h) => is_array($h) ? ($h['text'] ?? null) : $h)->filter()->values()->all(),
                 'faqs' => collect($svc->faqs ?? [])->filter(fn ($f) => filled($f['question'] ?? null) && filled($f['answer'] ?? null))->values()->all(),
                 'photos' => $photos, 'videos' => $videos,
-                // Where "Open Gallery" / "Open Films" go when the service has no photos / videos of its own:
+                // Where "Open Gallery" / "Open Videos" go when the service has no photos / videos of its own:
                 // the gallery / video category with the same name (e.g. Engagement), else all of them.
                 'gallery_link' => ($gc = GalleryCategory::published()->whereHas('publishedImages')
                     ->where(fn ($q) => $q->where('slug', $svc->slug)->orWhere('name', $svc->title))->first()) ? '/gallery/'.$gc->slug : '/gallery',
@@ -128,9 +120,7 @@ class SiteData
     {
         $header = Header::current();
         $menus = NavigationMenu::visible()->with('page')->get()->groupBy('location');
-        // Privacy Policy is a footer-only link (client): it never shows in the header or the 3-bar menu
-        $privacy = fn ($m) => ($m->page && $m->page->slug === 'privacy-policy') || str_contains(strtolower((string) $m->url), 'privacy-policy');
-        $shown = fn ($m) => (! $m->page_id || ($m->page && $m->page->is_published)) && ($m->location === 'footer' || ! $privacy($m));
+        $shown = fn ($m) => ! $m->page_id || ($m->page && $m->page->is_published);
         $one = fn ($m) => ['label' => $m->label, 'url' => $m->href, 'new_tab' => $m->open_in_new_tab];
         // top-level items; a dropdown carries its visible sub-items in 'children'
         $items = fn (string $loc) => ($menus[$loc] ?? collect())
@@ -237,8 +227,7 @@ class SiteData
                 )->resolve($request),
                 // "Discover Our Stories": the Portfolio photos (featured, in their order) as a gapless photo grid
                 'recent' => self::portfolioItems($limit, $request),
-                // the home page block is now "Google Reviews" (its own list; the Testimonials page keeps the Testimonial list)
-                'testimonials' => TestimonialResource::collection(\App\Models\GoogleReview::forWebsite()->limit($limit)->get())->resolve($request),
+                'testimonials' => TestimonialResource::collection(Testimonial::forWebsite()->limit($limit)->get())->resolve($request),
                 // the Learn More page's sections with a heading, each linking to its own place on that page
                 'service_list' => collect(self::page('learn-more')['sections'] ?? [])->filter(fn ($b) => filled($b['heading'] ?? null))
                     ->take($limit)->map(fn ($b) => ['name' => $b['heading'], 'url' => '/learn-more#'.\Illuminate\Support\Str::slug($b['heading'])])->values()->all(),

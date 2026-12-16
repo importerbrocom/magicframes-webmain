@@ -20,7 +20,7 @@
       <div class="section-head center"><span class="section-label">See our work</span><h2 class="section-title">Gallery &amp; Films</h2></div>
       <div class="svc__cta-btns">
         <a href="/gallery" class="btn btn--outline"><i class="fa-regular fa-images" aria-hidden="true"></i>&nbsp; Open Gallery</a>
-        <a href="/videos" class="btn btn--outline"><i class="fa-solid fa-film" aria-hidden="true"></i>&nbsp; Open Films</a>
+        <a href="/videos" class="btn btn--outline"><i class="fa-solid fa-film" aria-hidden="true"></i>&nbsp; Open Videos</a>
       </div>
     </div>
   </section>
