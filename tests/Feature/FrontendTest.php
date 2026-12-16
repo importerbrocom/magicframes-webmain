@@ -57,7 +57,7 @@ class FrontendTest extends TestCase
             'image_path' => UploadedFile::fake()->image('h.jpg', 2400, 1200)->store('hero', 'public')]);
         Service::create(['title' => 'Wedding Photography', 'short_description' => 'Full-day coverage', 'icon' => 'fa-solid fa-camera']);
         Statistic::create(['label' => 'Weddings', 'value' => 120, 'suffix' => '+']);
-        Testimonial::create(['client_name' => 'Real Client', 'client_role' => 'Bride', 'rating' => 5, 'body' => 'Wonderful experience.']);
+        \App\Models\GoogleReview::create(['client_name' => 'Real Client', 'client_role' => 'Bride', 'rating' => 5, 'body' => 'Wonderful experience.', 'source' => 'manual']);
         $cat = GalleryCategory::create(['name' => 'Weddings']);
         GalleryImage::create(['gallery_category_id' => $cat->id, 'title' => 'Vows', 'is_featured' => true,
             'path' => UploadedFile::fake()->image('v.jpg', 1400, 900)->store('gallery', 'public')]);

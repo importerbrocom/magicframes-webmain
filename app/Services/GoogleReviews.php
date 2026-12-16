@@ -3,7 +3,7 @@
 namespace App\Services;
 
 use App\Models\Setting;
-use App\Models\Testimonial;
+use App\Models\GoogleReview;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Http;
@@ -103,7 +103,7 @@ class GoogleReviews
 
             $added = 0;
             $minStars = (int) Setting::get('google.min_stars', '4');
-            $order = (int) Testimonial::max('sort_order');
+            $order = (int) GoogleReview::max('sort_order');
             foreach ((array) $res->json('reviews', []) as $r) {
                 $id = (string) ($r['name'] ?? '');
                 $text = trim((string) ($r['text']['text'] ?? $r['originalText']['text'] ?? ''));
@@ -112,7 +112,7 @@ class GoogleReviews
                 }
                 $author = $r['authorAttribution'] ?? [];
                 $values = [
-                    'source' => Testimonial::SOURCE_GOOGLE,
+                    'source' => GoogleReview::SOURCE_GOOGLE,
                     'client_name' => mb_substr((string) ($author['displayName'] ?? 'Google user'), 0, 120),
                     'client_role' => 'Google review',
                     'rating' => max(1, min(5, (int) ($r['rating'] ?? 5))),
@@ -123,11 +123,11 @@ class GoogleReviews
                     'reviewed_at' => ! empty($r['publishTime']) ? Carbon::parse($r['publishTime']) : null,
                     'last_seen_at' => now(),
                 ];
-                $existing = Testimonial::where('external_id', $id)->first();
+                $existing = GoogleReview::where('external_id', $id)->first();
                 if ($existing) {
                     $existing->update($values);   // keeps the admin's order and "Published" choice
                 } else {
-                    Testimonial::create($values + [
+                    GoogleReview::create($values + [
                         'external_id' => $id,
                         'sort_order' => ++$order,
                         'is_published' => $values['rating'] >= $minStars,
@@ -137,10 +137,10 @@ class GoogleReviews
             }
 
             // Google's terms: do not keep reviews longer than 30 days without refreshing them
-            Testimonial::where('source', Testimonial::SOURCE_GOOGLE)
+            GoogleReview::where('source', GoogleReview::SOURCE_GOOGLE)
                 ->where('last_seen_at', '<', now()->subDays(self::KEEP_DAYS))->get()->each->delete();
 
-            $total = Testimonial::where('source', Testimonial::SOURCE_GOOGLE)->count();
+            $total = GoogleReview::where('source', GoogleReview::SOURCE_GOOGLE)->count();
 
             return ['ok' => true, 'message' => "Google reviews updated: {$added} new, {$total} in total.", 'added' => $added];
         } catch (Throwable $e) {

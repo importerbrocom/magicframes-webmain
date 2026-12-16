@@ -30,7 +30,7 @@ class HomeSection extends Model
         // the same Featured Films list in the Films page mosaic (off by default: it would repeat the block above)
         'featured_videos' => ['Featured Films (mosaic layout)', 'Handpicked', 'Featured Films', null, false],
         'recent' => ['Recent projects', 'Latest Work', 'Recent Projects', null, false],
-        'testimonials' => ['Client testimonials', 'Kind Words', 'Love Notes', null, false],
+        'testimonials' => ['Google Reviews', 'Google Reviews', 'Google Reviews', null, false],
         'social' => ['Instagram / social', 'Follow Along', 'On Instagram', null, false],
         'contact' => ['Contact & enquiry', 'Get in Touch', "Let's plan something beautiful", "Tell us about your day and we'll be in touch within 24 hours.", true],
         // collaborator / partner logos (admin: Homepage > Collaborators), right before the "Get in Touch" band

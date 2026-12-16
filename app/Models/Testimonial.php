@@ -34,26 +34,6 @@ class Testimonial extends Model
         return $query->where('is_published', true)->orderBy('sort_order')->orderBy('id');
     }
 
-    /**
-     * What the website shows: Google reviews once Google is connected and has reviews,
-     * plus hand-written testimonials only if "Also show testimonials added by hand" is on.
-     */
-    public function scopeForWebsite(Builder $query): Builder
-    {
-        $google = app(\App\Services\GoogleReviews::class)->connected()
-            && static::where('source', self::SOURCE_GOOGLE)->where('is_published', true)->exists();
-        if ($google && Setting::get('google.show_manual', '0') !== '1') {
-            $query->where('source', self::SOURCE_GOOGLE);
-        }
-
-        return $query->published();
-    }
-
-    public function isGoogle(): bool
-    {
-        return $this->source === self::SOURCE_GOOGLE;
-    }
-
     /** Large photo next to the words on the Testimonials page (any testimonial, Google ones too). */
     public function getFeaturePhotoUrlAttribute(): ?string
     {

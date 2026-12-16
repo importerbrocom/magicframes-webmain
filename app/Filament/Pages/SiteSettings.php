@@ -31,7 +31,7 @@ class SiteSettings extends SettingsPage
     public const KEYS = [
         'site.name', 'site.tagline', 'site.effects', 'gallery.shuffle', 'videos.shuffle', 'footer.about', 'footer.copyright',
         'contact.phone', 'contact.whatsapp', 'contact.email', 'contact.address', 'contact.hours', 'contact.map_embed_url',
-        'instagram.account_id', 'google.maps_url', 'google.min_stars', 'google.show_manual', 'social.instagram', 'social.facebook', 'social.youtube', 'social.pinterest',
+        'instagram.account_id', 'google.maps_url', 'google.min_stars', 'social.instagram', 'social.facebook', 'social.youtube', 'social.pinterest',
         'seo.default_description', 'seo.default_og_image',
     ];
 
@@ -94,7 +94,7 @@ class SiteSettings extends SettingsPage
                 \Filament\Schemas\Components\Text::make('The home page shows the 12 latest posts (4 rows of 3).'),
                 Toggle::make('instagram_disconnect')->label('Disconnect Instagram (remove the saved token and the feed)')->inline(false),
             ]),
-            Section::make('Google reviews (testimonials slider on the home page)')->columns(2)->collapsed(fn () => ! app(GoogleReviews::class)->connected())->schema([
+            Section::make('Google reviews (slider on the home page)')->columns(2)->collapsed(fn () => ! app(GoogleReviews::class)->connected())->schema([
                 TextInput::make('google_api_key')->label('Google API key (Places API)')->password()->revealable()->maxLength(200)->dehydrated()
                     ->placeholder(fn () => app(GoogleReviews::class)->connected() ? '•••••••• saved - paste a new key only to replace it' : 'Paste the key here (starts with AIza…)')
                     ->helperText(fn () => app(GoogleReviews::class)->connected()
@@ -105,9 +105,7 @@ class SiteSettings extends SettingsPage
                     ->helperText('Used to find the business on Google. Change it only if the business moves to a different Google listing.'),
                 Select::make('google.min_stars')->label('Show new reviews automatically from')->native(false)->selectablePlaceholder(false)
                     ->options(['5' => '★★★★★ 5 stars only', '4' => '★★★★ 4 stars and up', '3' => '★★★ 3 stars and up', '1' => 'All reviews'])
-                    ->helperText('Lower-rated reviews still appear in Website > Testimonials, switched off, so you can decide.'),
-                Toggle::make('google.show_manual')->label('Also show testimonials added by hand')->inline(false)
-                    ->helperText('Off: only Google reviews are shown once Google is connected.'),
+                    ->helperText('Lower-rated reviews still appear in Website > Google Reviews, switched off, so you can decide.'),
                 Toggle::make('google_disconnect')->label('Disconnect Google reviews (remove the key and the Google reviews)')->inline(false),
             ]),
             Section::make('Default SEO')->collapsed()->schema([
@@ -126,7 +124,6 @@ class SiteSettings extends SettingsPage
             data_set($out, $key, $values[$key] ?? null);
         }
         data_set($out, 'google.min_stars', $values['google.min_stars'] ?? '4');
-        data_set($out, 'google.show_manual', ($values['google.show_manual'] ?? '0') === '1');
         data_set($out, 'site.effects', ($values['site.effects'] ?? null) === '0' ? '0' : '1');
         data_set($out, 'gallery.shuffle', ($values['gallery.shuffle'] ?? null) === '0' ? '0' : '1');
         data_set($out, 'videos.shuffle', ($values['videos.shuffle'] ?? null) === '0' ? '0' : '1');
@@ -140,7 +137,6 @@ class SiteSettings extends SettingsPage
         foreach (self::KEYS as $key) {
             $flat[$key] = data_get($data, $key);
         }
-        $flat['google.show_manual'] = ! empty($flat['google.show_manual']) ? '1' : '0';
         // Map: any Google Maps link -> embed address; the pasted link also becomes the clickable studio address.
         $map = \App\Support\MapLink::parse($flat['contact.map_embed_url'] ?? null);
         $flat['contact.map_embed_url'] = $map['embed'];
@@ -177,7 +173,7 @@ class SiteSettings extends SettingsPage
         $google = app(GoogleReviews::class);
         if (! empty($data['google_disconnect'])) {
             $google->saveApiKey(null);
-            \App\Models\Testimonial::where('source', \App\Models\Testimonial::SOURCE_GOOGLE)->get()->each->delete();
+            \App\Models\GoogleReview::where('source', \App\Models\GoogleReview::SOURCE_GOOGLE)->get()->each->delete();
             $this->data['google_disconnect'] = false;
             $this->data['google_api_key'] = null;
             Notification::make()->title('Google reviews disconnected')->success()->send();

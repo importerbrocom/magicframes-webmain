@@ -135,7 +135,7 @@ The testimonials slider on the home page can show your **Google reviews automati
 5. In the admin open **Website > Site settings > Google reviews**, paste the key and click **Save changes**. You will see "Google reviews connected" with the number loaded.
 
 How it behaves:
-- New reviews are fetched **automatically once a day** (needs the server cron job `schedule:run`). **Website > Testimonials > Get new Google reviews now** fetches them immediately.
+- New reviews are fetched **automatically once a day** (needs the server cron job `schedule:run`). **Website > Google Reviews > Get new Google reviews now** fetches them immediately.
 - **Google returns at most 5 reviews per request** (the ones it considers most relevant). Every day new ones are added to the list, so the list grows over time. Reviews Google no longer returns for 30 days are removed (Google's rule).
 - The slider moves automatically; each review shows the reviewer's name (linked to their Google profile), stars, text, photo and "Google review · 2 months ago". Above it shows your average rating and the number of Google reviews, and below it a "Read all reviews on Google" button. Google's logo and links must stay (Google's terms).
 - **Order and choice:** in **Website > Testimonials** use the **▲ ▼** arrows (or "Change order" and drag) to decide which review is first, second, third… The first one is shown first in the slider. Switch **Published** off to hide a review. Reviews with fewer stars than "Show new reviews automatically from" (default 4 stars and up) arrive switched off for you to decide.
@@ -161,3 +161,8 @@ After deploying run `php artisan migrate --force`.
 
 ## Testimonials page (Dec 2026)
 Each testimonial in **Website > Testimonials** is one section: the client's words and name on the left, the **Client photograph** on the right. New entries use the same layout automatically. Three sample entries ("Sample: …") are included; edit or delete them.
+
+## Google Reviews and Testimonials (separate lists)
+- **Website > Google Reviews**: the reviews in the home page "Google Reviews" slider. Each has a client name, photo, review description and a **review source / platform** (for example Google). Google reviews are updated automatically; you can change the photo, platform, position and whether each is shown.
+- **Website > Testimonials**: the client testimonials on the Testimonials page. Each one has a client name, a testimonial description and a client photograph, and each appears as a section with text on the left and photo on the right.
+- The two lists are managed separately. Changing one never changes the other.

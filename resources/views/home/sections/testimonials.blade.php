@@ -8,7 +8,7 @@
   <div class="container">
     <div class="section-head center light">
       @if($s['label'])<span class="section-label">{{ $s['label'] }}</span>@endif
-      <h2 class="section-title">{{ $s['title'] ?: 'Testimonials' }}</h2>
+      <h2 class="section-title">{{ $s['title'] ?: 'Google Reviews' }}</h2>
       @if($hasGoogle && $googleSummary)
         <a class="g-rating" href="{{ $googleSummary['url'] }}" target="_blank" rel="noopener noreferrer">
           @include('partials.google-g')
@@ -28,7 +28,7 @@
             <blockquote>{{ $long ? \Illuminate\Support\Str::limit($t['body'], 420) : $t['body'] }}@if($long && $isGoogle && $t['review_url']) <a class="slide__more" href="{{ $t['review_url'] }}" target="_blank" rel="noopener noreferrer">Read more</a>@endif</blockquote>
             <figcaption>
               @if($isGoogle && $t['author_url'])<strong><a href="{{ $t['author_url'] }}" target="_blank" rel="noopener noreferrer">{{ $t['client_name'] }}</a></strong>@else<strong>{{ $t['client_name'] }}</strong>@endif
-              @if($isGoogle)<span class="slide__source">@include('partials.google-g') Google review @if($t['when'])· {{ $t['when'] }}@endif</span>@elseif($t['client_role'])<span>{{ $t['client_role'] }}</span>@endif
+              @if($isGoogle)<span class="slide__source">@include('partials.google-g') {{ $t['platform'] ?? 'Google' }} review @if($t['when'])· {{ $t['when'] }}@endif</span>@elseif($t['client_role'])<span>{{ $t['client_role'] }}</span>@endif
             </figcaption>
           </figure>
         @endforeach

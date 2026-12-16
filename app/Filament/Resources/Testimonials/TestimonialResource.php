@@ -21,6 +21,7 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Columns\ToggleColumn;
 use Filament\Tables\Table;
 
+/** Website > Testimonials: hand-written client testimonials for the Testimonials page (text on the left, photo on the right). */
 class TestimonialResource extends Resource
 {
     protected static ?string $model = Testimonial::class;
@@ -29,22 +30,21 @@ class TestimonialResource extends Resource
 
     protected static string|\UnitEnum|null $navigationGroup = 'Website';
 
-    protected static ?int $navigationSort = 4;
+    protected static ?string $navigationLabel = 'Testimonials';
+
+    protected static ?int $navigationSort = 5;
 
     public static function form(Schema $schema): Schema
     {
         return $schema->columns(2)->components([
-            \Filament\Schemas\Components\Text::make('From Google: the name, stars and text come from Google and cannot be changed here. You can switch it on or off and change its position.')
-                ->visible(fn (?Testimonial $record) => $record?->isGoogle())->columnSpanFull(),
-            TextInput::make('client_name')->label('Client name')->required()->maxLength(120)->disabled(fn (?Testimonial $record) => (bool) $record?->isGoogle()),
-            TextInput::make('client_role')->label('Role / event')->maxLength(120)->placeholder('e.g. Bride')->disabled(fn (?Testimonial $record) => (bool) $record?->isGoogle()),
-            Select::make('rating')->disabled(fn (?Testimonial $record) => (bool) $record?->isGoogle())->options([5 => '★★★★★ (5)', 4 => '★★★★☆ (4)', 3 => '★★★☆☆ (3)', 2 => '★★☆☆☆ (2)', 1 => '★☆☆☆☆ (1)'])->default(5)->required()->native(false),
+            TextInput::make('client_name')->label('Client name')->required()->maxLength(120),
+            TextInput::make('client_role')->label('Role / event')->maxLength(120)->placeholder('e.g. Bride'),
+            Select::make('rating')->options([5 => '★★★★★ (5)', 4 => '★★★★☆ (4)', 3 => '★★★☆☆ (3)', 2 => '★★☆☆☆ (2)', 1 => '★☆☆☆☆ (1)'])->default(5)->required()->native(false),
+            TextInput::make('sort_order')->label('Position (1 = shown first)')->numeric()->default(0)->minValue(0),
             FileUpload::make('photo_path')->label('Client photograph')->image()->disk('public')->directory('testimonials/photos')->visibility('public')
                 ->acceptedFileTypes(\App\Support\Media::imageTypes())->maxSize(\App\Support\Media::imageKb())->hint(\App\Support\Media::imageHint())
-                ->helperText('Shown on the right of this testimonial on the Testimonials page (portrait photos look best).')->columnSpanFull(),
-            Textarea::make('body')->label('Testimonial description')->required()->rows(5)->maxLength(4000)->columnSpanFull()->disabled(fn (?Testimonial $record) => (bool) $record?->isGoogle())
-                ->helperText('Only publish genuine client feedback.'),
-            TextInput::make('sort_order')->label('Position (1 = shown first)')->numeric()->default(0)->minValue(0),
+                ->helperText('Shown on the right of this testimonial (portrait photos look best).')->columnSpanFull(),
+            Textarea::make('body')->label('Testimonial description')->required()->rows(6)->maxLength(4000)->columnSpanFull(),
             Toggle::make('is_published')->label('Published')->default(true)->inline(false),
         ]);
     }
@@ -54,28 +54,22 @@ class TestimonialResource extends Resource
         return $table
             ->columns([
                 TextColumn::make('sort_order')->label('#')->sortable(),
-                ImageColumn::make('photo')->label('')->circular()->getStateUsing(fn (Testimonial $r) => $r->photo_url),
+                ImageColumn::make('photo')->label('')->getStateUsing(fn (Testimonial $r) => $r->photo_url),
                 TextColumn::make('client_name')->searchable(),
-                TextColumn::make('source')->label('From')->badge()
-                    ->formatStateUsing(fn ($state) => $state === Testimonial::SOURCE_GOOGLE ? 'Google' : 'Added by hand')
-                    ->color(fn ($state) => $state === Testimonial::SOURCE_GOOGLE ? 'info' : 'gray'),
                 TextColumn::make('client_role')->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('rating')->formatStateUsing(fn ($state) => str_repeat('★', (int) $state)),
                 TextColumn::make('body')->limit(60),
                 ToggleColumn::make('is_published')->label('Published'),
             ])
             ->defaultSort('sort_order')->reorderable('sort_order')->afterReordering(fn () => \App\Services\ContentCache::bump())
-            ->filters([\Filament\Tables\Filters\SelectFilter::make('source')->label('From')->options([Testimonial::SOURCE_GOOGLE => 'Google', Testimonial::SOURCE_MANUAL => 'Added by hand'])])
             ->reorderRecordsTriggerAction(fn ($action, bool $isReordering) => $action->label($isReordering ? 'Done ordering' : 'Change order')->button())
             ->recordActions([
                 \Filament\Actions\Action::make('up')->label('')->icon('heroicon-o-chevron-up')->tooltip('Move up')->color('gray')
                     ->action(fn (Testimonial $r) => self::move($r, -1)),
                 \Filament\Actions\Action::make('down')->label('')->icon('heroicon-o-chevron-down')->tooltip('Move down')->color('gray')
                     ->action(fn (Testimonial $r) => self::move($r, 1)),
-                \Filament\Actions\Action::make('view_google')->label('On Google')->icon('heroicon-o-arrow-top-right-on-square')->color('gray')
-                    ->url(fn (Testimonial $r) => $r->review_url)->openUrlInNewTab()->visible(fn (Testimonial $r) => $r->isGoogle() && $r->review_url),
                 EditAction::make(),
-                DeleteAction::make()->modalDescription(fn (Testimonial $r) => $r->isGoogle() ? 'A deleted Google review can come back with the next daily update. To keep it off the website, switch "Published" off instead.' : null),
+                DeleteAction::make(),
             ])
             ->toolbarActions([BulkActionGroup::make([DeleteBulkAction::make()->requiresConfirmation()])]);
     }

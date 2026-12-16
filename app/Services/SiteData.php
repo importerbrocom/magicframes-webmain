@@ -6,6 +6,7 @@ use App\Http\Resources\GalleryCategoryResource;
 use App\Http\Resources\GalleryImageResource;
 use App\Http\Resources\PageResource;
 use App\Http\Resources\ServiceResource;
+use App\Http\Resources\GoogleReviewResource;
 use App\Http\Resources\TestimonialResource;
 use App\Http\Resources\VideoResource;
 use App\Models\GalleryCategory;
@@ -58,7 +59,7 @@ class SiteData
 
     public static function testimonials(): array
     {
-        return ContentCache::remember('testimonials:list', fn () => TestimonialResource::collection(Testimonial::forWebsite()->get())->response()->getData(true))['data'];
+        return ContentCache::remember('testimonials:list', fn () => TestimonialResource::collection(Testimonial::published()->get())->response()->getData(true))['data'];
     }
 
     /** Full data for one service's own page (null when missing / unpublished). */
@@ -227,7 +228,7 @@ class SiteData
                 )->resolve($request),
                 // "Discover Our Stories": the Portfolio photos (featured, in their order) as a gapless photo grid
                 'recent' => self::portfolioItems($limit, $request),
-                'testimonials' => TestimonialResource::collection(Testimonial::forWebsite()->limit($limit)->get())->resolve($request),
+                'testimonials' => GoogleReviewResource::collection(\App\Models\GoogleReview::published()->limit($limit)->get())->resolve($request),
                 // the Learn More page's sections with a heading, each linking to its own place on that page
                 'service_list' => collect(self::page('learn-more')['sections'] ?? [])->filter(fn ($b) => filled($b['heading'] ?? null))
                     ->take($limit)->map(fn ($b) => ['name' => $b['heading'], 'url' => '/learn-more#'.\Illuminate\Support\Str::slug($b['heading'])])->values()->all(),
