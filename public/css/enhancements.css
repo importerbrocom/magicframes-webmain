@@ -1113,3 +1113,16 @@ a.ig-feed__name:hover{color:var(--rose-dark)}
 .section:has(+ .about-map),.block:has(+ .about-map){padding-bottom:1.5rem!important;margin-bottom:0}
 .about-map.section{padding-top:1.5rem}
 @media (max-width:560px){.section:has(+ .about-map),.block:has(+ .about-map){padding-bottom:1rem!important}.about-map.section{padding-top:1rem}}
+
+/* ---------- Blog post: pictures and films, each with its own description; the side swaps with every entry (client) ---------- */
+.post-entries{display:flex;flex-direction:column;gap:clamp(2.2rem,5vw,3.6rem);margin-top:2.6rem}
+.post-entry{display:grid;grid-template-columns:1fr 1fr;gap:clamp(1.2rem,3vw,2.6rem);align-items:center;margin:0}
+.post-entry--flip .post-entry__text{order:2}
+.post-entry__media{margin:0;overflow:hidden;border-radius:6px;background:var(--cream-2,#efe8df)}
+.post-entry__media img{width:100%;height:auto;display:block}
+.post-entry__text{font-size:.95rem;line-height:1.8;color:#4a423c;margin:0}
+@media (max-width:700px){.post-entry{grid-template-columns:1fr;gap:1rem}.post-entry--flip .post-entry__text{order:0}}
+
+/* ---------- Gallery page: the photos use the full screen width with only a small margin at each side (client) ---------- */
+.page-gallery .container{width:min(1680px,calc(100% - 1.2rem))}
+@media (max-width:600px){.page-gallery .container{width:calc(100% - .8rem)}}

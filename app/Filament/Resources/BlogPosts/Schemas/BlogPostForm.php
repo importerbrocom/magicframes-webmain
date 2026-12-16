@@ -46,6 +46,16 @@ class BlogPostForm
                         // Pictures go in the cover image only; videos have their own list below.
                         RichEditor::make('content')->hiddenLabel()->required()->fileAttachments(false),
                     ]),
+                    Section::make('Images in the article')->description('Add as many pictures as you need. Each one has its own description, shown beside it in the article.')->schema([
+                        Repeater::make('images')->hiddenLabel()->defaultItems(0)->addActionLabel('Add image')
+                            ->reorderable()->reorderableWithButtons()->collapsible()
+                            ->itemLabel(fn (array $state): ?string => filled($state['description'] ?? null) ? \Illuminate\Support\Str::limit($state['description'], 40) : null)
+                            ->schema([
+                                FileUpload::make('file')->label('Picture')->image()->disk('public')->directory('blog/images')->visibility('public')
+                                    ->acceptedFileTypes($img)->maxSize(\App\Support\Media::imageKb())->hint(\App\Support\Media::imageHint())->required(),
+                                Textarea::make('description')->label('Description')->rows(3)->maxLength(1000)->required(),
+                            ]),
+                    ]),
                     Section::make('Videos in the article')->description('Shown inside the article, below the text, in this order. Upload a file or paste a YouTube, Vimeo or Google Drive link.')->schema([
                         Repeater::make('videos')->hiddenLabel()->defaultItems(0)->addActionLabel('Add video')
                             ->reorderable()->reorderableWithButtons()->collapsible()->columns(2)
@@ -73,7 +83,7 @@ class BlogPostForm
                                     ->acceptedFileTypes($img)->maxSize(\App\Support\Media::imageKb())->hint(\App\Support\Media::imageHint())
                                     ->helperText('Shown before an uploaded video plays.')
                                     ->visible(fn (Get $get) => ($get('source') ?? 'upload') === 'upload')->columnSpanFull(),
-                                TextInput::make('caption')->label('Caption (optional)')->maxLength(200)->columnSpanFull(),
+                                Textarea::make('description')->label('Description (shown beside the video)')->rows(3)->maxLength(1000)->columnSpanFull(),
                             ]),
                     ]),
                 ]),

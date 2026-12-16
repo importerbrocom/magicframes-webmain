@@ -18,12 +18,12 @@ class BlogPost extends Model
     protected array $fileColumns = ['cover_path'];
 
     protected $fillable = [
-        'title', 'slug', 'category', 'excerpt', 'content', 'videos', 'cover_path', 'cover_alt', 'author', 'published_at', 'is_published',
+        'title', 'slug', 'category', 'excerpt', 'content', 'videos', 'images', 'cover_path', 'cover_alt', 'author', 'published_at', 'is_published',
     ];
 
     protected function casts(): array
     {
-        return ['is_published' => 'boolean', 'published_at' => 'datetime', 'videos' => 'array'];
+        return ['is_published' => 'boolean', 'published_at' => 'datetime', 'videos' => 'array', 'images' => 'array'];
     }
 
     protected static function booted(): void
@@ -37,9 +37,16 @@ class BlogPost extends Model
             foreach (array_diff($before, self::videoFiles($post->videos ?? [])) as $gone) {
                 \Illuminate\Support\Facades\Storage::disk('public')->delete($gone);
             }
+            $beforeImages = self::imageFilesOf(json_decode((string) ($post->getRawOriginal('images') ?? '[]'), true) ?: []);
+            foreach (array_diff($beforeImages, self::imageFilesOf($post->images ?? [])) as $gone) {
+                \Illuminate\Support\Facades\Storage::disk('public')->delete($gone);
+            }
         });
         static::deleting(function (self $post) {
             foreach (self::videoFiles($post->videos ?? []) as $f) {
+                \Illuminate\Support\Facades\Storage::disk('public')->delete($f);
+            }
+            foreach (self::imageFilesOf($post->images ?? []) as $f) {
                 \Illuminate\Support\Facades\Storage::disk('public')->delete($f);
             }
         });
@@ -73,6 +80,28 @@ class BlogPost extends Model
         return array_values(array_unique(array_filter(collect($videos)->flatMap(fn ($v) => [$v['file'] ?? null, $v['poster'] ?? null])->all())));
     }
 
+    /** @return list<string> public-disk paths of the article pictures */
+    public static function imageFilesOf(array $images): array
+    {
+        return array_values(array_unique(array_filter(collect($images)->pluck('file')->all())));
+    }
+
+    /**
+     * Pictures of the article, in order: ['url','description'].
+     *
+     * @return list<array{url:string,description:?string}>
+     */
+    public function imageList(): array
+    {
+        return collect($this->images ?? [])->map(function ($i) {
+            if (blank($i['file'] ?? null)) {
+                return null;
+            }
+
+            return ['url' => \Illuminate\Support\Facades\Storage::disk('public')->url($i['file']), 'description' => $i['description'] ?? null];
+        })->filter()->values()->all();
+    }
+
     /**
      * Videos ready for the article: ['title','caption','file','poster','embed'] (file = uploaded video URL, embed = player URL).
      *
@@ -83,7 +112,7 @@ class BlogPost extends Model
         $url = fn (?string $p) => $p ? \Illuminate\Support\Facades\Storage::disk('public')->url($p) : null;
 
         return collect($this->videos ?? [])->map(function ($v) use ($url) {
-            $base = ['title' => $v['title'] ?? null, 'caption' => $v['caption'] ?? null, 'poster' => $url($v['poster'] ?? null)];
+            $base = ['title' => $v['title'] ?? null, 'description' => $v['description'] ?? $v['caption'] ?? null, 'poster' => $url($v['poster'] ?? null)];
             if (($v['source'] ?? 'upload') === 'upload') {
                 return empty($v['file']) ? null : $base + ['file' => $url($v['file']), 'embed' => null];
             }

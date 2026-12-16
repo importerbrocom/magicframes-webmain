@@ -166,3 +166,10 @@ Each testimonial in **Website > Testimonials** is one section: the client's word
 - **Website > Google Reviews**: the reviews in the home page "Google Reviews" slider. Each has a client name, photo, review description and a **review source / platform** (for example Google). Google reviews are updated automatically; you can change the photo, platform, position and whether each is shown.
 - **Website > Testimonials**: the client testimonials on the Testimonials page. Each one has a client name, a testimonial description and a client photograph, and each appears as a section with text on the left and photo on the right.
 - The two lists are managed separately. Changing one never changes the other.
+
+## Blog posts: pictures and films with descriptions
+- **Images in the article**: add as many pictures as you need. Each picture has its own description.
+- **Videos in the article**: add as many films as you need (upload or YouTube / Vimeo / Google Drive link). Each has its own description.
+- In the article, pictures come first, then films. The picture and its description swap sides with every entry.
+- **Services**: the button "Open Videos" now reads "Open Films". The link is unchanged.
+- **Gallery page**: the photos use the full screen width with only a small margin at each side.

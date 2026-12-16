@@ -94,7 +94,7 @@
       @endphp
       <div class="svc__cta-btns">
         <a href="{{ $gLink }}" class="btn btn--outline"@if($service['photos']) data-open-gallery @endif><i class="fa-regular fa-images" aria-hidden="true"></i>&nbsp; Open Gallery</a>
-        <a href="{{ $vLink }}" class="btn btn--outline"@if($service['videos']) data-open-videos @endif><i class="fa-solid fa-film" aria-hidden="true"></i>&nbsp; Open Videos</a>
+        <a href="{{ $vLink }}" class="btn btn--outline"@if($service['videos']) data-open-videos @endif><i class="fa-solid fa-film" aria-hidden="true"></i>&nbsp; Open Films</a>
         <a href="/contact?service={{ $service['slug'] }}" class="btn">Enquire now</a>
       </div>
     </div>
