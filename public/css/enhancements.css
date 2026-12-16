@@ -1212,3 +1212,11 @@ a.ig-feed__name:hover{color:var(--rose-dark)}
 /* Wedding and Engagement service pages: content uses more of the width, small side margins */
 .svc-compact .svc .container{width:min(1240px,calc(100% - clamp(1.2rem,2.8vw,2.4rem)));max-width:none}
 .svc-compact .svc .block__narrow{max-width:none}
+
+/* Ready when you are: the text under the heading is centred (rich-text paragraphs may carry their own left alignment) */
+.block--cta .prose{max-width:640px;margin-inline:auto}
+.block--cta .prose,.block--cta .prose *{text-align:center !important}
+
+/* About page text blocks (Thank you / A Team. A Vision. A Commitment.): a little more space above, less space at the sides */
+.page-wide .block:not(.block--team){padding-top:clamp(2.6rem,5vw,4rem)}
+.page-wide .block:not(.block--team) > .container{padding-inline:clamp(.6rem,1.4vw,1rem)}
