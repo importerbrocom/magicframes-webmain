@@ -40,7 +40,6 @@ class SiteContentSeeder extends Seeder
             ['shop', 'Shop', 'shop', true, 'Shop', 'Shop', null],
             ['testimonials', 'Testimonials', 'testimonials', true, 'Kind Words', 'Testimonials', null],
             ['learn-more', 'Learn More', 'learn_more', true, 'Discover', 'Learn More', null],
-            ['text-models', 'Text Models', 'text_models', true, 'Words & Pictures', 'Text Models', null],
             // Legal pages stay unpublished until the studio supplies real text.
             ['privacy-policy', 'Privacy Policy', 'default', false, 'Legal', 'Privacy Policy', null],
             ['terms-and-conditions', 'Terms and Conditions', 'default', false, 'Legal', 'Terms and Conditions', null],

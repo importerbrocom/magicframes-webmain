@@ -753,20 +753,22 @@ a.ig-feed__name:hover{color:var(--rose-dark)}
 .lm-band__link:hover{border-bottom-color:#fff}
 
 /* ---------- Testimonials page: words left, photo right ---------- */
-.tm-page .container{max-width:1000px}
-.tm-item{display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(1.5rem,4vw,3.5rem);align-items:center;padding:clamp(2rem,4vw,3.2rem) 0}
-.tm-item+.tm-item{border-top:1px solid var(--line)}
-.tm-item--text{grid-template-columns:1fr;max-width:760px}
-.tm-item__mark{font-size:2.2rem;color:var(--ink);margin-bottom:1.1rem;display:block}
-.tm-item__body{font-size:.92rem;line-height:1.85;color:#4a423c}
-.tm-item__body p+p{margin-top:.8rem}
-.tm-item__name{font-family:var(--serif);font-size:1.45rem;font-weight:600;color:var(--ink);margin-top:1.4rem}
-.tm-item__role{font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--rose-dark);margin-top:.2rem}
-.tm-item__google{display:inline-flex;align-items:center;gap:.4rem;margin-top:.6rem;font-size:.75rem;color:var(--muted)}
+/* Testimonials page (client reference): quote mark + words + name on the left, a photo on the right, one section per client */
+.page-testimonials .tm-page{background:#eeeae7;padding-block:clamp(2.5rem,5vw,4.5rem)}
+.tm-page .container{max-width:1240px}
+.tm-item{display:grid;grid-template-columns:1fr 1fr;gap:clamp(2rem,5vw,4.5rem);align-items:start;padding:0 0 clamp(3.5rem,8vw,7rem)}
+.tm-item:last-child{padding-bottom:0}
+.tm-item--text{grid-template-columns:1fr;max-width:640px;margin-inline:auto}
+.tm-item__mark{font-size:2.6rem;line-height:1;color:#000;margin:0 0 2.2rem;display:block}
+.tm-item__body{font-family:var(--sans);font-size:.84rem;line-height:2.05;letter-spacing:.01em;color:#1c1815;text-transform:capitalize}
+.tm-item__body p+p{margin-top:1.9em}
+.tm-item__name{font-family:var(--serif);font-size:clamp(1.5rem,2.4vw,1.9rem);font-weight:700;color:#000;margin-top:3.2rem;line-height:1.2}
+.tm-item__role{font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--rose-dark);margin-top:.35rem}
+.tm-item__google{display:inline-flex;align-items:center;gap:.4rem;margin-top:.8rem;font-size:.75rem;color:var(--muted)}
 .tm-item__google:hover{color:var(--ink)}
 .tm-item__media{aspect-ratio:4/5;overflow:hidden;background:var(--cream-2,#efe8df)}
 .tm-item__media img{width:100%;height:100%;object-fit:cover;display:block}
-@media (max-width:760px){.tm-item{grid-template-columns:1fr}.tm-item__media{order:-1;max-width:460px}}
+@media (max-width:760px){.tm-item{grid-template-columns:1fr;gap:1.6rem}.tm-item__media{order:-1;width:100%}.tm-item__mark{font-size:2.2rem;margin-bottom:1.4rem}.tm-item__name{margin-top:2rem}}
 
 /* Instagram grid and "Discover Our Stories": edge to edge, no gaps (like the Portfolio block) */
 .ig-feed__grid{gap:0}
@@ -1112,18 +1114,6 @@ a.ig-feed__name:hover{color:var(--rose-dark)}
 .about-map.section{padding-top:1.5rem}
 @media (max-width:560px){.section:has(+ .about-map),.block:has(+ .about-map){padding-bottom:1rem!important}.about-map.section{padding-top:1rem}}
 
-/* ---------- Text Models page: text on one side, picture on the other, sides swap with every entry ---------- */
-.txm-page .container{max-width:1100px}
-.txm{display:grid;grid-template-columns:1fr 1fr;gap:clamp(1.5rem,4vw,4rem);align-items:center;padding:clamp(2rem,4vw,3.4rem) 0}
-.txm+.txm{border-top:1px solid var(--line)}
-.txm--flip .txm__text{order:2}
-.txm--text{grid-template-columns:1fr;max-width:760px;margin-inline:auto}
-.txm__title{font-family:var(--serif);font-size:clamp(1.6rem,3vw,2.3rem);font-weight:500;line-height:1.15;margin-bottom:1rem}
-.txm__body{font-size:.95rem;line-height:1.85;color:#4a423c}
-.txm__body p+p{margin-top:.8rem}
-.txm__media{aspect-ratio:4/5;overflow:hidden;background:var(--cream-2,#efe8df)}
-.txm__media img{width:100%;height:100%;object-fit:cover;display:block}
-@media (max-width:760px){.txm{grid-template-columns:1fr}.txm--flip .txm__text{order:0}.txm__media{order:-1;max-width:520px;margin-inline:auto;width:100%}}
 
 /* ---------- Service pages: photos and films edge to edge (client). Thin gap, at most 3 per row on desktop;
    1 item is centred, 2 share the width, 3 fill one row; extra rows are centred. ---------- */

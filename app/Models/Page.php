@@ -29,7 +29,6 @@ class Page extends Model
         'shop' => 'Shop',
         'testimonials' => 'Testimonials (all client reviews)',
         'learn_more' => 'Learn More (full-width photo bands)',
-        'text_models' => 'Text Models (text with a picture, sides alternate)',
     ];
 
     protected $fillable = [

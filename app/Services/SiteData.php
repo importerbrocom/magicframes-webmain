@@ -61,13 +61,6 @@ class SiteData
         return ContentCache::remember('testimonials:list', fn () => TestimonialResource::collection(Testimonial::forWebsite()->get())->response()->getData(true))['data'];
     }
 
-    /** The "Text Models" page entries, in order. */
-    public static function textModels(): array
-    {
-        return ContentCache::remember('textmodels:list', fn () => \App\Models\TextModel::published()->get()->map(fn ($m) => [
-            'title' => $m->title, 'body' => $m->body, 'image_url' => $m->image_url, 'image_alt' => $m->image_alt,
-        ])->all());
-    }
 
     /** Full data for one service's own page (null when missing / unpublished). */
     public static function service(string $slug): ?array

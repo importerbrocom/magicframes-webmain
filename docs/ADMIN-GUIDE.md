@@ -159,9 +159,11 @@ The Portfolio page shows a photo slideshow on the left and all your stories (eac
 There is no limit on the number of stories or photos.
 After deploying run `php artisan migrate --force`.
 
-## Google Reviews, Text Models, blog media (Dec 2026)
+## Google Reviews, blog media (Dec 2026)
 - **Homepage > Google Reviews**: the reviews shown in the home "Google Reviews" block (name, photo, text, source). The **Testimonials** list only feeds the Testimonials page. The two lists are independent.
-- **Website > Text Models**: text with an image, shown on the Text Models page; entries alternate sides.
 - **Blog posts**: add many images and films, each with its own description. They show one after another, switching sides each time.
 - **Pages list**: the **View** button opens the live page; Edit is unchanged.
 - **Privacy Policy** appears only in the footer.
+
+## Testimonials page
+Each testimonial in **Website > Testimonials** is one section: the client's words and name on the left, their photo ("Photo for the Testimonials page") on the right. New entries use the same layout automatically. Three sample entries named "Sample: …" are included; edit or delete them.
