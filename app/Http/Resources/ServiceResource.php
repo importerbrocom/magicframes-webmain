@@ -19,8 +19,6 @@ class ServiceResource extends JsonResource
             'description' => $this->when($request->is('api/v1/services/*'), $this->description),
             'image_url' => $this->image_url,
             'background_url' => $this->background_url,
-            'background_x' => $this->background_x,
-            'background_y' => $this->background_y,
         ];
     }
 }
