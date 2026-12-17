@@ -21,7 +21,7 @@ class ImageResizer
         }
 
         $disk = Storage::disk('public');
-        $target = '_cache/hd/'.$width.'/'.preg_replace('/\.[A-Za-z0-9]+$/', '', $path).'.webp';
+        $target = '_cache/hdo/'.$width.'/'.preg_replace('/\.[A-Za-z0-9]+$/', '', $path).'.webp';
 
         try {
             if (! $disk->exists($target)) {
@@ -34,10 +34,12 @@ class ImageResizer
                     return $publicUrl;
                 }
                 $src = @imagecreatefromstring($raw);
-                unset($raw);
                 if (! $src) {
                     return $publicUrl;
                 }
+                // the camera's rotation tag is not copied by GD: turn the picture upright, as the browser shows the original
+                $src = self::upright($src, $raw);
+                unset($raw);
                 $w = imagesx($src);
                 $h = imagesy($src);
                 $newW = min($width, $w);
@@ -57,6 +59,36 @@ class ImageResizer
         }
 
         return $disk->url($target);
+    }
+
+    /** Turns a picture upright using its EXIF Orientation tag (rotations only; mirrored tags are rare and left as they are). */
+    private static function upright($img, string $raw)
+    {
+        if (! function_exists('exif_read_data')) {
+            return $img;
+        }
+        $tmp = tempnam(sys_get_temp_dir(), 'mfexif');
+        if ($tmp === false) {
+            return $img;
+        }
+        try {
+            file_put_contents($tmp, $raw);
+            $exif = @exif_read_data($tmp);
+        } finally {
+            @unlink($tmp);
+        }
+        $turn = match ((int) ($exif['Orientation'] ?? 1)) {
+            3 => 180,
+            6 => -90,
+            8 => 90,
+            default => 0,
+        };
+        if ($turn === 0) {
+            return $img;
+        }
+        $rotated = imagerotate($img, $turn, 0);
+
+        return $rotated ?: $img;
     }
 
     /** Public-disk path for a URL that points at our /storage, otherwise null (external/static assets). */
