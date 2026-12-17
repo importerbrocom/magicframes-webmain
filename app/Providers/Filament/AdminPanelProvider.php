@@ -36,6 +36,7 @@ class AdminPanelProvider extends PanelProvider
             ->profile()         // every user can change their own name, e-mail and password
             ->renderHook(PanelsRenderHook::HEAD_END, fn (): string => Blade::render(
                 '<link rel="stylesheet" href="{{ asset(\'css/admin-typography.css\') }}?v={{ filemtime(public_path(\'css/admin-typography.css\')) }}" />'
+                .'<link rel="stylesheet" href="{{ asset(\'css/admin-layout.css\') }}?v={{ filemtime(public_path(\'css/admin-layout.css\')) }}" />'
             ))
             ->brandName('Magic Frames Studio')
             ->brandLogo(asset('images/admin-logo-dark.png'))          // light mode: dark logo
