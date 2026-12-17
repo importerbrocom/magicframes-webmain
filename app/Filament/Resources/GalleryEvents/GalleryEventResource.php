@@ -68,6 +68,8 @@ class GalleryEventResource extends Resource
                 FileUpload::make('cover_path')->label('Story cover image')->image()->disk('public')->directory('gallery/events')->visibility('public')
                     ->acceptedFileTypes(\App\Support\Media::imageTypes())->maxSize(\App\Support\Media::imageKb())->hint(\App\Support\Media::imageHint())
                     ->helperText('Shown on the Portfolio page and full screen at the top of the story. A wide (landscape) photo looks best. Without it the first photo is used.')->columnSpanFull(),
+                FileUpload::make('reference_path')->label('Design reference image (for you only, not shown on the website)')->image()->disk('public')->directory('gallery/reference')->visibility('public')
+                    ->acceptedFileTypes(\App\Support\Media::imageTypes())->maxSize(\App\Support\Media::imageKb())->hint(\App\Support\Media::imageHint())->columnSpanFull(),
                 Toggle::make('is_published')->label('Published')->default(true)->inline(false),
             ]),
             Section::make('More details')->columns(2)->collapsed(fn (string $operation) => $operation === 'edit')->schema([

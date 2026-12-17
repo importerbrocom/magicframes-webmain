@@ -17,10 +17,10 @@ class GalleryEvent extends Model
 {
     use CleansUpFiles;
 
-    protected array $fileColumns = ['cover_path'];
+    protected array $fileColumns = ['cover_path', 'reference_path'];
 
     protected $fillable = [
-        'gallery_category_id', 'title', 'bride_name', 'groom_name', 'slug', 'location', 'event_date', 'intro', 'cover_path',
+        'gallery_category_id', 'title', 'bride_name', 'groom_name', 'slug', 'location', 'event_date', 'intro', 'cover_path', 'reference_path',
         'meta_title', 'meta_description', 'sort_order', 'is_published',
     ];
 

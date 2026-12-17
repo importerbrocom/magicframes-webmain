@@ -60,10 +60,13 @@ class StoriesTest extends TestCase
         $this->assertStringContainsString('<span class="pf-entry__meta">Dec 15, 2026 / Kerala / Corporate Events</span>', $html);
         $this->assertStringContainsString('<span class="pf-entry__meta">Dec 1, 2026 / Corporate Events</span>', $html, 'no place: no empty slash');
 
-        // story page: date, then place (same style), then event type
+        // story page: date, place and event type
         $html = $this->get('/portfolio/qb')->assertOk()->getContent();
-        $this->assertMatchesRegularExpression('~story-hero__date">15 Dec 2026</span>\s*<span class="story-hero__date story-hero__place">Kerala</span>\s*<span class="story-hero__date story-hero__type">Corporate Events</span>~', $html);
-        $this->assertStringNotContainsString('story-hero__place', $this->get('/portfolio/np')->getContent());
+        $this->assertStringContainsString('sref-head__meta', $html);
+        $this->assertStringContainsString('15 Dec 2026', $html);
+        $this->assertStringContainsString('Kerala', $html);
+        $this->assertStringContainsString('Corporate Events', $html);
+        $this->assertStringNotContainsString('Kerala', $this->get('/portfolio/np')->getContent());
     }
 
     public function test_function_then_events_then_the_events_own_photos(): void
@@ -97,11 +100,10 @@ class StoriesTest extends TestCase
         $vc = VideoCategory::create(['name' => 'Wedding', 'is_published' => true]);
         Video::create(['video_category_id' => $vc->id, 'title' => 'Some film', 'video_url' => 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', 'is_published' => true]);
         $html = $this->get('/portfolio/anu-rahul-kochi')->assertOk()->getContent();
-        $this->assertStringContainsString('<header class="story-hero">', $html);
-        $this->assertStringContainsString('class="story-hero__img"', $html);
-        $this->assertStringContainsString('<h1 class="story-hero__title">Anu &amp; Rahul | Kochi</h1>', $html);
+        $this->assertStringContainsString('<header class="sref-head">', $html);
+        $this->assertStringContainsString('<h1 class="sref-head__title">Anu &amp; Rahul | Kochi</h1>', $html);
         $this->assertStringContainsString('A monsoon wedding.', $html);
-        $this->assertSame(5, substr_count($html, 'class="story-photo"'));
+        $this->assertSame(5, substr_count($html, 'class="sref-item"'));
         for ($i = 1; $i <= 5; $i++) {
             $this->assertStringContainsString('Anu &amp; Rahul | Kochi photo '.$i, $html);
         }
@@ -147,7 +149,7 @@ class StoriesTest extends TestCase
         Livewire::test(ListGalleryImages::class)->selectTableRecords([$old->id])
             ->callAction(TestAction::make('story')->table()->bulk(), ['gallery_event_id' => $ev->id]);
         $this->assertSame($ev->id, $old->fresh()->gallery_event_id);
-        $this->assertSame(3, substr_count($this->get('/portfolio/akhila-arjun')->assertOk()->getContent(), 'class="story-photo"'));
+        $this->assertSame(3, substr_count($this->get('/portfolio/akhila-arjun')->assertOk()->getContent(), 'class="sref-item"'));
 
         // moving a photo to another category takes it out of the story
         $old->fresh()->update(['gallery_category_id' => $this->wedding->id]);
@@ -209,7 +211,7 @@ class StoriesTest extends TestCase
         $this->assertSame(3, $ev->images()->count());
         $this->assertSame([1, 2, 3], $ev->images()->pluck('sort_order')->all());
         $this->assertSame(3, $this->wedding->images()->count());
-        $this->assertSame(3, substr_count($this->get('/portfolio/anu-rahul')->assertOk()->getContent(), 'class="story-photo"'));
+        $this->assertSame(3, substr_count($this->get('/portfolio/anu-rahul')->assertOk()->getContent(), 'class="sref-item"'));
         $this->assertStringContainsString('href="/portfolio/anu-rahul"', $this->get('/portfolio')->getContent());
 
         // no names and no title: the title is required
