@@ -1328,3 +1328,8 @@ a.ig-feed__name:hover{color:var(--rose-dark)}
 
 /* Portfolio story (client, latest): the large picture under the heading has more space at the left and right */
 .sref-hero{width:min(1120px,80vw)}
+
+/* Learn More page banner (client): taller, the picture fills it, lighter tint so the photo shows */
+.page-learn_more .page-banner{min-height:clamp(300px,46vh,440px)}
+.page-learn_more .page-banner__bg{background-size:cover;background-position:center}
+.page-learn_more .page-banner__overlay{background:rgba(43,38,34,.32)}
