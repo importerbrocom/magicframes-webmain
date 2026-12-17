@@ -7,11 +7,22 @@
   const $  = (s, c = document) => c.querySelector(s);
   const $$ = (s, c = document) => [...c.querySelectorAll(s)];
 
-  /* ---------- Preloader ---------- */
-  window.addEventListener('load', () => {
+  /* ---------- Preloader ----------
+     Hides once the page is painted (not after every image and video has loaded), and only on the first page of a visit. */
+  (() => {
     const pre = $('#preloader');
-    setTimeout(() => pre && pre.classList.add('hide'), 900);
-  });
+    if (!pre) return;
+    let seen = false;
+    try { seen = sessionStorage.getItem('mf-seen') === '1'; } catch (e) {}
+    const hide = () => {
+      pre.classList.add('hide');
+      try { sessionStorage.setItem('mf-seen', '1'); } catch (e) {}
+    };
+    if (seen) { pre.classList.add('hide'); return; }
+    const soon = () => setTimeout(hide, 350);
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', soon); else soon();
+    setTimeout(hide, 1500);
+  })();
 
   /* ---------- Year ---------- */
   const yr = $('#year');

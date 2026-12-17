@@ -40,6 +40,8 @@
   @if($site['effects'])
   <link rel="stylesheet" href="{{ asset('css/fx.css') }}?v={{ filemtime(public_path('css/fx.css')) }}" />
   @endif
+  {{-- Faster page changes: the browser prerenders an internal page when a visitor points at its link (Chromium; other browsers ignore it) --}}
+  <script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":["/admin*","/api/*","/livewire/*","/*.pdf","/*logout*"]}}]},"eagerness":"moderate"}]}</script>
   @stack('head')
   <noscript><style>[data-reveal],.reveal-scroll{opacity:1!important;transform:none!important}.preloader{display:none!important}</style></noscript>
 </head>
