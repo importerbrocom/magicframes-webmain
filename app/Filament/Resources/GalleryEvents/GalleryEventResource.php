@@ -99,14 +99,14 @@ class GalleryEventResource extends Resource
                 TextColumn::make('title')->searchable(['title', 'bride_name', 'groom_name'])->weight('bold')->description(fn (GalleryEvent $r) => collect([$r->location, $r->event_date?->format('d M Y')])->filter()->implode(' · ') ?: null),
                 TextColumn::make('event_date')->label('Date')->date('d M Y')->sortable()->placeholder('—'),
                 TextColumn::make('images_count')->counts('images')->label('Photos'),
+                TextColumn::make('add_photos')->label('Add photos')->getStateUsing(fn () => 'Add photos')->icon('heroicon-o-photo')->color('primary')
+                    ->url(fn (GalleryEvent $r) => GalleryImageResource::getUrl('create', ['category' => $r->gallery_category_id, 'event' => $r->id])),
                 ToggleColumn::make('is_published')->label('Published'),
             ])
             ->defaultSort('sort_order')
             ->reorderable('sort_order')->afterReordering(fn () => \App\Services\ContentCache::bump())
             ->filters([SelectFilter::make('gallery_category_id')->label('Gallery category')->relationship('category', 'name')->preload()])
             ->recordActions([
-                Action::make('photos')->label('Add photos')->icon('heroicon-o-photo')
-                    ->url(fn (GalleryEvent $r) => GalleryImageResource::getUrl('create', ['category' => $r->gallery_category_id, 'event' => $r->id])),
                 Action::make('view')->label('View')->icon('heroicon-o-eye')->url(fn (GalleryEvent $r) => url($r->url), shouldOpenInNewTab: true),
                 EditAction::make(),
                 \Filament\Actions\DeleteAction::make()->iconButton()->requiresConfirmation()

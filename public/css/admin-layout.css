@@ -32,3 +32,22 @@
   .fi-ta-text-item{white-space:normal;word-break:break-word}
   .fi-header-heading{font-size:1.5rem}
 }
+
+/* ---- No scrollbars: the sidebar and tables fit the screen (scrolling with touch or the wheel still works) ---- */
+.fi-sidebar-nav,.fi-ta-ctn{scrollbar-width:none;-ms-overflow-style:none}
+.fi-sidebar-nav::-webkit-scrollbar,.fi-ta-ctn::-webkit-scrollbar{display:none}
+.fi-ta-ctn{overflow-x:hidden}
+.fi-ta-table{width:100%}
+
+/* Sidebar: a little less space between items on shorter screens, so the whole menu fits */
+@media (max-height:900px){
+  .fi-sidebar-group-items{gap:0}
+  .fi-sidebar-item-button{padding-block:.3rem}
+  .fi-sidebar-group-button{padding-block:.35rem}
+}
+
+/* Row buttons (View, Edit, Delete) stacked one above another, like the reference: outlined; Delete is red */
+.fi-ta-actions{flex-direction:column;flex-wrap:nowrap;align-items:stretch;justify-content:center;gap:.4rem;min-width:7.5rem;max-width:9rem}
+.fi-ta-actions > *{justify-content:center;min-height:2.1rem;padding:.35rem .7rem;border:1px solid #d6cfc6;border-radius:.5rem;background:#fff;text-decoration:none;white-space:nowrap}
+.fi-ta-actions > .fi-color-danger,.fi-ta-actions .fi-color-danger{background:#dc2626;border-color:#dc2626;color:#fff}
+.fi-ta-actions > .fi-color-danger svg,.fi-ta-actions .fi-color-danger svg{color:#fff}
