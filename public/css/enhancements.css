@@ -1325,3 +1325,6 @@ a.ig-feed__name:hover{color:var(--rose-dark)}
 
 /* Portfolio story (client): the large picture under the heading is wide (less space at the sides); the photos below keep wider margins */
 .sref-hero{width:min(1360px,92vw)}
+
+/* Portfolio story (client, latest): the large picture under the heading has more space at the left and right */
+.sref-hero{width:min(1120px,80vw)}
