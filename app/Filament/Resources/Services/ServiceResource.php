@@ -57,6 +57,7 @@ class ServiceResource extends Resource
                         ->helperText('Pick a picture that suits this service. The text sits on a light box so it stays easy to read. Leave empty for a plain background.')->columnSpanFull(),
                     TextInput::make('sort_order')->numeric()->default(0)->minValue(0),
                     Toggle::make('is_published')->label('Published')->default(true)->inline(false),
+                    Toggle::make('show_on_home')->label('Shown in the service list above the home page')->default(true)->inline(false),
                 ]),
                 Tab::make('Details')->icon('heroicon-o-document-text')->schema([
                     RichEditor::make('description')->label('Full details (writing)')

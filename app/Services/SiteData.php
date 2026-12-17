@@ -62,6 +62,16 @@ class SiteData
         return ContentCache::remember('testimonials:list', fn () => TestimonialResource::collection(Testimonial::published()->get())->response()->getData(true))['data'];
     }
 
+    /** Service names switched off for the home page list ("Shown in the service list above the home page"). */
+    public static function hiddenFromHome(): array
+    {
+        if (! \Illuminate\Support\Facades\Schema::hasColumn('services', 'show_on_home')) {
+            return [];
+        }
+
+        return \App\Models\Service::where('show_on_home', false)->pluck('title')->all();
+    }
+
     /** Slideshow pictures for one place ("home" or "services"); empty until the slides migration has run. */
     public static function slides(string $placement): array
     {
@@ -242,7 +252,7 @@ class SiteData
                 'recent' => self::portfolioItems($limit, $request),
                 'testimonials' => GoogleReviewResource::collection(\App\Models\GoogleReview::published()->limit($limit)->get())->resolve($request),
                 // the Learn More page's sections with a heading, each linking to its own place on that page
-                'service_list' => collect(self::page('learn-more')['sections'] ?? [])->filter(fn ($b) => filled($b['heading'] ?? null))
+                'service_list' => collect(self::page('learn-more')['sections'] ?? [])->filter(fn ($b) => filled($b['heading'] ?? null) && ! in_array($b['heading'], self::hiddenFromHome(), true))
                     ->take($limit)->map(fn ($b) => ['name' => $b['heading'], 'url' => '/learn-more#'.\Illuminate\Support\Str::slug($b['heading'])])->values()->all(),
                 'slides' => self::slides(\App\Models\Slide::PLACE_HOME),
                 default => null,

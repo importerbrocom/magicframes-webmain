@@ -17,11 +17,11 @@ class Service extends Model
 
     protected array $fileColumns = ['image_path', 'background_path'];
 
-    protected $fillable = ['title', 'slug', 'icon', 'short_description', 'description', 'image_path', 'background_path', 'gallery', 'videos', 'highlights', 'faqs', 'seo_title', 'seo_description', 'sort_order', 'is_published'];
+    protected $fillable = ['title', 'slug', 'icon', 'short_description', 'description', 'image_path', 'background_path', 'show_on_home', 'gallery', 'videos', 'highlights', 'faqs', 'seo_title', 'seo_description', 'sort_order', 'is_published'];
 
     protected function casts(): array
     {
-        return ['is_published' => 'boolean', 'sort_order' => 'integer', 'gallery' => 'array', 'videos' => 'array', 'highlights' => 'array', 'faqs' => 'array'];
+        return ['is_published' => 'boolean', 'show_on_home' => 'boolean', 'sort_order' => 'integer', 'gallery' => 'array', 'videos' => 'array', 'highlights' => 'array', 'faqs' => 'array'];
     }
 
     protected static function booted(): void
