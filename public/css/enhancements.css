@@ -1301,3 +1301,9 @@ a.ig-feed__name:hover{color:var(--rose-dark)}
 .sref-hero{width:min(1100px,94vw);margin:clamp(1.8rem,4vw,2.8rem) auto 0}
 .sref-hero img{display:block;width:100%;height:auto;background:var(--cream-2,#efe8df)}
 .sref-intro{margin-top:clamp(1.8rem,4vw,2.6rem)}
+
+/* Portfolio story (client): wider column, less empty space at the left and right */
+.sref-hero{width:min(1280px,96vw)}
+.sref-col{width:min(1040px,94vw)}
+.sref-thumbs{width:min(1040px,94vw)}
+.sref-intro{max-width:780px}

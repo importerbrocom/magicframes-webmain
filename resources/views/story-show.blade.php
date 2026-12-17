@@ -11,9 +11,11 @@
       @if($event->couple && ! str_contains($event->title, $event->couple))<p class="sref-head__meta">{{ $event->couple }}</p>@endif
     </header>
 
-    @if($cover)
+    {{-- the large picture under the heading: the story cover, or its first photo when there is no cover --}}
+    @php($heroUrl = $cover ? img_url($cover, 2560) : (($photos[0]['large_url'] ?? null) ?: null))
+    @if($heroUrl)
       <figure class="sref-hero" data-reveal="up">
-        <img src="{{ img_url($cover, 2560) }}" alt="{{ $event->title }}" fetchpriority="high" decoding="async" />
+        <img src="{{ $heroUrl }}" alt="{{ $event->title }}" fetchpriority="high" decoding="async" />
       </figure>
     @endif
 
