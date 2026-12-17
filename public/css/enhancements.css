@@ -1280,3 +1280,4 @@ a.ig-feed__name:hover{color:var(--rose-dark)}
 .service--photo .service__panel h3{margin:0 0 .6rem}
 .service--photo .service__panel p{margin:0 auto .9rem;max-width:30ch}
 .service--photo .service__more{display:inline-flex;align-items:center;gap:.5rem}
+.service--tone .service__icon{position:relative;z-index:2;margin:0 0 1rem;background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.45)}
