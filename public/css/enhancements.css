@@ -1317,3 +1317,8 @@ a.ig-feed__name:hover{color:var(--rose-dark)}
 .sref-hero{width:min(1120px,82vw)}
 .sref-col{width:min(900px,82vw)}
 .sref-thumbs{width:min(900px,82vw)}
+
+/* Portfolio story (client, wider margins): photos and the large picture use 70% of the screen width */
+.sref-hero{width:min(1000px,70vw)}
+.sref-col{width:min(800px,70vw)}
+.sref-thumbs{width:min(800px,70vw)}
