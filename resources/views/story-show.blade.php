@@ -11,6 +11,12 @@
       @if($event->couple && ! str_contains($event->title, $event->couple))<p class="sref-head__meta">{{ $event->couple }}</p>@endif
     </header>
 
+    @if($cover)
+      <figure class="sref-hero" data-reveal="up">
+        <img src="{{ img_url($cover, 2560) }}" alt="{{ $event->title }}" fetchpriority="high" decoding="async" />
+      </figure>
+    @endif
+
     @if(filled($event->intro))<div class="sref-intro prose">{!! rich($event->intro) !!}</div>@endif
 
     <div class="sref-col" id="story-photos" data-gallery>
