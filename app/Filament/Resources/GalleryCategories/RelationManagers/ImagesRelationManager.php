@@ -82,7 +82,6 @@ class ImagesRelationManager extends RelationManager
             ->contentGrid(['default' => 2, 'md' => 3, 'xl' => 5])
             ->defaultSort('sort_order')
             ->reorderable('sort_order')->afterReordering(fn () => ContentCache::bump())
-            ->paginated([25, 50, 100, 'all'])->defaultPaginationPageOption('all')
             ->headerActions([
                 Action::make('upload')->label('Upload more photos')->icon('heroicon-o-arrow-up-tray')
                     ->url(fn () => ($o = $this->getOwnerRecord()) instanceof \App\Models\GalleryEvent

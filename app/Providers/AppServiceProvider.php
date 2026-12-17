@@ -26,6 +26,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Admin lists show everything on one page (no "Per page" control and no Next button)
+        Table::configureUsing(fn (Table $table): Table => $table->paginated(false));
+
         // Every admin upload: a JPEG XL photo is converted to JPEG right after upload so all browsers show it.
         \Filament\Forms\Components\FileUpload::configureUsing(function (\Filament\Forms\Components\FileUpload $upload): void {
             $upload->saveUploadedFileUsing(function (\Filament\Forms\Components\FileUpload $component, \Livewire\Features\SupportFileUploads\TemporaryUploadedFile $file): ?string {

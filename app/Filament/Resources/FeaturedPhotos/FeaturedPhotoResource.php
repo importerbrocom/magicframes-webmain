@@ -59,7 +59,6 @@ class FeaturedPhotoResource extends Resource
             ])
             ->defaultSort('featured_sort')
             ->reorderable('featured_sort')->afterReordering(fn () => \App\Services\ContentCache::bump())
-            ->paginated([50, 100, 'all'])
             ->recordActions([
                 Action::make('top')->label('Move to first')->icon('heroicon-o-arrow-up-circle')->action(fn (GalleryImage $r) => self::moveToTop($r)),
                 Action::make('edit')->label('Edit')->icon('heroicon-o-pencil-square')->url(fn (GalleryImage $r) => GalleryImageResource::getUrl('edit', ['record' => $r])),

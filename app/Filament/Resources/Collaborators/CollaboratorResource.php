@@ -61,7 +61,6 @@ class CollaboratorResource extends Resource
                 ToggleColumn::make('is_published')->label('Shown'),
             ])
             ->defaultSort('sort_order')->reorderable('sort_order')->afterReordering(fn () => \App\Services\ContentCache::bump())
-            ->paginated([50, 100, 'all'])
             ->emptyStateHeading('No logos yet')->emptyStateDescription('Press "Upload logos" to add several at once.')
             ->recordActions([EditAction::make(), DeleteAction::make()])
             ->toolbarActions([BulkActionGroup::make([DeleteBulkAction::make()->requiresConfirmation()])]);

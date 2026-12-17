@@ -61,7 +61,6 @@ class FeaturedVideoResource extends Resource
             ])
             ->defaultSort('featured_videos_sort')
             ->reorderable('featured_videos_sort')->afterReordering(fn () => \App\Services\ContentCache::bump())
-            ->paginated([50, 100, 'all'])
             ->emptyStateHeading('No featured films yet')
             ->emptyStateDescription('Press "Add films", or switch on "Featured" on a film under Films.')
             ->recordActions([
