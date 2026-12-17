@@ -1322,3 +1322,6 @@ a.ig-feed__name:hover{color:var(--rose-dark)}
 .sref-hero{width:min(1000px,70vw)}
 .sref-col{width:min(800px,70vw)}
 .sref-thumbs{width:min(800px,70vw)}
+
+/* Portfolio story (client): the large picture under the heading is wide (less space at the sides); the photos below keep wider margins */
+.sref-hero{width:min(1360px,92vw)}
