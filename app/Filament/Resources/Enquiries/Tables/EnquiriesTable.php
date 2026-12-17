@@ -24,13 +24,13 @@ class EnquiriesTable
     {
         return $table
             ->columns([
-                TextColumn::make('created_at')->label('Received')->dateTime('d M Y, H:i')->sortable(),
-                TextColumn::make('name')->searchable()->weight('bold'),
-                TextColumn::make('phone')->searchable()->copyable()->placeholder('—'),
+                TextColumn::make('created_at')->label('Received')->dateTime('d M Y, H:i')->sortable()->extraAttributes(['style' => 'white-space:nowrap']),
+                TextColumn::make('name')->searchable()->weight('bold')->extraAttributes(['style' => 'white-space:nowrap']),
+                TextColumn::make('phone')->searchable()->copyable()->placeholder('—')->extraAttributes(['style' => 'white-space:nowrap']),
                 TextColumn::make('email')->searchable()->copyable()->placeholder('—')->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('event_type')->label('Event')->badge()->placeholder('—')->toggleable()
                     ->description(fn (Enquiry $r) => count($r->eventList()) > 1 ? '+'.(count($r->eventList()) - 1).' more' : null),
-                TextColumn::make('event_date')->date('d M Y')->sortable()->placeholder('—'),
+                TextColumn::make('event_date')->date('d M Y')->sortable()->placeholder('—')->extraAttributes(['style' => 'white-space:nowrap']),
                 TextColumn::make('crm')->label('CRM')->badge()
                     ->state(fn (Enquiry $r) => $r->crm_synced_at ? 'In CRM' : ($r->crm_error ? 'Not sent' : 'Waiting'))
                     ->color(fn ($state) => match ($state) { 'In CRM' => 'success', 'Not sent' => 'danger', default => 'gray' })
@@ -39,6 +39,7 @@ class EnquiriesTable
                 SelectColumn::make('status')->options(Enquiry::STATUSES)->selectablePlaceholder(false)->sortable(),
             ])
             ->defaultSort('created_at', 'desc')
+            ->paginated(false)
             ->filters([
                 SelectFilter::make('status')->options(Enquiry::STATUSES)->multiple(),
                 SelectFilter::make('event_type')->options(fn () => collect(config('enquiry.event_types'))

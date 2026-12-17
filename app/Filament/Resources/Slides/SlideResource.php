@@ -41,7 +41,6 @@ class SlideResource extends Resource
             FileUpload::make('image_path')->label('Picture')->image()->disk('public')->directory('slides')->visibility('public')->required()
                 ->acceptedFileTypes(\App\Support\Media::imageTypes())->maxSize(\App\Support\Media::imageKb())->hint(\App\Support\Media::imageHint())
                 ->helperText('Wide pictures look best (landscape). Pictures are resized for the website automatically.'),
-            TextInput::make('alt')->label('Picture description')->maxLength(200)->helperText('Short description of the picture (for search engines and screen readers).'),
             Toggle::make('is_published')->label('Shown on the website')->default(true)->inline(false),
         ]);
     }

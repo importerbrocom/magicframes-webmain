@@ -29,7 +29,7 @@
 /* Phones: forms and sections use the full width; long text in tables wraps */
 @media (max-width:768px){
   .fi-section-content{padding:1rem}
-  .fi-ta-text-item{white-space:normal;word-break:break-word}
+  .fi-ta-text-item{white-space:normal}
   .fi-header-heading{font-size:1.5rem}
 }
 
@@ -54,5 +54,5 @@
 
 /* Tables fit the screen: long text wraps inside its cell; any extra width scrolls inside the table box with no visible bar */
 .fi-ta-ctn{overflow-x:auto}
-.fi-ta-cell,.fi-ta-text-item{white-space:normal;word-break:break-word}
+.fi-ta-cell,.fi-ta-text-item{white-space:normal}
 .fi-ta-header-cell{white-space:normal}
