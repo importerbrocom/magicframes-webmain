@@ -1,7 +1,8 @@
 <div class="services__grid">
   @foreach($services as $i => $svc)
     @php($bg = $svc['background_url'] ? img_url($svc['background_url'], 800) : null)
-    <a class="service{{ $bg ? ' service--photo' : '' }}" href="/services/{{ $svc['slug'] }}" data-reveal="up" style="--d:{{ ($i % 4) * 0.12 }}s{{ $bg ? ";--bg:url('".e($bg)."')" : '' }}">
+    <a class="service{{ $bg ? ' service--photo' : '' }}" href="/services/{{ $svc['slug'] }}" data-reveal="up" style="--d:{{ ($i % 4) * 0.12 }}s">
+      @if($bg)<img class="service__bg" src="{{ $bg }}" alt="" loading="lazy" decoding="async" style="object-position:{{ (int) ($svc['background_x'] ?? 50) }}% {{ (int) ($svc['background_y'] ?? 50) }}%" />@endif
       @if(! $bg)
         @if($svc['image_url'])
           <span class="service__thumb"><img src="{{ img_url($svc['image_url'], 800) }}" alt="" loading="lazy" /></span>

@@ -55,6 +55,8 @@ class ServiceResource extends Resource
                     FileUpload::make('background_path')->label('Background picture (behind the text on this service page)')->image()->disk('public')->directory('services')->visibility('public')
                         ->acceptedFileTypes($img)->maxSize(\App\Support\Media::imageKb())->hint(\App\Support\Media::imageHint())
                         ->helperText('Pick a picture that suits this service. The text sits on a light box so it stays easy to read. Leave empty for a plain background.')->columnSpanFull(),
+                    TextInput::make('background_x')->label('Background picture: left to right (0 = left, 50 = middle, 100 = right)')->numeric()->default(50)->minValue(0)->maxValue(100)->suffix('%'),
+                    TextInput::make('background_y')->label('Background picture: top to bottom (0 = top, 50 = middle, 100 = bottom)')->numeric()->default(50)->minValue(0)->maxValue(100)->suffix('%'),
                     TextInput::make('sort_order')->numeric()->default(0)->minValue(0),
                     Toggle::make('is_published')->label('Published')->default(true)->inline(false),
                     Toggle::make('show_on_home')->label('Shown in the service list above the home page')->default(true)->inline(false),
