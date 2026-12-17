@@ -7,6 +7,7 @@ use App\Models\GalleryCategory;
 use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
+use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
 use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
@@ -31,6 +32,8 @@ class GalleryCategoriesTable
                 Action::make('addImages')->label('Add images')->icon('heroicon-o-photo')
                     ->url(fn (GalleryCategory $r) => GalleryImageResource::getUrl('create', ['category' => $r->id])),
                 EditAction::make(),
+                DeleteAction::make()->requiresConfirmation()
+                    ->modalDescription('The photos in this category are kept; only the category is removed.'),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([DeleteBulkAction::make()->requiresConfirmation()]),

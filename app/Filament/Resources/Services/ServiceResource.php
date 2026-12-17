@@ -132,7 +132,6 @@ class ServiceResource extends Resource
                 ImageColumn::make('image_path')->disk('public')->label('')->square()->size(56),
                 TextColumn::make('title')->searchable(),
                 TextColumn::make('short_description')->limit(60)->toggleable(),
-                TextColumn::make('gallery')->label('Photos')->formatStateUsing(fn ($state, $record) => count($record->gallery ?? []))->badge()->color('gray'),
                 TextColumn::make('videos')->label('Videos')->formatStateUsing(fn ($state, $record) => count($record->videos ?? []))->badge()->color('gray'),
                 ToggleColumn::make('is_published')->label('Published'),
             ])

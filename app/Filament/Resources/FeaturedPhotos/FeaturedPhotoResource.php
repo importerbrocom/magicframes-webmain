@@ -63,13 +63,13 @@ class FeaturedPhotoResource extends Resource
             ->recordActions([
                 Action::make('top')->label('Move to first')->icon('heroicon-o-arrow-up-circle')->action(fn (GalleryImage $r) => self::moveToTop($r)),
                 Action::make('edit')->label('Edit')->icon('heroicon-o-pencil-square')->url(fn (GalleryImage $r) => GalleryImageResource::getUrl('edit', ['record' => $r])),
-                Action::make('unfeature')->label('Remove from featured')->icon('heroicon-o-x-mark')->color('danger')
+                Action::make('unfeature')->label('Remove')->icon('heroicon-o-x-mark')->color('danger')
                     ->requiresConfirmation()->modalDescription('The photo stays in its gallery; it is only taken off the home page / Portfolio page.')
                     ->action(fn (GalleryImage $r) => $r->update(['is_featured' => false, 'featured_sort' => 0])),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
-                    BulkAction::make('unfeature')->label('Remove from featured')->icon('heroicon-o-x-mark')->requiresConfirmation()
+                    BulkAction::make('unfeature')->label('Remove')->icon('heroicon-o-x-mark')->requiresConfirmation()
                         ->action(fn (Collection $records) => $records->each->update(['is_featured' => false, 'featured_sort' => 0]))->deselectRecordsAfterCompletion(),
                 ]),
             ]);

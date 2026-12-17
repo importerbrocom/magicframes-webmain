@@ -54,7 +54,6 @@ class SlideResource extends Resource
                 ImageColumn::make('image')->label('')->getStateUsing(fn (Slide $r) => $r->image_url)->width(120)->height(68),
                 TextColumn::make('placement')->label('Shown on')->badge()
                     ->formatStateUsing(fn ($state) => $state === Slide::PLACE_HOME ? 'Home page' : 'Services page'),
-                TextColumn::make('alt')->label('Description')->limit(40),
                 ToggleColumn::make('is_published')->label('Shown'),
             ])
             ->defaultSort('sort_order')->reorderable('sort_order')->afterReordering(fn () => \App\Services\ContentCache::bump())

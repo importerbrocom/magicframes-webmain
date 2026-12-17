@@ -51,3 +51,8 @@
 .fi-ta-actions > *{justify-content:center;min-height:2.1rem;padding:.35rem .7rem;border:1px solid #d6cfc6;border-radius:.5rem;background:#fff;text-decoration:none;white-space:nowrap}
 .fi-ta-actions > .fi-color-danger,.fi-ta-actions .fi-color-danger{background:#dc2626;border-color:#dc2626;color:#fff}
 .fi-ta-actions > .fi-color-danger svg,.fi-ta-actions .fi-color-danger svg{color:#fff}
+
+/* Tables fit the screen: long text wraps inside its cell; any extra width scrolls inside the table box with no visible bar */
+.fi-ta-ctn{overflow-x:auto}
+.fi-ta-cell,.fi-ta-text-item{white-space:normal;word-break:break-word}
+.fi-ta-header-cell{white-space:normal}

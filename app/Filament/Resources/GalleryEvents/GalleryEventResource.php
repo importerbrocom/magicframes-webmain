@@ -109,7 +109,7 @@ class GalleryEventResource extends Resource
             ->recordActions([
                 Action::make('view')->label('View')->icon('heroicon-o-eye')->url(fn (GalleryEvent $r) => url($r->url), shouldOpenInNewTab: true),
                 EditAction::make(),
-                \Filament\Actions\DeleteAction::make()->iconButton()->requiresConfirmation()
+                \Filament\Actions\DeleteAction::make()->requiresConfirmation()
                     ->modalDescription('The photos stay in their gallery; only this portfolio page is removed.'),
             ])
             ->toolbarActions([BulkActionGroup::make([DeleteBulkAction::make()->requiresConfirmation()

@@ -93,7 +93,7 @@ class ImagesRelationManager extends RelationManager
                 Action::make('preview')->label('View')->icon('heroicon-o-eye')->iconButton()
                     ->url(fn (GalleryImage $r) => $r->large_url, shouldOpenInNewTab: true),
                 EditAction::make()->iconButton(),
-                DeleteAction::make()->iconButton()->requiresConfirmation()
+                DeleteAction::make()->requiresConfirmation()
                     ->modalDescription('Only this photo is deleted; the other photos stay as they are.'),
             ])
             ->recordUrl(null)
