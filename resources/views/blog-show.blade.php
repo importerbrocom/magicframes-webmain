@@ -10,7 +10,7 @@
 @endpush
 @section('content')
   @include('partials.banner', [
-    'banner' => ['label' => $post['category'] ?: 'Journal', 'title' => $post['title'], 'image_url' => $post['cover_url'], 'crumb' => \Illuminate\Support\Str::limit($post['title'], 40)],
+    'banner' => ['label' => $post['category'] ?: 'Journal', 'title' => $post['title'], 'image_url' => null, 'crumb' => \Illuminate\Support\Str::limit($post['title'], 40)],
     'crumbs' => [['Blog', '/blog']],
   ])
   <article class="section blog-article">
