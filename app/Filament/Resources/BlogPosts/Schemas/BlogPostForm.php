@@ -46,44 +46,43 @@ class BlogPostForm
                         // Pictures go in the cover image only; videos have their own list below.
                         RichEditor::make('content')->hiddenLabel()->required()->fileAttachments(false),
                     ]),
-                    Section::make('Images in the article')->description('Add as many pictures as you need. Each one has its own description, shown beside it in the article.')->schema([
-                        Repeater::make('images')->hiddenLabel()->defaultItems(0)->addActionLabel('Add image')
-                            ->reorderable()->reorderableWithButtons()->collapsible()
-                            ->itemLabel(fn (array $state): ?string => filled($state['description'] ?? null) ? \Illuminate\Support\Str::limit($state['description'], 40) : null)
-                            ->schema([
-                                FileUpload::make('file')->label('Picture')->image()->disk('public')->directory('blog/images')->visibility('public')
-                                    ->acceptedFileTypes($img)->maxSize(\App\Support\Media::imageKb())->hint(\App\Support\Media::imageHint())->required(),
-                                Textarea::make('description')->label('Description')->rows(3)->maxLength(1000)->required(),
-                            ]),
-                    ]),
-                    Section::make('Videos in the article')->description('Shown inside the article, below the text, in this order. Upload a file or paste a YouTube, Vimeo or Google Drive link.')->schema([
-                        Repeater::make('videos')->hiddenLabel()->defaultItems(0)->addActionLabel('Add video')
-                            ->reorderable()->reorderableWithButtons()->collapsible()->columns(2)
-                            ->itemLabel(fn (array $state): ?string => $state['title'] ?? null)
-                            ->schema([
-                                TextInput::make('title')->label('Title (optional)')->maxLength(160),
-                                Radio::make('source')->label('Source')->options(['upload' => 'Upload a video file', 'link' => 'YouTube / Vimeo / Google Drive link'])
-                                    ->default('upload')->inline()->live()->required(),
-                                FileUpload::make('file')->label('Video file')->disk('public')->directory('blog/videos')->visibility('public')
-                                    ->acceptedFileTypes(\App\Support\Media::videoTypes())->maxSize(\App\Support\Media::videoKb())
-                                    ->hint(\App\Support\Media::hint(\App\Support\Media::videoKb()))
-                                    ->helperText('MP4 (H.264 + AAC) plays everywhere, including iPhone and Mac. WebM and MOV also work. It only loads when the reader presses play.')
-                                    ->visible(fn (Get $get) => ($get('source') ?? 'upload') === 'upload')
-                                    ->required(fn (Get $get) => ($get('source') ?? 'upload') === 'upload')->columnSpanFull(),
-                                TextInput::make('url')->label('Video link')->url()->maxLength(500)->columnSpanFull()
-                                    ->placeholder('https://www.youtube.com/watch?v=… or https://drive.google.com/file/d/…/view')
-                                    ->visible(fn (Get $get) => ($get('source') ?? 'upload') === 'link')
-                                    ->required(fn (Get $get) => ($get('source') ?? 'upload') === 'link')
-                                    ->rule(fn () => function (string $attribute, $value, \Closure $fail) {
-                                        if ($value && ! VideoLinkParser::parse($value) && ! VideoLinkParser::driveId($value)) {
-                                            $fail('Please enter a valid YouTube, Vimeo or Google Drive video link.');
-                                        }
-                                    }),
-                                FileUpload::make('poster')->label('Poster picture (optional)')->image()->disk('public')->directory('blog/videos/posters')->visibility('public')
-                                    ->acceptedFileTypes($img)->maxSize(\App\Support\Media::imageKb())->hint(\App\Support\Media::imageHint())
-                                    ->helperText('Shown before an uploaded video plays.')
-                                    ->visible(fn (Get $get) => ($get('source') ?? 'upload') === 'upload')->columnSpanFull(),
-                                Textarea::make('description')->label('Description (shown beside the video)')->rows(3)->maxLength(1000)->columnSpanFull(),
+                    Section::make('Pictures, films and text')->description('Add as many pictures, films and text blocks as you need, in any order. Drag a block by its handle to move it up or down. The first picture is shown under the title, then the article text, then the blocks in this order.')->schema([
+                        \Filament\Forms\Components\Builder::make('blocks')->hiddenLabel()->addActionLabel('Add block')
+                            ->reorderable()->reorderableWithButtons()->collapsible()->cloneable()
+                            ->blocks([
+                                \Filament\Forms\Components\Builder\Block::make('image')->label('Picture')->icon('heroicon-o-photo')->schema([
+                                    FileUpload::make('file')->label('Picture')->image()->disk('public')->directory('blog/images')->visibility('public')
+                                        ->acceptedFileTypes(\App\Support\Media::imageTypes())->maxSize(\App\Support\Media::imageKb())->hint(\App\Support\Media::imageHint())->required()->columnSpanFull(),
+                                    Textarea::make('description')->label('Description (shown beside the picture)')->rows(3)->maxLength(1000)->columnSpanFull(),
+                                ]),
+                                \Filament\Forms\Components\Builder\Block::make('video')->label('Film')->icon('heroicon-o-film')->schema([
+                                    TextInput::make('title')->label('Title (optional)')->maxLength(160),
+                                    Radio::make('source')->label('Source')->options(['upload' => 'Upload a video file', 'link' => 'YouTube / Vimeo / Google Drive link'])
+                                        ->default('upload')->inline()->live()->required(),
+                                    FileUpload::make('file')->label('Video file')->disk('public')->directory('blog/videos')->visibility('public')
+                                        ->acceptedFileTypes(\App\Support\Media::videoTypes())->maxSize(\App\Support\Media::videoKb())
+                                        ->hint(\App\Support\Media::hint(\App\Support\Media::videoKb()))
+                                        ->helperText('MP4 (H.264 + AAC) plays everywhere, including iPhone and Mac. WebM and MOV also work. It only loads when the reader presses play.')
+                                        ->visible(fn (Get $get) => ($get('source') ?? 'upload') === 'upload')
+                                        ->required(fn (Get $get) => ($get('source') ?? 'upload') === 'upload')->columnSpanFull(),
+                                    TextInput::make('url')->label('Video link')->url()->maxLength(500)->columnSpanFull()
+                                        ->placeholder('https://www.youtube.com/watch?v=… or https://drive.google.com/file/d/…/view')
+                                        ->visible(fn (Get $get) => ($get('source') ?? 'upload') === 'link')
+                                        ->required(fn (Get $get) => ($get('source') ?? 'upload') === 'link')
+                                        ->rule(fn () => function (string $attribute, $value, \Closure $fail) {
+                                            if ($value && ! VideoLinkParser::parse($value) && ! VideoLinkParser::driveId($value)) {
+                                                $fail('Please enter a valid YouTube, Vimeo or Google Drive video link.');
+                                            }
+                                        }),
+                                    FileUpload::make('poster')->label('Poster picture (optional)')->image()->disk('public')->directory('blog/videos/posters')->visibility('public')
+                                        ->acceptedFileTypes(\App\Support\Media::imageTypes())->maxSize(\App\Support\Media::imageKb())->hint(\App\Support\Media::imageHint())
+                                        ->helperText('Shown before an uploaded video plays.')
+                                        ->visible(fn (Get $get) => ($get('source') ?? 'upload') === 'upload')->columnSpanFull(),
+                                    Textarea::make('description')->label('Description (shown beside the film)')->rows(3)->maxLength(1000)->columnSpanFull(),
+                                ]),
+                                \Filament\Forms\Components\Builder\Block::make('text')->label('Text / description')->icon('heroicon-o-document-text')->schema([
+                                    Textarea::make('text')->label('Text')->rows(4)->maxLength(4000)->required()->columnSpanFull(),
+                                ]),
                             ]),
                     ]),
                 ]),

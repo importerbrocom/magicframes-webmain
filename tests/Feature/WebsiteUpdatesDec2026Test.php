@@ -82,16 +82,16 @@ class WebsiteUpdatesDec2026Test extends TestCase
             ->fillForm([
                 'title' => 'Video story', 'content' => '<p>Our day</p>', 'is_published' => true,
                 'cover_path' => [$this->avif()],
-                'videos' => [
-                    ['title' => 'Highlights', 'source' => 'upload', 'file' => [UploadedFile::fake()->create('film.mp4', 5000, 'video/mp4')], 'caption' => 'Full film'],
-                    ['title' => 'On YouTube', 'source' => 'link', 'url' => 'https://www.youtube.com/watch?v=dQw4w9WgXcQ'],
+                'blocks' => [
+                    ['type' => 'video', 'data' => ['title' => 'Highlights', 'source' => 'upload', 'file' => [UploadedFile::fake()->create('film.mp4', 5000, 'video/mp4')], 'description' => 'Full film']],
+                    ['type' => 'video', 'data' => ['title' => 'On YouTube', 'source' => 'link', 'url' => 'https://www.youtube.com/watch?v=dQw4w9WgXcQ']],
                 ],
             ])->call('create')->assertHasNoFormErrors();
 
         $post = BlogPost::firstOrFail();
         $this->assertStringEndsWith('.avif', $post->cover_path);
-        $this->assertCount(2, $post->videos);
-        $file = collect($post->videos)->firstWhere('source', 'upload')['file'];
+        $this->assertCount(2, $post->blocks);
+        $file = collect($post->blocks)->pluck('data')->firstWhere('source', 'upload')['file'];
         Storage::disk('public')->assertExists($file);
 
         $html = $this->get('/blog/video-story')->assertOk()->getContent();
@@ -101,7 +101,7 @@ class WebsiteUpdatesDec2026Test extends TestCase
         $this->assertStringContainsString('Full film', $html);
 
         // removing a video from the list deletes its file
-        $post->update(['videos' => [collect($post->videos)->firstWhere('source', 'link')]]);
+        $post->update(['blocks' => [collect($post->blocks)->first(fn ($b) => ($b['data']['source'] ?? null) === 'link')]]);
         Storage::disk('public')->assertMissing($file);
     }
 

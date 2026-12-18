@@ -16,32 +16,46 @@
   <article class="section blog-article">
     <div class="container block__narrow">
       <p class="post__date center">{{ $post['published_label'] }}@if($post['author']) · {{ $post['author'] }}@endif · {{ $post['reading_minutes'] }} min read</p>
+      @php($blocks = $post['blocks'] ?? [])
+      @php($leadIndex = collect($blocks)->search(fn ($b) => $b['type'] === 'image'))
+      @php($lead = $leadIndex !== false ? $blocks[$leadIndex] : null)
+      @php($rest = collect($blocks)->reject(fn ($b, $i) => $i === $leadIndex)->values())
+      {{-- 1. the title (banner)  2. the first picture  3. the article text  4. the other blocks, in the order set in the admin --}}
+      @if($lead)
+        <figure class="post-lead" data-reveal="up">
+          <img src="{{ $lead['url'] }}" alt="{{ $lead['description'] ?: $post['title'] }}" fetchpriority="high" decoding="async" />
+          @if($lead['description'])<figcaption class="post-entry__text">{{ $lead['description'] }}</figcaption>@endif
+        </figure>
+      @endif
       <div class="prose post-content">{!! rich($post['content']) !!}</div>
-      {{-- Pictures, then films. Each has its own description; the side swaps with every entry (picture left and text right, then text left and picture right). --}}
-      @php($entries = collect($post['images'] ?? [])->map(fn ($i) => ['kind' => 'image'] + $i)->merge(collect($post['videos'] ?? [])->map(fn ($v) => ['kind' => 'video'] + $v))->values())
-      @if($entries->isNotEmpty())
+      @if($rest->isNotEmpty())
       <div class="post-entries">
-        @foreach($entries as $n => $e)
-          <figure class="post-entry{{ $n % 2 ? ' post-entry--flip' : '' }}" data-reveal="up">
-            <div class="post-entry__media">
-              @if($e['kind'] === 'image')
-                <img src="{{ $e['url'] }}" alt="{{ $e['description'] ?: $post['title'] }}" loading="lazy" decoding="async" />
-              @else
-                @if($e['title'])<h3 class="post-video__title">{{ $e['title'] }}</h3>@endif
-                <div class="post-video__frame">
-                  @if($e['file'])
-                    <video controls playsinline preload="metadata" @if($e['poster']) poster="{{ $e['poster'] }}" @endif>
-                      <source src="{{ $e['file'] }}" />
-                      <a href="{{ $e['file'] }}">Download the video</a>
-                    </video>
-                  @else
-                    <iframe src="{{ $e['embed'] }}" title="{{ $e['title'] ?: 'Video' }}" loading="lazy" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
-                  @endif
-                </div>
-              @endif
-            </div>
-            @if($e['description'])<figcaption class="post-entry__text">{{ $e['description'] }}</figcaption>@endif
-          </figure>
+        @php($n = 0)
+        @foreach($rest as $b)
+          @if($b['type'] === 'text')
+            <div class="post-text" data-reveal="up">{!! paragraphs($b['text']) !!}</div>
+          @else
+            <figure class="post-entry{{ $n++ % 2 ? ' post-entry--flip' : '' }}" data-reveal="up">
+              <div class="post-entry__media">
+                @if($b['type'] === 'image')
+                  <img src="{{ $b['url'] }}" alt="{{ $b['description'] ?: $post['title'] }}" loading="lazy" decoding="async" />
+                @else
+                  @if($b['title'])<h3 class="post-video__title">{{ $b['title'] }}</h3>@endif
+                  <div class="post-video__frame">
+                    @if($b['file'])
+                      <video controls playsinline preload="metadata" @if($b['poster']) poster="{{ $b['poster'] }}" @endif>
+                        <source src="{{ $b['file'] }}" />
+                        <a href="{{ $b['file'] }}">Download the video</a>
+                      </video>
+                    @else
+                      <iframe src="{{ $b['embed'] }}" title="{{ $b['title'] ?: 'Video' }}" loading="lazy" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+                    @endif
+                  </div>
+                @endif
+              </div>
+              @if($b['description'])<figcaption class="post-entry__text">{{ $b['description'] }}</figcaption>@endif
+            </figure>
+          @endif
         @endforeach
       </div>
       @endif

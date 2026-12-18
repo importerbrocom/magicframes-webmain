@@ -1333,3 +1333,10 @@ a.ig-feed__name:hover{color:var(--rose-dark)}
 .page-learn_more .page-banner{min-height:clamp(300px,46vh,440px)}
 .page-learn_more .page-banner__bg{background-size:cover;background-position:center}
 .page-learn_more .page-banner__overlay{background:rgba(43,38,34,.32)}
+
+/* ---------- Blog post (client): picture under the title, then the text, then the blocks in the order set in the admin ---------- */
+.post-lead{margin:clamp(1.8rem,4vw,2.6rem) 0 0}
+.post-lead img{display:block;width:100%;height:auto;border-radius:6px;background:var(--cream-2,#efe8df)}
+.post-lead .post-entry__text{margin-top:.9rem;text-align:center}
+.post-text{margin:clamp(1.4rem,3vw,2.2rem) 0 0;font-size:1rem;line-height:1.85;color:#4a423c}
+.post-text p+p{margin-top:.8rem}

@@ -18,12 +18,12 @@ class BlogPost extends Model
     protected array $fileColumns = ['cover_path'];
 
     protected $fillable = [
-        'title', 'slug', 'category', 'excerpt', 'content', 'videos', 'images', 'cover_path', 'cover_alt', 'author', 'published_at', 'is_published',
+        'title', 'slug', 'category', 'excerpt', 'content', 'videos', 'images', 'blocks', 'cover_path', 'cover_alt', 'author', 'published_at', 'is_published',
     ];
 
     protected function casts(): array
     {
-        return ['is_published' => 'boolean', 'published_at' => 'datetime', 'videos' => 'array', 'images' => 'array'];
+        return ['is_published' => 'boolean', 'published_at' => 'datetime', 'videos' => 'array', 'images' => 'array', 'blocks' => 'array'];
     }
 
     protected static function booted(): void
@@ -41,12 +41,19 @@ class BlogPost extends Model
             foreach (array_diff($beforeImages, self::imageFilesOf($post->images ?? [])) as $gone) {
                 \Illuminate\Support\Facades\Storage::disk('public')->delete($gone);
             }
+            $beforeBlocks = self::blockFiles(json_decode((string) ($post->getRawOriginal('blocks') ?? '[]'), true) ?: []);
+            foreach (array_diff($beforeBlocks, self::blockFiles($post->blocks ?? [])) as $gone) {
+                \Illuminate\Support\Facades\Storage::disk('public')->delete($gone);
+            }
         });
         static::deleting(function (self $post) {
             foreach (self::videoFiles($post->videos ?? []) as $f) {
                 \Illuminate\Support\Facades\Storage::disk('public')->delete($f);
             }
             foreach (self::imageFilesOf($post->images ?? []) as $f) {
+                \Illuminate\Support\Facades\Storage::disk('public')->delete($f);
+            }
+            foreach (self::blockFiles($post->blocks ?? []) as $f) {
                 \Illuminate\Support\Facades\Storage::disk('public')->delete($f);
             }
         });
@@ -78,6 +85,54 @@ class BlogPost extends Model
     public static function videoFiles(array $videos): array
     {
         return array_values(array_unique(array_filter(collect($videos)->flatMap(fn ($v) => [$v['file'] ?? null, $v['poster'] ?? null])->all())));
+    }
+
+    /** @return list<string> public-disk paths of every picture, poster and film in the content blocks */
+    public static function blockFiles(array $blocks): array
+    {
+        return array_values(array_unique(array_filter(collect($blocks)->flatMap(function ($b) {
+            $d = $b['data'] ?? $b;
+
+            return [$d['file'] ?? null, $d['poster'] ?? null];
+        })->all())));
+    }
+
+    /**
+     * The article's content blocks in the order set in the admin: ['type' => image|video|text, ...].
+     *
+     * @return list<array<string,mixed>>
+     */
+    public function blockList(): array
+    {
+        $url = fn (?string $p) => $p ? \Illuminate\Support\Facades\Storage::disk('public')->url($p) : null;
+
+        return collect($this->blocks ?? [])->map(function ($block) use ($url) {
+            $b = $block['data'] ?? $block;
+
+            return match ($block['type'] ?? null) {
+                'image' => blank($b['file'] ?? null) ? null : ['type' => 'image', 'url' => $url($b['file']), 'description' => $b['description'] ?? null],
+                'text' => blank($b['text'] ?? null) ? null : ['type' => 'text', 'text' => $b['text']],
+                'video' => $this->videoBlock($b, $url),
+                default => null,
+            };
+        })->filter()->values()->all();
+    }
+
+    private function videoBlock(array $v, \Closure $url): ?array
+    {
+        $base = ['type' => 'video', 'title' => $v['title'] ?? null, 'description' => $v['description'] ?? null, 'poster' => $url($v['poster'] ?? null)];
+        if (($v['source'] ?? 'upload') === 'upload') {
+            return empty($v['file']) ? null : $base + ['file' => $url($v['file']), 'embed' => null];
+        }
+        $link = $v['url'] ?? null;
+        if ($p = \App\Services\VideoLinkParser::parse($link)) {
+            return $base + ['file' => null, 'embed' => \App\Services\VideoLinkParser::embedUrl($p['type'], $p['id'])];
+        }
+        if ($id = \App\Services\VideoLinkParser::driveId($link)) {
+            return $base + ['file' => null, 'embed' => "https://drive.google.com/file/d/{$id}/preview"];
+        }
+
+        return null;
     }
 
     /** @return list<string> public-disk paths of the article pictures */

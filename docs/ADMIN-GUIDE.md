@@ -179,3 +179,8 @@ Each testimonial in **Website > Testimonials** is one section: the client's word
 - **Services > (edit a service) > Background picture**: the picture behind the text on that service's own page. Each service can have its own picture. The text sits on a light box so it stays readable.
 - **Films**: the YouTube player opens on a black screen. The video starts playing when you click the card.
 - **Blog, About, Testimonials and Portfolio story pages**: smaller side spacing and gaps; the Portfolio story shows the title and text on the left and the photos on the right (stacked on phones).
+
+## Blog posts: content in any order (Dec 2026)
+- **Pictures, films and text** is one list. Add a picture, a film or a text block, and drag a block by its handle to move it. You can put blocks in any order, and several pictures or films can follow each other.
+- **Website order:** the title, then the first picture (under the title), then the article text, then the blocks in the order you set.
+- Existing posts were moved into this list in their old order (pictures, then films). Nothing was deleted.
