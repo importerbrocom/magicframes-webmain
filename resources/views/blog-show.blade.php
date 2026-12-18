@@ -9,10 +9,13 @@
 ]), JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP) !!}</script>
 @endpush
 @section('content')
-  @include('partials.banner', [
-    'banner' => ['label' => $post['category'] ?: 'Journal', 'title' => $post['title'], 'image_url' => null, 'crumb' => \Illuminate\Support\Str::limit($post['title'], 40)],
-    'crumbs' => [['Blog', '/blog']],
-  ])
+  {{-- article header (client reference): category in script, the title, then the date and the names; on the cream background --}}
+  <header class="bart">
+    @if($post['category'])<span class="bart__label">{{ $post['category'] }}</span>@endif
+    <h1 class="bart__title">{{ $post['title'] }}</h1>
+    @if($post['published_label'])<p class="bart__meta">{{ $post['published_label'] }}</p>@endif
+    @if($post['author'])<p class="bart__meta bart__author">{{ $post['author'] }}</p>@endif
+  </header>
   <article class="section blog-article">
     <div class="container block__narrow">
       <p class="post__date center">{{ $post['published_label'] }}@if($post['author']) · {{ $post['author'] }}@endif · {{ $post['reading_minutes'] }} min read</p>
