@@ -1359,3 +1359,10 @@ a.ig-feed__name:hover{color:var(--rose-dark)}
 .bart__meta{font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin:1.1rem 0 0}
 .bart__author{margin-top:.7rem}
 @media (max-width:560px){.bart{padding-top:6rem}}
+
+/* Page banners (client, final): the top of the header content always clears the fixed site header; the banner grows with its text and never shrinks below a balanced height */
+.page-banner:not(.page-banner--films){min-height:max(300px,44vh);padding-top:clamp(7.5rem,13vw,9rem);padding-bottom:clamp(3rem,7vw,5rem);height:auto;justify-content:center}
+.page-banner:not(.page-banner--films) .page-banner__content{width:min(900px,90%)}
+.page-blog .page-banner:not(.page-banner--films){min-height:max(280px,40vh)}
+.page-learn_more .page-banner:not(.page-banner--films){min-height:max(300px,46vh)}
+@media (max-width:560px){.page-banner:not(.page-banner--films){min-height:300px;padding-top:6.5rem;padding-bottom:3rem}}
