@@ -110,7 +110,7 @@ class BlogPost extends Model
             $b = $block['data'] ?? $block;
 
             return match ($block['type'] ?? null) {
-                'image' => blank($b['file'] ?? null) ? null : ['type' => 'image', 'url' => $url($b['file']), 'description' => $b['description'] ?? null],
+                'image' => blank($b['file'] ?? null) ? null : ['type' => 'image', 'url' => $url($b['file']), 'description' => $b['description'] ?? null, 'side' => ($b['side'] ?? 'left') === 'right' ? 'right' : 'left'],
                 'text' => blank($b['text'] ?? null) ? null : ['type' => 'text', 'text' => $b['text']],
                 'video' => $this->videoBlock($b, $url),
                 default => null,
@@ -120,7 +120,7 @@ class BlogPost extends Model
 
     private function videoBlock(array $v, \Closure $url): ?array
     {
-        $base = ['type' => 'video', 'title' => $v['title'] ?? null, 'description' => $v['description'] ?? null, 'poster' => $url($v['poster'] ?? null)];
+        $base = ['type' => 'video', 'title' => $v['title'] ?? null, 'description' => $v['description'] ?? null, 'poster' => $url($v['poster'] ?? null), 'side' => ($v['side'] ?? 'left') === 'right' ? 'right' : 'left'];
         if (($v['source'] ?? 'upload') === 'upload') {
             return empty($v['file']) ? null : $base + ['file' => $url($v['file']), 'embed' => null];
         }

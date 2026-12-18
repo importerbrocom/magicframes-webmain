@@ -26,6 +26,7 @@ class BlogPostResource extends JsonResource
             'published_at' => $this->published_at?->toIso8601String(),
             'published_label' => $this->published_at?->format('M d, Y'),
             'reading_minutes' => $this->reading_minutes,
+            'intro' => $this->when($full, $this->excerpt),
             'content' => $this->when($full, $this->content),
             'videos' => $this->when($full, fn () => $this->videoList()),
             'images' => $this->when($full, fn () => $this->imageList()),

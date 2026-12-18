@@ -54,6 +54,7 @@ class BlogPostForm
                                     FileUpload::make('file')->label('Picture')->image()->disk('public')->directory('blog/images')->visibility('public')
                                         ->acceptedFileTypes(\App\Support\Media::imageTypes())->maxSize(\App\Support\Media::imageKb())->hint(\App\Support\Media::imageHint())->required()->columnSpanFull(),
                                     Textarea::make('description')->label('Description (shown beside the picture)')->rows(3)->maxLength(1000)->columnSpanFull(),
+                                    Radio::make('side')->label('Picture position')->options(['left' => 'Picture on the left, description on the right', 'right' => 'Picture on the right, description on the left'])->default('left')->columnSpanFull(),
                                 ]),
                                 \Filament\Forms\Components\Builder\Block::make('video')->label('Film')->icon('heroicon-o-film')->schema([
                                     TextInput::make('title')->label('Title (optional)')->maxLength(160),
@@ -79,6 +80,7 @@ class BlogPostForm
                                         ->helperText('Shown before an uploaded video plays.')
                                         ->visible(fn (Get $get) => ($get('source') ?? 'upload') === 'upload')->columnSpanFull(),
                                     Textarea::make('description')->label('Description (shown beside the film)')->rows(3)->maxLength(1000)->columnSpanFull(),
+                                    Radio::make('side')->label('Film position')->options(['left' => 'Film on the left, description on the right', 'right' => 'Film on the right, description on the left'])->default('left')->columnSpanFull(),
                                 ]),
                                 \Filament\Forms\Components\Builder\Block::make('text')->label('Text / description')->icon('heroicon-o-document-text')->schema([
                                     Textarea::make('text')->label('Text')->rows(4)->maxLength(4000)->required()->columnSpanFull(),

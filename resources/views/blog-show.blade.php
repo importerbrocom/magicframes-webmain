@@ -16,26 +16,22 @@
   <article class="section blog-article">
     <div class="container block__narrow">
       <p class="post__date center">{{ $post['published_label'] }}@if($post['author']) · {{ $post['author'] }}@endif · {{ $post['reading_minutes'] }} min read</p>
-      @php($blocks = $post['blocks'] ?? [])
-      @php($leadIndex = collect($blocks)->search(fn ($b) => $b['type'] === 'image'))
-      @php($lead = $leadIndex !== false ? $blocks[$leadIndex] : null)
-      @php($rest = collect($blocks)->reject(fn ($b, $i) => $i === $leadIndex)->values())
-      {{-- 1. the title (banner)  2. the first picture  3. the article text  4. the other blocks, in the order set in the admin --}}
-      @if($lead)
-        <figure class="post-lead" data-reveal="up">
-          <img src="{{ $lead['url'] }}" alt="{{ $lead['description'] ?: $post['title'] }}" fetchpriority="high" decoding="async" />
-          @if($lead['description'])<figcaption class="post-entry__text">{{ $lead['description'] }}</figcaption>@endif
+      {{-- 1. the title (banner)  2. one large featured picture  3. the introduction  4. the article text
+            5. the blocks (pictures, films and text) in exactly the order the admin set, each picture or film beside its description --}}
+      @if($post['cover_url'])
+        <figure class="post-cover" data-reveal="up">
+          <img src="{{ img_url($post['cover_url'], 2560) }}" alt="{{ $post['cover_alt'] ?: $post['title'] }}" fetchpriority="high" decoding="async" />
         </figure>
       @endif
+      @if(filled($post['intro']))<p class="post-intro">{{ $post['intro'] }}</p>@endif
       <div class="prose post-content">{!! rich($post['content']) !!}</div>
-      @if($rest->isNotEmpty())
+      @if(!empty($post['blocks']))
       <div class="post-entries">
-        @php($n = 0)
-        @foreach($rest as $b)
+        @foreach($post['blocks'] as $b)
           @if($b['type'] === 'text')
             <div class="post-text" data-reveal="up">{!! paragraphs($b['text']) !!}</div>
           @else
-            <figure class="post-entry{{ $n++ % 2 ? ' post-entry--flip' : '' }}" data-reveal="up">
+            <figure class="post-entry{{ ($b['side'] ?? 'left') === 'right' ? ' post-entry--flip' : '' }}" data-reveal="up">
               <div class="post-entry__media">
                 @if($b['type'] === 'image')
                   <img src="{{ $b['url'] }}" alt="{{ $b['description'] ?: $post['title'] }}" loading="lazy" decoding="async" />
