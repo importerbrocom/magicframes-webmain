@@ -1366,3 +1366,6 @@ a.ig-feed__name:hover{color:var(--rose-dark)}
 .page-blog .page-banner:not(.page-banner--films){min-height:max(280px,40vh)}
 .page-learn_more .page-banner:not(.page-banner--films){min-height:max(300px,46vh)}
 @media (max-width:560px){.page-banner:not(.page-banner--films){min-height:300px;padding-top:6.5rem;padding-bottom:3rem}}
+
+/* Blog article (client): more space at the left and right of the featured picture under the heading */
+.post-cover{width:min(1000px,80vw)}
