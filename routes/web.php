@@ -32,6 +32,9 @@ Route::get('/films', [VideoController::class, 'index'])->name('films');
 Route::get('/blog', [BlogController::class, 'index'])->name('blog');
 Route::get('/blog/{slug}', [BlogController::class, 'show'])->where('slug', $slug)->name('blog.show');
 
+// Admin: database backup download (admins who can manage site settings only)
+Route::middleware(['web', 'auth'])->get('/admin/backup/download', [\App\Http\Controllers\Admin\BackupController::class, 'download'])->name('admin.backup.download');
+
 // Admin: "Continue with Google" (existing admins only)
 Route::get('/admin/google/redirect', [\App\Http\Controllers\Admin\GoogleLoginController::class, 'redirect'])->name('admin.google.redirect');
 Route::get('/admin/google/callback', [\App\Http\Controllers\Admin\GoogleLoginController::class, 'callback'])->name('admin.google.callback');
