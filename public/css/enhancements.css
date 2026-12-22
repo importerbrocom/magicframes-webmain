@@ -1369,3 +1369,8 @@ a.ig-feed__name:hover{color:var(--rose-dark)}
 
 /* Blog article (client): more space at the left and right of the featured picture under the heading */
 .post-cover{width:min(1000px,80vw)}
+
+/* Portfolio story (client, reference sizes): the large picture is 820px wide and the photos below the text 640px wide, centred on every screen. On phones they shrink to fit the screen. */
+.sref-hero{width:820px;max-width:92vw}
+.sref-col{width:640px;max-width:92vw}
+.sref-thumbs{width:640px;max-width:92vw}
