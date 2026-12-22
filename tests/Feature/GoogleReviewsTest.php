@@ -111,31 +111,6 @@ class GoogleReviewsTest extends TestCase
         $this->assertSame($r['message'], $g->lastError());
     }
 
-    public function test_admin_connects_orders_and_disconnects(): void
-    {
-        $u = User::factory()->create(['is_active' => true]);
-        $u->assignRole('super-admin');
-        $this->actingAs($u);
-        $this->fakeGoogle([$this->review('r1', 'Anu', 5, 'One'), $this->review('r2', 'Rahul', 5, 'Two'), $this->review('r3', 'Meera', 5, 'Three')]);
-
-        Livewire::test(SiteSettings::class)->fillForm(['google_api_key' => 'AIzaTEST'])->call('save')
-            ->assertHasNoFormErrors()->assertNotified('Google reviews connected');
-        $this->assertSame(3, GoogleReview::where('source', 'google')->count());
-
-        // move "Meera" (third) up to first with the ▲ button
-        $meera = GoogleReview::where('client_name', 'Meera')->first();
-        Livewire::test(ManageGoogleReviews::class)->callTableAction('up', $meera)->callTableAction('up', $meera->fresh());
-        $this->assertSame(['Meera', 'Anu', 'Rahul'], GoogleReview::orderBy('sort_order')->pluck('client_name')->all());
-        $html = $this->get('/')->getContent();
-        $this->assertLessThan(strpos($html, 'Anu'), strpos($html, 'Meera'));
-
-        Livewire::test(ManageGoogleReviews::class)->assertActionVisible('syncGoogle')->callAction('syncGoogle')->assertNotified();
-        $this->get('/admin/google-reviews')->assertOk()->assertSee('Google');
-
-        Livewire::test(SiteSettings::class)->fillForm(['google_disconnect' => true])->call('save')->assertNotified('Google reviews disconnected');
-        $this->assertSame(0, GoogleReview::where('source', 'google')->count());
-        $this->assertFalse(app(GoogleReviews::class)->connected());
-    }
 
     public function test_reviews_sync_command_does_nothing_without_a_key(): void
     {

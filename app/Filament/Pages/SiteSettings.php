@@ -94,20 +94,6 @@ class SiteSettings extends SettingsPage
                 \Filament\Schemas\Components\Text::make('The home page shows the 12 latest posts (4 rows of 3).'),
                 Toggle::make('instagram_disconnect')->label('Disconnect Instagram (remove the saved token and the feed)')->inline(false),
             ]),
-            Section::make('Google reviews (slider on the home page)')->columns(2)->collapsed(fn () => ! app(GoogleReviews::class)->connected())->schema([
-                TextInput::make('google_api_key')->label('Google API key (Places API)')->password()->revealable()->maxLength(200)->dehydrated()
-                    ->placeholder(fn () => app(GoogleReviews::class)->connected() ? '•••••••• saved - paste a new key only to replace it' : 'Paste the key here (starts with AIza…)')
-                    ->helperText(fn () => app(GoogleReviews::class)->connected()
-                        ? (app(GoogleReviews::class)->lastError() ? 'Connected, but the last update failed: '.app(GoogleReviews::class)->lastError() : 'Connected. New Google reviews are picked up automatically once a day.')
-                        : 'Not connected yet. How to get the key: see "Google reviews" in docs/ADMIN-GUIDE.md (Google Cloud > enable "Places API (New)" > create an API key).')
-                    ->columnSpanFull(),
-                TextInput::make('google.maps_url')->label('Google Maps link of the business')->url()->maxLength(1000)->columnSpanFull()
-                    ->helperText('Used to find the business on Google. Change it only if the business moves to a different Google listing.'),
-                Select::make('google.min_stars')->label('Show new reviews automatically from')->native(false)->selectablePlaceholder(false)
-                    ->options(['5' => '★★★★★ 5 stars only', '4' => '★★★★ 4 stars and up', '3' => '★★★ 3 stars and up', '1' => 'All reviews'])
-                    ->helperText('Lower-rated reviews still appear in Website > Google Reviews, switched off, so you can decide.'),
-                Toggle::make('google_disconnect')->label('Disconnect Google reviews (remove the key and the Google reviews)')->inline(false),
-            ]),
             Section::make('Default SEO')->collapsed()->schema([
                 Textarea::make('seo.default_description')->rows(2)->maxLength(320)->label('Default meta description'),
                 FileUpload::make('seo.default_og_image')->label('Default social sharing image')->image()->disk('public')->directory('seo')->visibility('public')->maxSize(\App\Support\Media::imageKb())->hint(\App\Support\Media::imageHint())
