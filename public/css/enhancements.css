@@ -1369,3 +1369,9 @@ a.ig-feed__name:hover{color:var(--rose-dark)}
 
 /* Blog article (client): more space at the left and right of the featured picture under the heading */
 .post-cover{width:min(1000px,80vw)}
+
+/* Photo viewer (client): the photo opens full screen with full clarity (the 2560px version); it fills the screen, with a small margin for the buttons and caption */
+.lb-figure{max-width:100vw}
+.lb-figure img{max-width:100vw;max-height:calc(100vh - 3.5rem);width:auto;height:auto;object-fit:contain}
+.lb-figure .lb-caption{margin-top:.6rem;font-size:.85rem;max-width:min(720px,94vw)}
+@media (max-width:560px){.lb-figure img{max-height:calc(100dvh - 3.5rem)}}
