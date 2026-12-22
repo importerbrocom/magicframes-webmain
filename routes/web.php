@@ -32,5 +32,9 @@ Route::get('/films', [VideoController::class, 'index'])->name('films');
 Route::get('/blog', [BlogController::class, 'index'])->name('blog');
 Route::get('/blog/{slug}', [BlogController::class, 'show'])->where('slug', $slug)->name('blog.show');
 
+// Admin: "Continue with Google" (existing admins only)
+Route::get('/admin/google/redirect', [\App\Http\Controllers\Admin\GoogleLoginController::class, 'redirect'])->name('admin.google.redirect');
+Route::get('/admin/google/callback', [\App\Http\Controllers\Admin\GoogleLoginController::class, 'callback'])->name('admin.google.callback');
+
 // Every other admin-managed page: /about, /contact, /services, /shop, /privacy-policy, custom pages…
 Route::get('/{slug}', [PageController::class, 'show'])->where('slug', $slug)->name('page');

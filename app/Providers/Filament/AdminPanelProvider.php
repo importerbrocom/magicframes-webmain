@@ -34,6 +34,7 @@ class AdminPanelProvider extends PanelProvider
             ->defaultThemeMode(ThemeMode::Light)   // light by default (users can still switch to dark)
             ->passwordReset()   // "Forgot password?" e-mail link (needs working MAIL_* settings)
             ->profile()         // every user can change their own name, e-mail and password
+            ->renderHook(PanelsRenderHook::AUTH_LOGIN_FORM_AFTER, fn (): string => view('admin.google-login-button')->render())
             ->renderHook(PanelsRenderHook::HEAD_END, fn (): string => Blade::render(
                 '<link rel="stylesheet" href="{{ asset(\'css/admin-typography.css\') }}?v={{ filemtime(public_path(\'css/admin-typography.css\')) }}" />'
                 .'<link rel="stylesheet" href="{{ asset(\'css/admin-layout.css\') }}?v={{ filemtime(public_path(\'css/admin-layout.css\')) }}" />'

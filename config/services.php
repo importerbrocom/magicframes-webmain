@@ -2,6 +2,13 @@
 
 return [
 
+    // "Continue with Google" on the admin login (only existing admins). Set in the server's .env; the button stays hidden until both are set.
+    'google' => [
+        'client_id' => env('GOOGLE_CLIENT_ID'),
+        'client_secret' => env('GOOGLE_CLIENT_SECRET'),
+        'redirect' => env('GOOGLE_REDIRECT_URI', rtrim((string) env('APP_URL'), '/').'/admin/google/callback'),
+    ],
+
     // Magic Frames CRM: every contact-form enquiry is sent there as a new lead (see App\Services\CrmLeads).
     'crm' => [
         'leads_url' => env('CRM_LEADS_URL'),
