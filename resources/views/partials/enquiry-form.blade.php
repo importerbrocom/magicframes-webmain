@@ -20,16 +20,20 @@
     <label class="sr-only" for="{{ $uid }}-name">Your Name</label>
     <small class="field__error" data-error="name"></small>
   </div>
-  <div class="field ef__box ef__phone">
-    <i class="ef__ico fa-solid fa-phone" aria-hidden="true"></i>
-    <select name="country_code" class="ef__code" aria-label="Country code">
-      @foreach(config('phone_codes') as $cc => $dial)
-        <option value="{{ $dial }}" @selected($cc === 'IN')>{{ $cc }} {{ $dial }}</option>
-      @endforeach
-    </select>
-    <input type="tel" name="phone" required maxlength="30" placeholder="Phone Number" id="{{ $uid }}-phone" autocomplete="tel" inputmode="tel" />
-    <label class="sr-only" for="{{ $uid }}-phone">Phone Number</label>
-    <small class="field__error" data-error="phone"></small>
+  <div class="ef__phone-row">
+    <div class="ef__control">
+      <select name="country_code" aria-label="Country code">
+        @foreach(config('phone_codes') as $cc => $dial)
+          <option value="{{ $dial }}" @selected($cc === 'IN')>{{ $cc }} {{ $dial }}</option>
+        @endforeach
+      </select>
+    </div>
+    <div class="field ef__box">
+      <i class="ef__ico fa-solid fa-phone" aria-hidden="true"></i>
+      <input type="tel" name="phone" required maxlength="30" placeholder="Phone Number" id="{{ $uid }}-phone" autocomplete="tel" inputmode="tel" />
+      <label class="sr-only" for="{{ $uid }}-phone">Phone Number</label>
+      <small class="field__error" data-error="phone"></small>
+    </div>
   </div>
 
   {{-- Events: visitors can add as many as they need; each has a type (from the list, or their own via Customize), date and place --}}
