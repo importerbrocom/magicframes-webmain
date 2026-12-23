@@ -20,9 +20,14 @@
     <label class="sr-only" for="{{ $uid }}-name">Your Name</label>
     <small class="field__error" data-error="name"></small>
   </div>
-  <div class="field ef__box">
+  <div class="field ef__box ef__phone">
     <i class="ef__ico fa-solid fa-phone" aria-hidden="true"></i>
-    <input type="tel" name="phone" required maxlength="40" placeholder="Phone Number" id="{{ $uid }}-phone" autocomplete="tel" inputmode="tel" />
+    <select name="country_code" class="ef__code" aria-label="Country code">
+      @foreach(config('phone_codes') as $cc => $dial)
+        <option value="{{ $dial }}" @selected($cc === 'IN')>{{ $cc }} {{ $dial }}</option>
+      @endforeach
+    </select>
+    <input type="tel" name="phone" required maxlength="30" placeholder="Phone Number" id="{{ $uid }}-phone" autocomplete="tel" inputmode="tel" />
     <label class="sr-only" for="{{ $uid }}-phone">Phone Number</label>
     <small class="field__error" data-error="phone"></small>
   </div>

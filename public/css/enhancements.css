@@ -1381,3 +1381,9 @@ a.ig-feed__name:hover{color:var(--rose-dark)}
 .sref-col{width:min(62.5vw,1000px);max-width:none}
 .sref-thumbs{width:min(62.5vw,1000px);max-width:none}
 @media (max-width:560px){.sref-hero{width:92vw}.sref-col,.sref-thumbs{width:92vw}}
+
+/* Enquiry form (client): country code dropdown in front of the phone number, same box and look as the other fields */
+.ef__phone{display:flex;align-items:center;gap:.4rem}
+.ef__phone .ef__ico{flex:0 0 auto}
+.ef__code{flex:0 0 auto;width:auto;min-width:6.4rem;max-width:8rem;border:0;border-right:1px solid var(--line);background:transparent;padding:.4rem 1.4rem .4rem .4rem;font:inherit;font-size:.9rem;color:var(--ink);cursor:pointer}
+.ef__phone input{flex:1 1 auto;min-width:0}

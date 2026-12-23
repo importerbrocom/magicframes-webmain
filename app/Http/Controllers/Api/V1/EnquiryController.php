@@ -26,7 +26,8 @@ class EnquiryController extends Controller
         $data = $request->validate([
             'name' => ['required', 'string', 'min:2', 'max:120'],
             'email' => ['nullable', 'email:rfc', 'max:190'],
-            'phone' => ['required', 'string', 'max:40', 'regex:/^[0-9+()\-.\s]{6,40}$/'],
+            'phone' => ['required', 'string', 'max:30', 'regex:/^[0-9+()\-.\s]{6,30}$/'],
+            'country_code' => ['nullable', 'string', 'max:6', 'regex:/^\+[0-9]{1,4}$/'],
             // Old single-event fields (still accepted, e.g. from cached pages)
             'event_type' => ['nullable', 'string', 'max:60', 'in:'.implode(',', config('enquiry.event_types'))],
             'event_date' => ['nullable', 'date', 'after_or_equal:today', 'before:+10 years'],
@@ -76,7 +77,7 @@ class EnquiryController extends Controller
         $enquiry = Enquiry::create([
             'name' => strip_tags($data['name']),
             'email' => $data['email'] ?? null,
-            'phone' => $data['phone'],
+            'phone' => $this->fullPhone($data),
             'event_type' => $first['type'] ?? null,
             'event_date' => $first['date'] ?? null,
             'events' => $events->isNotEmpty() ? $events->all() : null,
@@ -109,5 +110,14 @@ class EnquiryController extends Controller
         } catch (\Throwable $e) {
             Log::error('Enquiry notification failed: '.$e->getMessage(), ['enquiry_id' => $enquiry->id]);
         }
+    }
+
+    /** "+91 9820872510" when a country code was chosen; the number is kept as typed when it already starts with "+". */
+    private function fullPhone(array $data): string
+    {
+        $number = trim((string) $data['phone']);
+        $code = trim((string) ($data['country_code'] ?? ''));
+
+        return ($code !== '' && ! str_starts_with($number, '+')) ? $code.' '.$number : $number;
     }
 }
